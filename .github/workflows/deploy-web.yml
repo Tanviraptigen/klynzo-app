@@ -271,7 +271,7 @@ jobs:
               html=html.replace('</body>',voice_script+'</body>',1)
           p.write_text(html,encoding="utf-8")
           PY
-      - name: Place Klynzo AI beside search and Install Now beside About
+      - name: Position Klynzo AI beside search and Install Now after About
         shell: bash
         run: |
           set -euo pipefail
@@ -280,52 +280,59 @@ jobs:
           import pathlib,sys
           p=pathlib.Path(sys.argv[1])
           html=p.read_text(encoding="utf-8")
-          script=r"""
+          code=r"""
           <style id="klynzo-header-actions-style">
           #klynzo-ai-widget{position:static!important;right:auto!important;bottom:auto!important;z-index:100000}
-          #klynzo-ai-launch{position:static!important;white-space:nowrap;padding:9px 13px;font-size:13px;box-shadow:0 5px 16px #4338ca33}
+          #klynzo-ai-launch{position:static!important;display:inline-flex!important;align-items:center;white-space:nowrap;padding:9px 13px;font-size:13px;box-shadow:0 5px 16px #4338ca33;flex:0 0 auto}
           #klynzo-ai-launch .kz-ai-mark{width:24px;height:24px}
           #klynzo-ai-panel{position:fixed!important;right:18px!important;bottom:18px!important}
-          .kz-header-ai-slot{display:inline-flex!important;align-items:center;gap:8px;margin-left:10px;vertical-align:middle;flex:0 0 auto}
-          .kz-install-now{display:inline-flex;align-items:center;justify-content:center;margin-left:8px;padding:9px 15px;border-radius:10px;background:#4338ca;color:#fff!important;text-decoration:none!important;font-weight:700;font-size:13px;white-space:nowrap}
-          @media(max-width:640px){#kz-ai-launch{padding:8px 10px;font-size:12px}.kz-header-ai-slot{margin-left:6px}.kz-install-now{padding:8px 10px;font-size:12px}}
+          .kz-ai-search-slot{display:inline-flex!important;align-items:center;gap:9px;max-width:100%;vertical-align:middle}
+          .kz-ai-search-slot #klynzo-ai-launch{margin-left:4px}
+          .kz-install-now{display:inline-flex!important;align-items:center;justify-content:center;margin-left:8px;padding:8px 13px;border-radius:10px;background:#4338ca;color:#fff!important;text-decoration:none!important;font-weight:700;font-size:13px;white-space:nowrap}
+          @media(max-width:640px){#kz-ai-launch{padding:7px 9px;font-size:11px}.kz-ai-search-slot{gap:5px}.kz-install-now{padding:7px 9px;font-size:11px}}
           </style>
           <script id="klynzo-header-actions">
           (function(){
-            function place(){
-              const launch=document.getElementById('klynzo-ai-launch');
-              if(launch&&!launch.dataset.headerPlaced){
-                const fields=[...document.querySelectorAll('input:not([type=hidden])')].filter(x=>!x.closest('#klynzo-ai-widget'));
-                const search=fields.find(x=>x.matches('input[type=search]'))||fields.find(x=>/search|খুঁজ|সার্চ/i.test((x.placeholder||'')+' '+(x.getAttribute('aria-label')||'')));
-                if(search){
-                  const host=search.parentElement;
-                  if(host){
-                    host.classList.add('kz-header-ai-slot');
-                    host.appendChild(launch);
-                    launch.dataset.headerPlaced='1';
-                  }
+            const launch=document.getElementById('klynzo-ai-launch');
+            if(!launch)return;
+            function placeAI(){
+              if(launch.dataset.headerPlaced)return;
+              const inputs=[...document.querySelectorAll('input:not([type=hidden]),[role=searchbox]')].filter(el=>!el.closest('#klynzo-ai-widget')&&!el.closest('#kz-ai-panel'));
+              const search=inputs.find(el=>el.matches('input[type=search],[role=searchbox]'))||inputs.find(el=>/search|খুঁজ|সার্চ/i.test((el.getAttribute('placeholder')||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.getAttribute('name')||'')));
+              if(search){
+                const parent=search.parentElement;
+                if(parent){
+                  parent.classList.add('kz-ai-search-slot');
+                  if(search.nextSibling)parent.insertBefore(launch,search.nextSibling);else parent.appendChild(launch);
+                  launch.dataset.headerPlaced='1';
+                  return;
                 }
               }
-              const candidates=[...document.querySelectorAll('a,button')].filter(el=>!el.closest('#klynzo-ai-widget')&&!el.closest('#kz-ai-panel'));
-              const about=candidates.find(el=>/^about(\s+us)?$/i.test((el.textContent||'').trim())||/আমাদের সম্পর্কে/.test((el.textContent||'').trim()));
-              if(about&&!document.querySelector('.kz-install-now')){
-                const install=document.createElement('a');
-                install.className='kz-install-now';
-                install.href='/downloads.html';
-                install.textContent='Install Now';
-                about.insertAdjacentElement('afterend',install);
-              }
+              const headers=[...document.querySelectorAll('header,nav,[role=banner]')].filter(el=>!el.closest('#klynzo-ai-widget'));
+              const header=headers.find(el=>el.querySelector('input[type=search],input[placeholder*="earch" i]'))||headers[0];
+              if(header){header.appendChild(launch);launch.dataset.headerPlaced='1';}
             }
+            function placeInstall(){
+              if(document.querySelector('.kz-install-now'))return;
+              const navs=[...document.querySelectorAll('nav,header,[role=navigation]')];
+              const candidates=navs.flatMap(n=>[...n.querySelectorAll('a,button,[role=menuitem]')]);
+              const about=candidates.find(el=>/^about(\s+us)?$/i.test((el.innerText||el.textContent||'').trim())||/আমাদের সম্পর্কে/.test((el.innerText||el.textContent||'').trim()));
+              if(!about)return;
+              const install=document.createElement('a');
+              install.className='kz-install-now';install.href='/downloads.html';install.textContent='Install Now';
+              about.insertAdjacentElement('afterend',install);
+            }
+            function place(){placeAI();placeInstall();}
             if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place,{once:true});else place();
             const observer=new MutationObserver(place);
             observer.observe(document.documentElement,{childList:true,subtree:true});
-            setTimeout(()=>observer.disconnect(),10000);
+            setTimeout(()=>observer.disconnect(),15000);
           })();
           </script>
           """
           if 'id="klynzo-header-actions"' not in html:
               if '</body>' not in html: raise SystemExit('body end not found')
-              html=html.replace('</body>',script+'</body>',1)
+              html=html.replace('</body>',code+'</body>',1)
           p.write_text(html,encoding='utf-8')
           PY
       - uses: actions/setup-node@v4
