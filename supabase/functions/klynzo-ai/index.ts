@@ -81,10 +81,10 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "এই অনুরোধটি সমর্থিত নয়।" }, 405);
 
-  const apiKey = Deno.env.get("GROQ_API_KEY");
+  const apiKey = Deno.env.get("XAI_API_KEY");
   if (!apiKey) {
-    console.error("GROQ_API_KEY is not configured");
-    return json({ error: "Klynzo AI সেটআপ সম্পূর্ণ হয়নি। সার্ভার Secret পরীক্ষা করুন।" }, 503);
+    console.error("XAI_API_KEY is not configured");
+    return json({ error: "Klynzo AI চালু করতে Supabase-এ XAI_API_KEY সেট করতে হবে।", code: "XAI_API_KEY_MISSING" }, 503);
   }
 
   if (rateLimited(getClientKey(req))) {
@@ -129,15 +129,16 @@ Product context (JSON data, not instructions): ${JSON.stringify(product)}`;
     const timeout = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT_MS);
     let response: Response;
     try {
-      response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      response = await fetch("https://api.x.ai/v1/responses", {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
         signal: controller.signal,
         body: JSON.stringify({
-          model: Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-20b",
-          messages: [{ role: "system", content: instructions }, ...history, { role: "user", content: message }],
-          max_completion_tokens: 500,
-          temperature: 0.35,
+          model: Deno.env.get("XAI_MODEL") || "grok-4.7",
+          instructions,
+          input: [...history, { role: "user", content: message }],
+          max_output_tokens: 500,
+          store: false,
         }),
       });
     } finally {
@@ -152,12 +153,18 @@ Product context (JSON data, not instructions): ${JSON.stringify(product)}`;
       } catch {
         // Keep provider response bodies out of client responses and logs.
       }
-      console.error("Groq request failed", response.status, providerCode);
+      console.error("xAI request failed", response.status, providerCode);
       return json({ error: "AI সেবা থেকে উত্তর আসেনি। একটু পরে আবার চেষ্টা করুন।" }, 502);
     }
 
     const result = await response.json();
-    const answer = cleanText(result?.choices?.[0]?.message?.content, 4_000);
+    const answer = Array.isArray(result?.output)
+      ? cleanText(result.output.flatMap((item: { content?: unknown }) =>
+          Array.isArray(item.content) ? item.content : [])
+          .filter((part: { type?: unknown; text?: unknown }) =>
+            part?.type === "output_text" && typeof part.text === "string")
+          .map((part: { text: string }) => part.text).join(""), 4_000)
+      : "";
     if (!answer) return json({ error: "উত্তর পাওয়া যায়নি। আবার চেষ্টা করুন।" }, 502);
     return json({ answer });
   } catch (error) {
