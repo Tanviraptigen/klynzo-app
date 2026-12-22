@@ -104,7 +104,9 @@ jobs:
           #klynzo-ai-voice-transcript{max-width:480px;min-height:54px;margin:12px 0 26px;color:#9eacbb}
           #klynzo-ai-voice-controls{display:flex;gap:18px}
           #klynzo-ai-voice-controls button{width:62px;height:62px;border:1px solid #405365;border-radius:50%;background:#202c38;color:#59c7ff;font-size:25px;cursor:pointer}
+          #klynzo-ai-voice-controls #klynzo-ai-voice-mic{background:#202c38;border-color:#405365;color:#38bdf8}
           #klynzo-ai-voice-controls #klynzo-ai-voice-end{background:#480b0d;border-color:#7e1c20;color:#ff6464}
+          #klynzo-ai-voice-controls button svg{display:block;margin:auto}
           #klynzo-ai-voice-back{margin-top:24px;border:0;background:transparent;color:#8ea4b8;text-decoration:underline;cursor:pointer}
           @media(max-width:700px){#klynzo-ai-panel{width:100vw;border-left:0}#klynzo-ai-head{height:72px;min-height:72px;padding:0 17px}#klynzo-ai-messages{padding:18px 16px}#klynzo-ai-bottom{padding:10px 12px max(14px,env(safe-area-inset-bottom))}#klynzo-ai-suggestions{gap:9px}.klynzo-ai-suggestion{min-height:92px;padding:13px;font-size:14px}#klynzo-ai-orb{width:140px;height:140px}}
           @media(prefers-reduced-motion:reduce){#klynzo-ai-orb{animation:none}}
@@ -123,7 +125,7 @@ jobs:
             </div>
             <div id="klynzo-ai-voiceview">
               <div id="klynzo-ai-orb"></div><div id="klynzo-ai-voice-status">Ready to listen</div><div id="klynzo-ai-voice-transcript">Tap the microphone and start talking. Klynzo AI will reply aloud.</div>
-              <div id="klynzo-ai-voice-controls"><button id="klynzo-ai-voice-mic" type="button" aria-label="Start microphone">🎙</button><button id="klynzo-ai-voice-end" type="button" aria-label="End voice mode">☎</button></div>
+              <div id="klynzo-ai-voice-controls"><button id="klynzo-ai-voice-mic" type="button" aria-label="Start microphone" title="Speak"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg></button><button id="klynzo-ai-voice-end" type="button" aria-label="Stop microphone" title="Stop speaking"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18v3M8.5 21h7M5.5 11.5a6.5 6.5 0 0 0 11.2 4.5"/><path d="M9 9V5.5a3 3 0 0 1 5.8-1M15 11v1a3 3 0 0 1-5.7 1.2M3 3l18 18"/></svg></button></div>
               <button id="klynzo-ai-voice-back" type="button">Back to chat</button>
             </div>
             <div id="klynzo-ai-bottom"><div id="klynzo-ai-remaining">Ask anything about products</div>
