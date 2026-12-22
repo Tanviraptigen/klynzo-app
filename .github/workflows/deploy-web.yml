@@ -95,7 +95,8 @@ jobs:
           #klynzo-ai-form button{width:44px;height:44px;flex:0 0 44px;border:0;border-radius:50%;background:#293440;color:#dce7f1;font-size:20px;cursor:pointer}
           #klynzo-ai-form #klynzo-ai-send{background:#087bea;color:white;font-size:21px}
           #klynzo-ai-form button:disabled{opacity:.45}
-          #klynzo-ai-voice{background:#263747!important;color:#65c5ff!important}
+          #klynzo-ai-form #klynzo-ai-voice{border:3px solid transparent;font-size:0;background:linear-gradient(#20262e,#20262e) padding-box,conic-gradient(#22d3ee,#6366f1,#ec4899,#22d3ee) border-box}
+          #klynzo-ai-voice-timer{color:#9ba8b6;font-size:13px;margin-top:6px}
           #klynzo-ai-voiceview{display:none;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;background:radial-gradient(ellipse at 50% 42%,#123b603b,transparent 42%),#1d2229}
           #klynzo-ai-voiceview.active{display:flex}
           #klynzo-ai-orb{width:156px;height:156px;margin-bottom:38px;border:3px solid #1688ff;border-radius:50%;background:radial-gradient(circle at 50% 50%,#4ff5ff 0 13%,#08a6ff 28%,#064a8e 48%,#111b2b 70%);box-shadow:0 0 32px #00baff99,inset 0 0 28px #2b9cff66;animation:klynzoPulse 2s ease-in-out infinite}
@@ -124,7 +125,7 @@ jobs:
               </div>
             </div>
             <div id="klynzo-ai-voiceview">
-              <div id="klynzo-ai-orb"></div><div id="klynzo-ai-voice-status">Ready to listen</div><div id="klynzo-ai-voice-transcript">Tap the microphone and start talking. Klynzo AI will reply aloud.</div>
+              <div id="klynzo-ai-orb"></div><div id="klynzo-ai-voice-status">Ready to listen</div><div id="klynzo-ai-voice-timer">0:00</div><div id="klynzo-ai-voice-transcript">Tap the microphone and start talking. Klynzo AI will reply aloud.</div>
               <div id="klynzo-ai-voice-controls"><button id="klynzo-ai-voice-mic" type="button" aria-label="Start microphone" title="Speak"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg></button><button id="klynzo-ai-voice-end" type="button" aria-label="Stop microphone" title="Stop speaking"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18v3M8.5 21h7M5.5 11.5a6.5 6.5 0 0 0 11.2 4.5"/><path d="M9 9V5.5a3 3 0 0 1 5.8-1M15 11v1a3 3 0 0 1-5.7 1.2M3 3l18 18"/></svg></button></div>
               <button id="klynzo-ai-voice-back" type="button">Back to chat</button>
             </div>
@@ -136,7 +137,8 @@ jobs:
           (() => {
             const $=id=>document.getElementById(id),launch=$('klynzo-ai-launch'),panel=$('klynzo-ai-panel'),form=$('klynzo-ai-form'),input=$('klynzo-ai-input'),messages=$('klynzo-ai-messages'),send=$('klynzo-ai-send'),voice=$('klynzo-ai-voice'),voiceView=$('klynzo-ai-voiceview'),voiceMic=$('klynzo-ai-voice-mic'),voiceStatus=$('klynzo-ai-voice-status'),voiceTranscript=$('klynzo-ai-voice-transcript'),bottom=$('klynzo-ai-bottom'),welcome=$('klynzo-ai-welcome');
             if(!launch||!panel||!form)return;
-            const history=[];let recognition=null,voiceMode=false;
+            const history=[];let recognition=null,voiceMode=false,seconds=0;
+            setInterval(()=>{seconds=voiceView.classList.contains('active')?seconds+1:0;$('klynzo-ai-voice-timer').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')},1000);
             const add=(value,role)=>{const el=document.createElement('div');el.className='klynzo-ai-msg '+(role==='user'?'klynzo-ai-user':'klynzo-ai-bot');el.textContent=value;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el};
             const open=()=>{panel.classList.add('open');launch.style.display='none';input.focus()};
             const close=()=>{stopRecognition();panel.classList.remove('open');launch.style.display='inline-flex';voiceMode=false;voiceView.classList.remove('active');bottom.style.display='block';messages.style.display='block'};
@@ -169,7 +171,7 @@ jobs:
               recognition.onend=()=>{voiceMic.textContent='🎙';if(voiceStatus.textContent==='Listening')voiceStatus.textContent='Tap to speak again'};
               try{recognition.start()}catch(e){voiceStatus.textContent='Could not start microphone'}
             }
-            voice.addEventListener('click',()=>{voiceMode=true;messages.style.display='none';bottom.style.display='none';voiceView.classList.add('active');voiceStatus.textContent='Ready to listen';voiceTranscript.textContent='Tap the microphone and start talking. Klynzo AI will reply aloud.'});
+            voice.addEventListener('click',()=>{voiceMode=true;messages.style.display='none';bottom.style.display='none';voiceView.classList.add('active');voiceStatus.textContent='Ready to listen';voiceTranscript.textContent='Tap the microphone and start talking. Klynzo AI will reply aloud.';startListening()});
             voiceMic.addEventListener('click',startListening);
             $('klynzo-ai-voice-end').addEventListener('click',()=>{stopRecognition();if('speechSynthesis'in window)window.speechSynthesis.cancel();voiceMode=false;close()});
             $('klynzo-ai-voice-back').addEventListener('click',()=>{stopRecognition();voiceView.classList.remove('active');messages.style.display='block';bottom.style.display='block';voiceMode=false});
