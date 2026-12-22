@@ -8,7 +8,7 @@ on:
       - main
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -101,3 +101,9 @@ jobs:
           name: Klynzo-Android-APK-AAB
           path: ${{ env.APP_DIR }}/out/*
           if-no-files-found: error
+
+      - name: Publish Android downloads to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload v1.0.0 "${APP_DIR}"/out/*.apk "${APP_DIR}"/out/*.aab --clobber
