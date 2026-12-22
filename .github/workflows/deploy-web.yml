@@ -55,6 +55,58 @@ jobs:
               if "</body>" not in html:
                   raise SystemExit("Could not find </body> in website index.html")
               html = html.replace("</body>", script + "</body>", 1)
+          ai_widget = r"""
+          <style id="klynzo-ai-widget-style">
+          #klynzo-ai-launch{position:fixed;right:18px;bottom:18px;z-index:2147483000;border:0;border-radius:999px;padding:13px 18px;background:#5141d8;color:#fff;box-shadow:0 8px 28px #0004;font:700 14px system-ui;cursor:pointer}
+          #klynzo-ai-panel{position:fixed;right:18px;bottom:76px;z-index:2147483000;width:min(370px,calc(100vw - 24px));height:min(520px,calc(100dvh - 110px));display:none;flex-direction:column;overflow:hidden;border:1px solid #ddd9f4;border-radius:18px;background:#fff;color:#17152b;box-shadow:0 18px 60px #0003;font:14px system-ui}
+          #klynzo-ai-panel.open{display:flex}
+          #klynzo-ai-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#5141d8;color:#fff;font-weight:750}
+          #klynzo-ai-head button{border:0;background:transparent;color:#fff;font-size:22px;cursor:pointer}
+          #klynzo-ai-messages{flex:1;overflow:auto;padding:14px;background:#faf9ff}
+          .klynzo-ai-msg{max-width:88%;margin:0 0 10px;padding:10px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
+          .klynzo-ai-user{margin-left:auto;background:#5141d8;color:white;border-bottom-right-radius:4px}
+          .klynzo-ai-bot{margin-right:auto;background:#fff;border:1px solid #e8e5f5;border-bottom-left-radius:4px}
+          #klynzo-ai-form{display:flex;gap:7px;padding:10px;border-top:1px solid #eee}
+          #klynzo-ai-input{flex:1;min-width:0;border:1px solid #d9d5ec;border-radius:12px;padding:11px;font:inherit;outline-color:#5141d8}
+          #klynzo-ai-form button{border:0;border-radius:11px;padding:0 13px;background:#5141d8;color:white;font-weight:700;cursor:pointer}
+          #klynzo-ai-form button:disabled{opacity:.5}
+          #klynzo-ai-voice{background:#eeeafd!important;color:#5141d8!important}
+          @media(max-width:480px){#klynzo-ai-panel{right:8px;bottom:72px;width:calc(100vw - 16px);height:min(68dvh,560px)}#klynzo-ai-launch{right:12px;bottom:12px}}
+          </style>
+          <button id="klynzo-ai-launch" type="button" aria-label="Open Klynzo AI">✦ Klynzo AI</button>
+          <section id="klynzo-ai-panel" aria-label="Klynzo AI chat" aria-live="polite">
+            <header id="klynzo-ai-head"><span>✦ Klynzo AI</span><button id="klynzo-ai-close" type="button" aria-label="Close">×</button></header>
+            <div id="klynzo-ai-messages"><div class="klynzo-ai-msg klynzo-ai-bot">আসসালামু আলাইকুম! আমি Klynzo AI। কীভাবে সাহায্য করতে পারি?</div></div>
+            <form id="klynzo-ai-form"><input id="klynzo-ai-input" autocomplete="off" maxlength="1500" placeholder="আপনার প্রশ্ন লিখুন…" aria-label="Message"><button id="klynzo-ai-voice" type="button" aria-label="Voice input">🎙</button><button id="klynzo-ai-send" type="submit">পাঠান</button></form>
+          </section>
+          <script id="klynzo-ai-widget">
+          (() => {
+            const launch=document.getElementById('klynzo-ai-launch'),panel=document.getElementById('klynzo-ai-panel'),close=document.getElementById('klynzo-ai-close'),form=document.getElementById('klynzo-ai-form'),input=document.getElementById('klynzo-ai-input'),messages=document.getElementById('klynzo-ai-messages'),send=document.getElementById('klynzo-ai-send'),voice=document.getElementById('klynzo-ai-voice');
+            if(!launch||!panel||!form)return;
+            const history=[];
+            const add=(value,role)=>{const el=document.createElement('div');el.className='klynzo-ai-msg '+(role==='user'?'klynzo-ai-user':'klynzo-ai-bot');el.textContent=value;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el};
+            launch.addEventListener('click',()=>{panel.classList.add('open');launch.style.display='none';input.focus()});
+            close.addEventListener('click',()=>{panel.classList.remove('open');launch.style.display='block'});
+            form.addEventListener('submit',async e=>{
+              e.preventDefault();const message=input.value.trim();if(!message||send.disabled)return;
+              input.value='';add(message,'user');send.disabled=true;const pending=add('উত্তর তৈরি হচ্ছে…','bot');
+              try{
+                const response=await fetch('https://qratwfobqkbdwkyvbxol.supabase.co/functions/v1/klynzo-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history})});
+                const data=await response.json();if(!response.ok)throw new Error(data.error||'সংযোগে সমস্যা হয়েছে।');
+                pending.textContent=data.answer||'উত্তর পাওয়া যায়নি।';history.push({role:'user',content:message},{role:'assistant',content:pending.textContent});if(history.length>16)history.splice(0,history.length-16);
+                if('speechSynthesis' in window && window.matchMedia('(max-width: 700px)').matches){const utterance=new SpeechSynthesisUtterance(pending.textContent);utterance.lang=/[\u0980-\u09FF]/.test(pending.textContent)?'bn-BD':'en-US';window.speechSynthesis.cancel();window.speechSynthesis.speak(utterance)}
+              }catch(error){pending.textContent=error.message||'দুঃখিত, সংযোগ করা যাচ্ছে না।'}
+              finally{send.disabled=false;input.focus()}
+            });
+            const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+            if(SpeechRecognition){voice.addEventListener('click',()=>{const rec=new SpeechRecognition();rec.lang='bn-BD';rec.interimResults=false;rec.maxAlternatives=1;voice.textContent='…';rec.onresult=e=>{input.value=e.results[0][0].transcript;form.requestSubmit()};rec.onerror=()=>{voice.textContent='🎙'};rec.onend=()=>{voice.textContent='🎙'};rec.start()})}else{voice.hidden=true}
+          })();
+          </script>
+          """
+          if 'id="klynzo-ai-widget"' not in html:
+              if "</body>" not in html:
+                  raise SystemExit("Could not find </body> for Klynzo AI widget")
+              html = html.replace("</body>", ai_widget + "</body>", 1)
           p.write_text(html, encoding="utf-8")
           PY
       - uses: actions/setup-node@v4
