@@ -104,7 +104,7 @@ jobs:
           .kz-ai-product-copy{min-width:0}.kz-ai-product-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#222744;font-size:12px;line-height:1.4;font-weight:700}
           .kz-ai-product-price{margin-top:4px;color:#5141c7;font-size:12px;font-weight:800}.kz-ai-order{border:0;border-radius:10px;padding:9px 10px;background:linear-gradient(135deg,#4b43c6,#6753e8);color:white;font:700 11px system-ui;white-space:nowrap;cursor:pointer}
           .kz-ai-order:disabled{background:#a4a7b8;cursor:not-allowed}
-</style>
+          </style>
           <div id="klynzo-ai-widget">
             <section id="klynzo-ai-panel" aria-label="Klynzo AI chat">
               <header class="kz-ai-head"><div class="kz-ai-avatar">✦</div><div><strong>Klynzo AI</strong><small>আপনার শপিং সহকারী</small></div><button id="kz-ai-close" aria-label="Close">×</button></header>
