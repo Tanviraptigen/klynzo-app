@@ -141,10 +141,9 @@ jobs:
           <div style="padding:0 12px 12px;background:#fff"><button type="button" id="kz-ai-voice" style="width:100%;border:0;border-radius:12px;padding:11px;background:linear-gradient(120deg,#172554,#4338ca);color:white;font-weight:700;cursor:pointer">🎙️ সরাসরি কথা বলুন</button><div id="kz-ai-voice-status" style="font:12px system-ui;color:#667085;text-align:center;padding-top:6px">মাইক্রোফোন চালু করে Klynzo AI-এর সঙ্গে কথা বলুন</div></div>
           '''
           if 'id="kz-ai-voice"' not in html:
-              needle = '</form>\n          </section>'
-              if needle not in html:
-                  raise SystemExit("Klynzo AI chat panel insertion point not found")
-              html = html.replace(needle, '</form>\n' + controls + '</section>', 1)
+              if '</form>' not in html:
+                  raise SystemExit("Klynzo AI chat form not found")
+              html = html.replace('</form>', '</form>' + controls, 1)
           voice_script = r"""
           <script id="klynzo-ai-live-voice">
           (function(){
