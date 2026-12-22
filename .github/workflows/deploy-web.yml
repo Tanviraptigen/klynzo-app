@@ -4,346 +4,41 @@ on:
   push:
     branches: [main]
     paths:
+      - ".github/workflows/deploy-web.yml"
+  push:
+    branches: [main]
+    paths:
       - "desktop-downloads.html"
       - ".github/workflows/deploy-web.yml"
-  workflow_run:
-    workflows:
-      - "Build Android (APK + AAB)"
-    types: [completed]
-permissions:
-  actions: read
-  contents: read
 jobs:
   deploy:
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download Android build artifact
-        if: ${{ github.event_name == 'workflow_run' }}
-        uses: actions/download-artifact@v4
-        with:
-          name: Klynzo-Android-APK-AAB
-          run-id: ${{ github.event.workflow_run.id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: android-artifacts
-      - name: Extract Klynzo web app
-        run: unzip -q Klynzo-Web-Cloudflare*.zip -d web
-      - name: Add downloads page and direct Android APK
+      - run: unzip -q Klynzo-Web-Cloudflare*.zip -d web
+      - name: Add Klynzo Desktop download page and homepage link
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p web/downloads
           cp desktop-downloads.html web/downloads.html
-          if [ -d android-artifacts ]; then
-            APK="$(find android-artifacts -maxdepth 1 -type f -name 'app-debug.apk' -print -quit)"
-            if [ -z "$APK" ]; then
-              APK="$(find android-artifacts -maxdepth 1 -type f -name '*.apk' -print -quit)"
-            fi
-            test -n "$APK"
-            cp "$APK" web/downloads/Klynzo-Android.apk
+          INDEX="$(find web -type f -name index.html -print -quit)"
+          if [ -z "$INDEX" ]; then
+            echo "Website index.html not found."
+            exit 1
           fi
-          INDEX="$(find web -type f -name index.html -print -quit)"
-          test -n "$INDEX"
           python3 - "$INDEX" <<'PY'
           import pathlib, sys
           p = pathlib.Path(sys.argv[1])
           html = p.read_text(encoding="utf-8")
-          # The download action belongs in the About menu, not as a floating bottom button.
-          import re
-          html = re.sub(r'<a\b(?=[^>]*href=["\']/downloads\.html["\'])[^>]*>\s*Download Klynzo App\s*</a>', '', html, flags=re.I)
-          if "</head>" not in html:
-              raise SystemExit("Could not find </head> in website index.html")
-          if "klynzo-premium-redesign" not in html:
-              style = r"""
-          :root{--kz-ink:#172554;--kz-primary:#4338ca;--kz-accent:#7c3aed;--kz-soft:#f5f3ff;--kz-line:#e8eaf3}
-          html{scroll-behavior:smooth}body{margin:0;background:#f8f9ff;color:#172033;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
-          img,svg,video{max-width:100%}img{object-fit:cover}header,nav{max-width:100%;box-sizing:border-box}
-          header{background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--kz-line);box-shadow:0 4px 22px #1725540a}
-          button,a[role=button],input[type=submit]{transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
-          button:hover,a[role=button]:hover,input[type=submit]:hover{transform:translateY(-1px)}
-          button,.btn,.button,input[type=submit]{border-radius:12px}
-          input,select,textarea{max-width:100%;box-sizing:border-box;border:1px solid #dfe3ef;border-radius:12px;padding:11px 14px}
-          main{width:100%;box-sizing:border-box}main img{border-radius:14px}main section{box-sizing:border-box}
-          .container,.max-w-screen-xl,.max-w-7xl{width:min(100% - 32px,1280px);margin-inline:auto}
-          .product-card,[class*=product-card],[class*=ProductCard]{box-sizing:border-box;border:1px solid var(--kz-line);border-radius:18px;background:#fff;overflow:hidden;box-shadow:0 8px 28px #1725540b}
-          .product-card img,[class*=product-card] img,[class*=ProductCard] img{width:100%;aspect-ratio:1/1;object-fit:cover}
-          a{color:inherit}a:hover{color:var(--kz-primary)}footer{background:#111b3a;color:#e8eaff}
-          @media(max-width:768px){body{font-size:14px}header{position:sticky;top:0;z-index:1000}main section{padding-inline:16px}.container,.max-w-screen-xl,.max-w-7xl{width:calc(100% - 24px)}.product-card,[class*=product-card],[class*=ProductCard]{border-radius:14px}button,.btn,.button,input[type=submit]{min-height:42px}h1{font-size:clamp(1.7rem,8vw,2.6rem)!important;line-height:1.12!important}h2{font-size:clamp(1.35rem,6vw,2rem)!important}img{height:auto}}
-          @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-          """
-              html = html.replace("</head>", "<style id='klynzo-premium-redesign'>" + style + "</style></head>", 1)
-          if "klynzo-ai-widget" not in html:
-              widget = r"""
-          <style id="klynzo-ai-widget-style">
-          #klynzo-ai-widget{position:fixed;right:18px;bottom:82px;z-index:100000;font-family:Inter,system-ui,sans-serif;color:#18213b}
-          #klynzo-ai-launch{border:0;border-radius:999px;padding:13px 18px;background:linear-gradient(135deg,#4338ca,#7c3aed);color:#fff;font-weight:750;box-shadow:0 12px 32px #4338ca55;cursor:pointer;display:flex;align-items:center;gap:10px}
-          #klynzo-ai-launch .kz-ai-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffffff24;font-size:17px}
-          #klynzo-ai-panel{display:none;position:fixed;right:18px;bottom:18px;width:min(760px,calc(100vw - 36px));height:min(820px,calc(100dvh - 36px));background:#fff;border:1px solid #e5e7f2;border-radius:22px;box-shadow:0 24px 70px #17255435;overflow:hidden;flex-direction:column}
-          #klynzo-ai-panel.kz-open{display:flex}
-          .kz-ai-head{padding:16px 20px;background:#fff;color:#18213b;border-bottom:1px solid #eceef5;display:flex;align-items:center;gap:11px}
-          .kz-ai-avatar{width:42px;height:42px;border-radius:15px;background:linear-gradient(135deg,#4338ca,#7c3aed);color:white;display:grid;place-items:center;font-size:22px}
-          .kz-ai-head strong{display:block;font-size:15px}.kz-ai-head small{color:#737b91;font-size:11px}
-          #kz-ai-close{margin-left:8px;border:0;background:#f1f2f8;color:#303750;border-radius:10px;width:36px;height:36px;font-size:20px;cursor:pointer}#kz-ai-new{margin-left:auto;border:1px solid #e4e6ef;background:#fff;color:#353b56;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer}
-          #kz-ai-messages{padding:24px max(18px,calc((100% - 680px)/2));overflow:auto;overscroll-behavior:contain;overflow-anchor:none;flex:1;min-height:0;background:#fff;scroll-behavior:smooth;display:flex;flex-direction:column;gap:10px}
-          .kz-ai-msg{flex:0 0 auto;max-width:88%;padding:13px 16px;margin:0;border-radius:18px;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
-          .kz-ai-bot{background:#f6f7fb;border:1px solid #edf0f5;border-top-left-radius:5px;color:#252b40}.kz-ai-user{background:#eeeefe;color:#302d70;margin-left:auto;border-top-right-radius:5px}
-          .kz-ai-quick{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.kz-ai-quick button{border:1px solid #dcdcfb;background:#fff;color:#4338ca;border-radius:999px;padding:7px 10px;font-size:11px;cursor:pointer}
-          .kz-ai-compose{padding:14px max(14px,calc((100% - 700px)/2));border-top:1px solid #eceef5;display:flex;gap:8px;background:#fff}
-          #kz-ai-input{flex:1;min-width:0;border:1px solid #dce0ed;border-radius:16px;padding:14px 16px;font:inherit;font-size:14px;outline:none;box-shadow:0 3px 14px #1725540a}
-          #kz-ai-send{border:0;border-radius:12px;background:#4338ca;color:#fff;padding:0 15px;font-weight:700;cursor:pointer}
-          #kz-ai-send:disabled{opacity:.55;cursor:wait}
-          @media(max-width:600px){#klynzo-ai-widget{right:12px;bottom:76px}#klynzo-ai-panel{position:fixed;inset:0;width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}#kz-ai-messages{padding:18px 14px}.kz-ai-msg{max-width:94%}.kz-ai-compose{padding:12px}.kz-ai-head{padding:12px}.kz-ai-quick{gap:6px}}
-          
-          .kz-ai-products{display:grid;gap:9px;margin:10px 0 14px}
-          .kz-ai-product{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px;border:1px solid #e7e8f4;border-radius:15px;background:#fff;box-shadow:0 4px 14px #1725540b}
-          .kz-ai-product img,.kz-ai-product .kz-ai-product-icon{width:58px;height:58px;border-radius:11px;object-fit:cover;background:#f2f1ff}
-          .kz-ai-product .kz-ai-product-icon{display:grid;place-items:center;font-size:24px}
-          .kz-ai-product-copy{min-width:0}.kz-ai-product-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#222744;font-size:12px;line-height:1.4;font-weight:700}
-          .kz-ai-product-price{margin-top:4px;color:#5141c7;font-size:12px;font-weight:800}.kz-ai-order{border:0;border-radius:10px;padding:9px 10px;background:linear-gradient(135deg,#4b43c6,#6753e8);color:white;font:700 11px system-ui;white-space:nowrap;cursor:pointer}
-          .kz-ai-order:disabled{background:#a4a7b8;cursor:not-allowed}
-          </style>
-          <div id="klynzo-ai-widget">
-            <section id="klynzo-ai-panel" aria-label="Klynzo AI chat">
-              <header class="kz-ai-head"><div class="kz-ai-avatar">✦</div><div><strong>Klynzo AI</strong><small>আপনার AI সহকারী</small></div><button id="kz-ai-new" type="button">＋ নতুন চ্যাট</button><button id="kz-ai-close" aria-label="Close">×</button></header>
-              <div id="kz-ai-messages"><div class="kz-ai-msg kz-ai-bot">আসসালামু আলাইকুম! আমি Klynzo AI। পণ্য, অর্ডার বা Klynzo সম্পর্কে কী জানতে চান?</div><div class="kz-ai-quick"><button type="button">পণ্য খুঁজতে সাহায্য করো</button><button type="button">অর্ডার সম্পর্কে জানতে চাই</button><button type="button">Klynzo কী?</button></div></div>
-              <form class="kz-ai-compose" id="kz-ai-form"><input id="kz-ai-input" placeholder="আপনার প্রশ্ন লিখুন..." autocomplete="off" maxlength="1500" aria-label="Message"><button id="kz-ai-send" type="submit">পাঠান</button></form>
-            </section>
-            <button id="klynzo-ai-launch" type="button"><span class="kz-ai-mark">✦</span><span>Klynzo AI</span></button>
-          </div>
-          <script id="klynzo-ai-widget">
-          (function(){
-            const root=document.getElementById('klynzo-ai-widget');if(!root)return;
-            const panel=document.getElementById('klynzo-ai-panel'),launch=document.getElementById('klynzo-ai-launch'),close=document.getElementById('kz-ai-close'),newChat=document.getElementById('kz-ai-new'),messages=document.getElementById('kz-ai-messages'),form=document.getElementById('kz-ai-form'),input=document.getElementById('kz-ai-input'),send=document.getElementById('kz-ai-send');
-            const endpoint='https://qratwfobqkbdwkyvbxol.supabase.co/functions/v1/klynzo-ai';let history=[],busy=false;
-            function add(text,who){const el=document.createElement('div');el.className='kz-ai-msg '+(who==='user'?'kz-ai-user':'kz-ai-bot');el.textContent=text;messages.appendChild(el);requestAnimationFrame(()=>messages.scrollTo({top:messages.scrollHeight,behavior:"smooth"}));return el;}
-            function addProducts(items){if(!Array.isArray(items)||!items.length)return;const wrap=document.createElement('div');wrap.className='kz-ai-products';items.slice(0,4).forEach(p=>{const card=document.createElement('article');card.className='kz-ai-product';if(p.image_url){try{const u=new URL(p.image_url);if(u.protocol==='https:'){const img=document.createElement('img');img.src=u.href;img.alt='';img.loading='lazy';card.appendChild(img)}else throw new Error('unsafe image')}catch{const mark=document.createElement('span');mark.className='kz-ai-product-icon';mark.textContent='🛍️';card.appendChild(mark)}}else{const mark=document.createElement('span');mark.className='kz-ai-product-icon';mark.textContent='🛍️';card.appendChild(mark)}const copy=document.createElement('div');copy.className='kz-ai-product-copy';const name=document.createElement('div');name.className='kz-ai-product-name';name.textContent=String(p.name||'Product');const price=document.createElement('div');price.className='kz-ai-product-price';price.textContent='৳'+Number(p.price_bdt||0).toLocaleString('en-BD');copy.append(name,price);const order=document.createElement('button');order.type='button';order.className='kz-ai-order';order.dataset.act='buy';order.dataset.id=String(p.id);order.textContent=Number(p.stock)===0?'Out of stock':'🛒 Order Now';order.disabled=Number(p.stock)===0;card.append(copy,order);wrap.appendChild(card)});messages.appendChild(wrap);requestAnimationFrame(()=>messages.scrollTo({top:messages.scrollHeight,behavior:"smooth"}));}
-            function ask(text){if(busy||!text.trim())return;const msg=text.trim();add(msg,'user');history.push({role:'user',content:msg});input.value='';busy=true;send.disabled=true;const pending=add('একটু অপেক্ষা করুন...','assistant');
-              const controller=new AbortController();
-              const requestTimer=window.setTimeout(()=>controller.abort(),30000);
-              fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({message:msg,history:history.slice(-8)}),signal:controller.signal,cache:'no-store'})
-              .then(async r=>{
-                const raw=await r.text();
-                let d={};try{d=raw?JSON.parse(raw):{};}catch(_){throw new Error('সার্ভার থেকে সঠিক উত্তর পাওয়া যায়নি।');}
-                if(!r.ok)throw new Error(d.error||('AI সার্ভার সমস্যা ('+r.status+')'));
-                if(!d||typeof d.answer!=='string'||!d.answer.trim())throw new Error(d.error||'AI উত্তর পাঠায়নি। আবার চেষ্টা করুন।');
-                return d;
-              })
-              .then(d=>{const answer=d.answer.trim();pending.textContent=answer;addProducts(d.products);history.push({role:'assistant',content:answer});})
-              .catch(e=>{
-                const timedOut=e&&e.name==='AbortError';
-                pending.textContent=timedOut?'উত্তর আসতে বেশি সময় লাগছে। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।':(e&&e.message?e.message:'Klynzo AI-তে সংযোগ সমস্যা হচ্ছে। আবার চেষ্টা করুন।');
-                console.error('Klynzo AI request failed:',e);
-              })
-              .finally(()=>{window.clearTimeout(requestTimer);busy=false;send.disabled=false;input.focus();messages.scrollTo({top:messages.scrollHeight,behavior:"smooth"});});
-            }
-            launch.addEventListener('click',()=>{panel.classList.toggle('kz-open');if(panel.classList.contains('kz-open'))input.focus();});
-            close.addEventListener('click',()=>panel.classList.remove('kz-open'));
-            newChat.addEventListener('click',()=>{if(busy)return;history=[];messages.innerHTML='<div class="kz-ai-msg kz-ai-bot">নতুন চ্যাট শুরু হয়েছে। কী জানতে চান?</div><div class="kz-ai-quick"><button type="button">পণ্য খুঁজতে সাহায্য করো</button><button type="button">অর্ডার সম্পর্কে জানতে চাই</button><button type="button">Klynzo কী?</button></div>';messages.querySelectorAll('.kz-ai-quick button').forEach(b=>b.addEventListener('click',()=>ask(b.textContent)));input.value='';input.focus();});
-            form.addEventListener('submit',e=>{e.preventDefault();ask(input.value);});
-            messages.querySelectorAll('.kz-ai-quick button').forEach(b=>b.addEventListener('click',()=>ask(b.textContent)));
-          })();
-          </script>
-          """
-              html = html.replace("</body>", widget + "</body>", 1)
-          p.write_text(html, encoding="utf-8")
-
-          PY
-      - name: Add natural two-way Klynzo voice conversation
-        shell: bash
-        run: |
-          set -euo pipefail
-          INDEX="$(find web -type f -name index.html -print -quit)"
-          python3 - "$INDEX" <<'PY'
-          import pathlib, sys
-          p = pathlib.Path(sys.argv[1])
-          html = p.read_text(encoding="utf-8")
-          controls = '''
-          <div id="kz-ai-voice-wrap" style="padding:0 12px 12px;background:#fff">
-            <button type="button" id="kz-ai-voice" style="width:100%;border:0;border-radius:14px;padding:13px;background:linear-gradient(120deg,#172554,#4338ca);color:white;font-weight:750;font-size:14px;cursor:pointer">🎙️ Klynzo-এর সঙ্গে কথা বলুন</button>
-            <div id="kz-ai-voice-status" aria-live="polite" style="font:12px system-ui;color:#667085;text-align:center;padding-top:7px">চালু করতে চাপ দিন, তারপর স্বাভাবিকভাবে কথা বলুন</div>
-          </div>
-          '''
-          if 'id="kz-ai-voice"' not in html:
-              marker = '</form>'
-              if marker not in html: raise SystemExit("Klynzo AI chat form not found")
-              html = html.replace(marker, marker + controls, 1)
-          voice_script = r"""
-          <script id="klynzo-ai-live-voice">
-          (function(){
-            const button=document.getElementById('kz-ai-voice');
-            const status=document.getElementById('kz-ai-voice-status');
-            const input=document.getElementById('kz-ai-input');
-            const form=document.getElementById('kz-ai-form');
-            const messages=document.getElementById('kz-ai-messages');
-            if(!button||button.dataset.ready)return;
-            button.dataset.ready='1';
-            const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-            let recognition=null,active=false,waitingForAnswer=false,speaking=false,lastSpoken='';
-            function setStatus(s){status.textContent=s;}
-            function listen(){
-              if(!active||waitingForAnswer||speaking||!SpeechRecognition)return;
-              try{
-                if(!recognition){
-                  recognition=new SpeechRecognition();
-                  recognition.lang='bn-BD';
-                  recognition.continuous=false;
-                  recognition.interimResults=false;
-                  recognition.maxAlternatives=1;
-                  recognition.onstart=()=>{setStatus('শুনছি... আপনার কথা বলুন।');};
-                  recognition.onresult=e=>{
-                    const heard=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript.trim():'';
-                    if(!heard)return;
-                    input.value=heard;
-                    waitingForAnswer=true;
-                    setStatus('আপনার কথা বুঝেছি—উত্তর তৈরি করছি...');
-                    form.requestSubmit();
-                  };
-                  recognition.onerror=e=>{
-                    if(e.error==='not-allowed'||e.error==='service-not-allowed'){
-                      active=false;button.textContent='🎙️ Klynzo-এর সঙ্গে কথা বলুন';
-                      setStatus('মাইক্রোফোনের অনুমতি দিন, তারপর আবার চালু করুন।');
-                    }else if(e.error!=='no-speech'&&e.error!=='aborted'){
-                      setStatus('শুনতে সমস্যা হয়েছে। আবার চেষ্টা করছি...');
-                    }
-                  };
-                  recognition.onend=()=>{
-                    if(active&&!waitingForAnswer&&!speaking)window.setTimeout(listen,350);
-                  };
-                }
-                recognition.start();
-              }catch(e){
-                if(active)setStatus('মাইক্রোফোন প্রস্তুত হচ্ছে; এক মুহূর্ত পর আবার বলুন।');
-              }
-            }
-            function speak(text){
-              if(!text||text==='একটু অপেক্ষা করুন...'||text===lastSpoken)return;
-              lastSpoken=text;
-              if(!('speechSynthesis' in window)){
-                active=false;waitingForAnswer=false;
-                setStatus('এই ব্রাউজারে AI-এর উত্তর শোনানোর সুবিধা নেই।');
-                return;
-              }
-              window.speechSynthesis.cancel();
-              speaking=true;
-              const utterance=new SpeechSynthesisUtterance(text);
-              utterance.lang='bn-BD';utterance.rate=1;utterance.pitch=1;
-              const voices=window.speechSynthesis.getVoices();
-              const bn=voices.find(v=>(v.lang||'').toLowerCase().startsWith('bn'));
-              if(bn)utterance.voice=bn;
-              utterance.onstart=()=>setStatus('Klynzo AI বলছে... উত্তর শেষ হলে আবার শুনবে।');
-              utterance.onend=()=>{
-                speaking=false;waitingForAnswer=false;
-                if(active){setStatus('এবার আপনি বলুন...');listen();}
-                else setStatus('কথোপকথন বন্ধ আছে।');
-              };
-              utterance.onerror=()=>{
-                speaking=false;waitingForAnswer=false;
-                if(active){setStatus('এবার আপনি বলুন...');listen();}
-              };
-              window.speechSynthesis.speak(utterance);
-            }
-            if(messages){
-              const observer=new MutationObserver(()=>{
-                const bots=messages.querySelectorAll('.kz-ai-bot');
-                for(let i=bots.length-1;i>=0;i--){
-                  const node=bots[i],text=node.textContent.trim();
-                  if(text&&text!=='একটু অপেক্ষা করুন...'&&text!==lastSpoken){
-                    if(waitingForAnswer||active){speak(text);break;}
-                  }
-                }
-              });
-              observer.observe(messages,{childList:true,subtree:true,characterData:true});
-            }
-            button.addEventListener('click',()=>{
-              if(!SpeechRecognition){
-                setStatus('এই ব্রাউজারে মাইক্রোফোন থেকে কথা বোঝার সুবিধা নেই। সমর্থিত Chrome/Android ব্রাউজারে চেষ্টা করুন।');
-                return;
-              }
-              if(active){
-                active=false;waitingForAnswer=false;speaking=false;
-                try{if(recognition)recognition.stop();}catch(e){}
-                if('speechSynthesis' in window)window.speechSynthesis.cancel();
-                button.textContent='🎙️ Klynzo-এর সঙ্গে কথা বলুন';
-                setStatus('কথোপকথন বন্ধ হয়েছে। আবার শুরু করতে চাপ দিন।');
-                return;
-              }
-              active=true;waitingForAnswer=false;lastSpoken='';
-              button.textContent='⏹ কথোপকথন বন্ধ করুন';
-              setStatus('মাইক্রোফোন চালু হচ্ছে...');
-              listen();
-            });
-          })();
-          </script>
-          """
-          if 'id="klynzo-ai-live-voice"' not in html:
-              if '</body>' not in html: raise SystemExit("Website body end not found")
-              html=html.replace('</body>',voice_script+'</body>',1)
-          p.write_text(html,encoding="utf-8")
-          PY
-      - name: Keep Klynzo AI visible in header and remove floating download button
-        shell: bash
-        run: |
-          set -euo pipefail
-          INDEX="$(find web -type f -name index.html -print -quit)"
-          python3 - "$INDEX" <<'PY'
-          import pathlib,sys
-          p=pathlib.Path(sys.argv[1])
-          html=p.read_text(encoding="utf-8")
-          # Remove old floating download buttons and any duplicate injected placement code.
-          import re
-          html=re.sub(r"<a\\b(?=[^>]*href=['\\\"]/downloads\\.html['\\\"])[^>]*>\\s*Download Klynzo App\\s*</a>", "", html, flags=re.I)
-          html=re.sub(r'<script id="klynzo-header-actions">.*?</script>', '', html, flags=re.S)
-          html=re.sub(r'<style id="klynzo-header-actions-style">.*?</style>', '', html, flags=re.S)
-          addition=r"""
-          <style id="klynzo-header-actions-style">
-          #klynzo-ai-widget{position:static!important;display:inline-flex!important;right:auto!important;bottom:auto!important;z-index:100000!important;vertical-align:middle}
-          #klynzo-ai-launch{position:static!important;display:inline-flex!important;padding:8px 12px!important;white-space:nowrap;align-items:center}
-          .kz-ai-language-slot{display:inline-flex!important;align-items:center;gap:8px;flex-wrap:nowrap}
-          .kz-install-now{display:inline-flex!important;margin:8px 0;padding:8px 13px;border-radius:10px;background:#4338ca;color:#fff!important;text-decoration:none!important;font-weight:700}
-          a.kz-old-download{display:none!important}
-          </style>
-          <script id="klynzo-header-actions">
-          (function(){
-            const launch=document.getElementById('klynzo-ai-launch');
-            if(!launch)return;
-            function cleanDownloads(){
-              document.querySelectorAll('a[href*="/downloads.html"]').forEach(a=>{
-                if(/download klynzo app/i.test(a.textContent||'')){
-                  a.remove();
-                }
-              });
-            }
-            function place(){
-              cleanDownloads();
-              const headers=[...document.querySelectorAll('header,nav,[role="banner"],[role="navigation"]')].filter(h=>!h.closest('#klynzo-ai-widget'));
-              const header=headers.find(h=>h.querySelector('a,button,select'))||headers[0];
-              if(header && launch.parentElement!==header){
-                const lang=[...header.querySelectorAll('select,button,a,[role="button"],[role="combobox"]')].find(el=>/language|lang|english|bangla|বাংলা|ভাষা|translate/i.test((el.innerText||el.textContent||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.className||'')));
-                const target=lang||header.querySelector('[class*="actions" i]')||header;
-                target.insertAdjacentElement(lang?'afterend':'beforeend',launch);
-              }
-              const about=[...document.querySelectorAll('header a,header button,nav a,nav button,[role="navigation"] a,[role="navigation"] button')].find(el=>/^about( us)?$/i.test((el.textContent||'').trim())||/আমাদের সম্পর্কে/.test(el.textContent||''));
-              if(about && !about.querySelector('.kz-install-now')){
-                const install=document.createElement('a');
-                install.className='kz-install-now';install.href='/downloads.html';install.textContent='Install Now';
-                const holder=about.closest('li,[role="menuitem"],.nav-item')||about.parentElement||about;
-                holder.appendChild(install);
-              }
-            }
-            if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place,{once:true});else place();
-            new MutationObserver(place).observe(document.documentElement,{childList:true,subtree:true});
-            setInterval(place,1500);
-          })();
-          </script>
-          """
-          if '</body>' not in html: raise SystemExit('Website body end not found')
-          html=html.replace('</body>',addition+'</body>',1)
-          p.write_text(html,encoding='utf-8')
+          link = '<a href="/downloads.html" style="position:fixed;right:18px;bottom:18px;z-index:99999;padding:12px 18px;border-radius:999px;background:#111827;color:#fff;text-decoration:none;font:600 14px system-ui;box-shadow:0 8px 28px #0003">Download Desktop App</a>'
+          if "/downloads.html" not in html:
+              if "</body>" not in html:
+                  raise SystemExit("Could not find </body> in website index.html")
+              html = html.replace("</body>", link + "</body>", 1)
+              p.write_text(html, encoding="utf-8")
           PY
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
+        with: { node-version: 22 }
       - run: npx wrangler pages deploy web --project-name=klynzo --branch=main
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
