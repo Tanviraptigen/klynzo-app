@@ -12,19 +12,102 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -q Klynzo-Web-Cloudflare*.zip -d web
-      - name: Inspect seller dashboard markup
+      - name: Upgrade seller ERP workspace UI only
         shell: bash
         run: |
+          set -euo pipefail
           SELLER="$(find web -type f -name seller.html -print -quit)"
-          test -n "$SELLER"
-          echo "SELLER_FILE=$SELLER"
+          if [ -z "$SELLER" ]; then
+            echo "seller.html not found in web archive."
+            exit 1
+          fi
           python3 - "$SELLER" <<'PY'
-          import pathlib,re,sys
-          s=pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
-          print("SELLER_HTML_BEGIN")
-          print(s[:24000])
-          print("SELLER_HTML_END")
-          print("SELECTORS", sorted(set(re.findall(r'(?:id|class)=[\"\']([^\"\']+)',s)))[:300])
+          import pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          html = p.read_text(encoding="utf-8")
+          style = r"""
+          <style id="seller-erp-pro-upgrade">
+          /* Scoped to the authenticated Seller ERP portal; no storefront styles or scripts changed. */
+          #portalView{--erp-accent:#0874df;--erp-soft:#edf5ff}
+          #portalView .intro{padding:5px 2px 18px}
+          #portalView .intro h1{font-size:clamp(1.85rem,3vw,2.35rem);letter-spacing:-.055em;font-weight:750}
+          #portalView .intro p{font-size:.94rem}
+          #portalView .identity{padding:9px 13px;border:1px solid #e5ebf3;border-radius:12px;background:#fff}
+          #portalView .stats{gap:13px;margin:0 0 18px}
+          #portalView .stat{position:relative;overflow:hidden;min-height:104px;padding:17px 18px 15px 20px;border:1px solid #e6ebf2;border-radius:16px;background:linear-gradient(145deg,#fff,#fbfdff);box-shadow:0 8px 22px -20px rgba(22,53,92,.55);transition:transform .18s ease,box-shadow .18s ease}
+          #portalView .stat:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#1680e8}
+          #portalView .stat:nth-child(2):before{background:#e7a23b}
+          #portalView .stat:nth-child(3):before{background:#8b72df}
+          #portalView .stat:nth-child(4):before{background:#20a879}
+          #portalView .stat:hover{transform:translateY(-2px);box-shadow:0 12px 26px -20px rgba(22,53,92,.45)}
+          #portalView .stat span{font-size:.78rem;font-weight:600;letter-spacing:.01em}
+          #portalView .stat b{margin-top:7px;font-size:clamp(1.35rem,2vw,1.7rem);letter-spacing:-.045em;line-height:1.2}
+          #portalView .erp-shell{grid-template-columns:218px minmax(0,1fr);gap:18px}
+          #portalView .erp-sidebar{top:84px;min-height:490px;padding:11px;border-color:#e4eaf2;border-radius:18px;box-shadow:0 12px 30px -26px rgba(20,48,84,.5)}
+          #portalView .module-link{min-height:45px;padding:10px 12px;font-size:.88rem;transition:background .16s ease,color .16s ease,transform .16s ease}
+          #portalView .module-link:hover{transform:translateX(2px)}
+          #portalView .module-link.active{background:linear-gradient(100deg,#eaf3ff,#f5f9ff);box-shadow:inset 3px 0 #0874df}
+          #portalView .module-link span{width:27px;height:27px;font-size:1rem}
+          #portalView .erp-content>.panel{padding:21px}
+          #portalView .module-view{border-radius:18px}
+          #portalView .view-heading{margin-bottom:18px}
+          #portalView .view-heading h2,#portalView .section-title h2{font-size:1.2rem;font-weight:750;letter-spacing:-.025em}
+          #portalView .inner-panel{padding:18px;border-color:#e8edf4;border-radius:15px;background:linear-gradient(160deg,#fff,#fcfdff)}
+          #portalView .inner-panel h3{font-weight:700}
+          #portalView .compact-row{padding:11px 12px;border-color:#edf1f6;background:#fbfcfe;transition:border-color .15s ease,background .15s ease}
+          #portalView .compact-row:hover{border-color:#cfe2f8;background:#f7fbff}
+          #portalView .table-wrap{border-color:#e5ebf2;border-radius:14px;background:#fff}
+          #portalView table{font-size:.86rem}
+          #portalView th{position:sticky;top:0;z-index:1;padding:13px 14px;background:#f6f9fd;font-size:.7rem;letter-spacing:.08em}
+          #portalView td{padding:13px 14px;vertical-align:middle}
+          #portalView tbody tr{transition:background .14s ease}
+          #portalView tbody tr:hover td{background:#f8fbff}
+          #portalView tbody tr:last-child td{border-bottom:0}
+          #portalView .pill{min-height:39px;transition:transform .15s ease,box-shadow .15s ease}
+          #portalView .pill:hover{transform:translateY(-1px);box-shadow:0 5px 13px -9px rgba(8,70,135,.55)}
+          #portalView .pill.primary{box-shadow:0 5px 13px -9px rgba(8,116,223,.8)}
+          #portalView input,#portalView select{min-height:42px;border-radius:11px}
+          #portalView input:focus,#portalView select:focus{border-color:#78b5f2;box-shadow:0 0 0 3px rgba(8,116,223,.10);outline:0}
+          #portalView .product-form{padding:18px;border-radius:15px;background:#f8fafd}
+          #portalView .tabs{gap:8px}
+          #portalView .tab{padding:11px 15px;font-weight:650}
+          #portalView .tab.active{background:#f0f6ff;border-radius:10px 10px 0 0}
+          #portalView .stock-badge{padding:5px 9px;font-size:.72rem}
+          #portalView .row-actions button{min-height:32px;padding:6px 11px;border-radius:9px;transition:background .15s ease,border-color .15s ease}
+          #portalView .row-actions button:hover{border-color:#a9cbed;background:#f1f7ff}
+          #portalView .status{border:1px solid #e6edf5;border-radius:12px}
+          @media(max-width:860px){
+            #portalView .erp-shell{grid-template-columns:minmax(0,1fr);gap:12px}
+            #portalView .erp-sidebar{min-height:0;padding:8px}
+            #portalView .module-nav{scrollbar-width:thin;padding-bottom:2px}
+            #portalView .module-link{min-height:40px;padding:8px 12px}
+            #portalView .module-link:hover{transform:none}
+          }
+          @media(max-width:700px){
+            #portalView .intro{padding:2px 1px 14px}
+            #portalView .identity{width:100%;text-align:left}
+            #portalView .stats{gap:9px}
+            #portalView .stat{min-height:88px;padding:13px 12px 12px 15px}
+            #portalView .stat b{font-size:1.28rem}
+            #portalView .erp-content>.panel{padding:13px}
+            #portalView .inner-panel{padding:13px}
+            #portalView .section-title{gap:8px}
+            #portalView .section-title .pill{white-space:nowrap}
+            #portalView .table-wrap{border-radius:11px}
+            #portalView th,#portalView td{padding:11px 10px}
+            #portalView .product-form{padding:13px;gap:10px}
+          }
+          @media(prefers-reduced-motion:reduce){
+            #portalView .stat,#portalView .module-link,#portalView .compact-row,#portalView tbody tr,#portalView .pill{transition:none}
+          }
+          </style>
+          """
+          marker = "</head>"
+          if marker not in html:
+              raise SystemExit("seller.html has no closing head tag")
+          if 'id="seller-erp-pro-upgrade"' not in html:
+              html = html.replace(marker, style + marker, 1)
+          p.write_text(html, encoding="utf-8")
           PY
       - name: Put App Install inside About
         shell: bash
