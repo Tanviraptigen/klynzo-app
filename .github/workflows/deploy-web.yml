@@ -271,7 +271,7 @@ jobs:
               html=html.replace('</body>',voice_script+'</body>',1)
           p.write_text(html,encoding="utf-8")
           PY
-      - name: Position Klynzo AI beside search and Install Now after About
+      - name: Place Klynzo AI beside language selector and Install Now inside About
         shell: bash
         run: |
           set -euo pipefail
@@ -283,50 +283,49 @@ jobs:
           code=r"""
           <style id="klynzo-header-actions-style">
           #klynzo-ai-widget{position:static!important;right:auto!important;bottom:auto!important;z-index:100000}
-          #klynzo-ai-launch{position:static!important;display:inline-flex!important;align-items:center;white-space:nowrap;padding:9px 13px;font-size:13px;box-shadow:0 5px 16px #4338ca33;flex:0 0 auto}
+          #klynzo-ai-launch{position:static!important;display:inline-flex!important;align-items:center;white-space:nowrap;padding:8px 12px;font-size:13px;box-shadow:0 5px 16px #4338ca33;flex:0 0 auto}
           #klynzo-ai-launch .kz-ai-mark{width:24px;height:24px}
           #klynzo-ai-panel{position:fixed!important;right:18px!important;bottom:18px!important}
-          .kz-ai-search-slot{display:inline-flex!important;align-items:center;gap:9px;max-width:100%;vertical-align:middle}
-          .kz-ai-search-slot #klynzo-ai-launch{margin-left:4px}
-          .kz-install-now{display:inline-flex!important;align-items:center;justify-content:center;margin-left:8px;padding:8px 13px;border-radius:10px;background:#4338ca;color:#fff!important;text-decoration:none!important;font-weight:700;font-size:13px;white-space:nowrap}
-          @media(max-width:640px){#kz-ai-launch{padding:7px 9px;font-size:11px}.kz-ai-search-slot{gap:5px}.kz-install-now{padding:7px 9px;font-size:11px}}
+          .kz-ai-language-slot{display:inline-flex!important;align-items:center;gap:8px;max-width:100%;vertical-align:middle;flex-wrap:nowrap}
+          .kz-install-now{display:inline-flex!important;align-items:center;justify-content:center;margin:8px 0;padding:8px 13px;border-radius:10px;background:#4338ca;color:#fff!important;text-decoration:none!important;font-weight:700;font-size:13px;white-space:nowrap}
+          @media(max-width:640px){#kz-ai-launch{padding:7px 9px;font-size:11px}.kz-ai-language-slot{gap:5px}.kz-install-now{padding:7px 9px;font-size:11px}}
           </style>
           <script id="klynzo-header-actions">
           (function(){
             const launch=document.getElementById('klynzo-ai-launch');
             if(!launch)return;
+            const norm=s=>(s||'').replace(/\s+/g,' ').trim().toLowerCase();
             function placeAI(){
               if(launch.dataset.headerPlaced)return;
-              const inputs=[...document.querySelectorAll('input:not([type=hidden]),[role=searchbox]')].filter(el=>!el.closest('#klynzo-ai-widget')&&!el.closest('#kz-ai-panel'));
-              const search=inputs.find(el=>el.matches('input[type=search],[role=searchbox]'))||inputs.find(el=>/search|খুঁজ|সার্চ/i.test((el.getAttribute('placeholder')||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.getAttribute('name')||'')));
-              if(search){
-                const parent=search.parentElement;
-                if(parent){
-                  parent.classList.add('kz-ai-search-slot');
-                  if(search.nextSibling)parent.insertBefore(launch,search.nextSibling);else parent.appendChild(launch);
-                  launch.dataset.headerPlaced='1';
-                  return;
-                }
+              const controls=[...document.querySelectorAll('select,button,a,[role=button],[role=combobox]')].filter(el=>!el.closest('#klynzo-ai-widget')&&!el.closest('#kz-ai-panel'));
+              const language=controls.find(el=>{
+                const t=norm((el.innerText||el.textContent||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.getAttribute('title')||'')+' '+(el.value||''));
+                return /language|বাংলা|bangla|bengali|english|\b(en|bn)\b|ভাষা/.test(t);
+              });
+              if(language){
+                const slot=language.parentElement||language;
+                slot.classList.add('kz-ai-language-slot');
+                if(language===slot){slot.appendChild(launch)}else{language.insertAdjacentElement('afterend',launch)}
+                launch.dataset.headerPlaced='1';
+                return;
               }
               const headers=[...document.querySelectorAll('header,nav,[role=banner]')].filter(el=>!el.closest('#klynzo-ai-widget'));
-              const header=headers.find(el=>el.querySelector('input[type=search],input[placeholder*="earch" i]'))||headers[0];
-              if(header){header.appendChild(launch);launch.dataset.headerPlaced='1';}
+              if(headers.length){headers[0].appendChild(launch);launch.dataset.headerPlaced='1';}
             }
             function placeInstall(){
               if(document.querySelector('.kz-install-now'))return;
-              const navs=[...document.querySelectorAll('nav,header,[role=navigation]')];
-              const candidates=navs.flatMap(n=>[...n.querySelectorAll('a,button,[role=menuitem]')]);
+              const candidates=[...document.querySelectorAll('header a,header button,nav a,nav button,[role=navigation] a,[role=navigation] button,[role=menuitem]')];
               const about=candidates.find(el=>/^about(\s+us)?$/i.test((el.innerText||el.textContent||'').trim())||/আমাদের সম্পর্কে/.test((el.innerText||el.textContent||'').trim()));
               if(!about)return;
               const install=document.createElement('a');
               install.className='kz-install-now';install.href='/downloads.html';install.textContent='Install Now';
-              about.insertAdjacentElement('afterend',install);
+              about.appendChild(install);
             }
             function place(){placeAI();placeInstall();}
             if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place,{once:true});else place();
             const observer=new MutationObserver(place);
-            observer.observe(document.documentElement,{childList:true,subtree:true});
-            setTimeout(()=>observer.disconnect(),15000);
+            observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true});
+            setTimeout(()=>observer.disconnect(),30000);
           })();
           </script>
           """
