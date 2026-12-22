@@ -128,7 +128,7 @@ jobs:
               html = html.replace("</body>", widget + "</body>", 1)
           p.write_text(html, encoding="utf-8")
           PY
-      - name: Add free browser-based Klynzo voice mode
+      - name: Add natural two-way Klynzo voice conversation
         shell: bash
         run: |
           set -euo pipefail
@@ -138,11 +138,15 @@ jobs:
           p = pathlib.Path(sys.argv[1])
           html = p.read_text(encoding="utf-8")
           controls = '''
-          <div style="padding:0 12px 12px;background:#fff"><button type="button" id="kz-ai-voice" style="width:100%;border:0;border-radius:12px;padding:11px;background:linear-gradient(120deg,#172554,#4338ca);color:white;font-weight:700;cursor:pointer">🎙️ বিনামূল্যে ভয়েসে কথা বলুন</button><div id="kz-ai-voice-status" style="font:12px system-ui;color:#667085;text-align:center;padding-top:6px">মাইক্রোফোন দিয়ে কথা বলুন; উত্তর পড়ে শোনাবে</div></div>
+          <div id="kz-ai-voice-wrap" style="padding:0 12px 12px;background:#fff">
+            <button type="button" id="kz-ai-voice" style="width:100%;border:0;border-radius:14px;padding:13px;background:linear-gradient(120deg,#172554,#4338ca);color:white;font-weight:750;font-size:14px;cursor:pointer">🎙️ Klynzo-এর সঙ্গে কথা বলুন</button>
+            <div id="kz-ai-voice-status" aria-live="polite" style="font:12px system-ui;color:#667085;text-align:center;padding-top:7px">চালু করতে চাপ দিন, তারপর স্বাভাবিকভাবে কথা বলুন</div>
+          </div>
           '''
           if 'id="kz-ai-voice"' not in html:
-              if '</form>' not in html: raise SystemExit("Klynzo AI chat form not found")
-              html = html.replace('</form>', '</form>' + controls, 1)
+              marker = '</form>'
+              if marker not in html: raise SystemExit("Klynzo AI chat form not found")
+              html = html.replace(marker, marker + controls, 1)
           voice_script = r"""
           <script id="klynzo-ai-live-voice">
           (function(){
@@ -151,57 +155,102 @@ jobs:
             const input=document.getElementById('kz-ai-input');
             const form=document.getElementById('kz-ai-form');
             const messages=document.getElementById('kz-ai-messages');
-            if(!button||button.dataset.ready)return;button.dataset.ready='1';
+            if(!button||button.dataset.ready)return;
+            button.dataset.ready='1';
             const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-            let recognition=null,listening=false;
+            let recognition=null,active=false,waitingForAnswer=false,speaking=false,lastSpoken='';
+            function setStatus(s){status.textContent=s;}
+            function listen(){
+              if(!active||waitingForAnswer||speaking||!SpeechRecognition)return;
+              try{
+                if(!recognition){
+                  recognition=new SpeechRecognition();
+                  recognition.lang='bn-BD';
+                  recognition.continuous=false;
+                  recognition.interimResults=false;
+                  recognition.maxAlternatives=1;
+                  recognition.onstart=()=>{setStatus('শুনছি... আপনার কথা বলুন।');};
+                  recognition.onresult=e=>{
+                    const heard=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript.trim():'';
+                    if(!heard)return;
+                    input.value=heard;
+                    waitingForAnswer=true;
+                    setStatus('আপনার কথা বুঝেছি—উত্তর তৈরি করছি...');
+                    form.requestSubmit();
+                  };
+                  recognition.onerror=e=>{
+                    if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+                      active=false;button.textContent='🎙️ Klynzo-এর সঙ্গে কথা বলুন';
+                      setStatus('মাইক্রোফোনের অনুমতি দিন, তারপর আবার চালু করুন।');
+                    }else if(e.error!=='no-speech'&&e.error!=='aborted'){
+                      setStatus('শুনতে সমস্যা হয়েছে। আবার চেষ্টা করছি...');
+                    }
+                  };
+                  recognition.onend=()=>{
+                    if(active&&!waitingForAnswer&&!speaking)window.setTimeout(listen,350);
+                  };
+                }
+                recognition.start();
+              }catch(e){
+                if(active)setStatus('মাইক্রোফোন প্রস্তুত হচ্ছে; এক মুহূর্ত পর আবার বলুন।');
+              }
+            }
             function speak(text){
-              if(!('speechSynthesis' in window)){status.textContent='এই ব্রাউজারে উত্তর শোনানোর সুবিধা নেই।';return;}
+              if(!text||text==='একটু অপেক্ষা করুন...'||text===lastSpoken)return;
+              lastSpoken=text;
+              if(!('speechSynthesis' in window)){
+                active=false;waitingForAnswer=false;
+                setStatus('এই ব্রাউজারে AI-এর উত্তর শোনানোর সুবিধা নেই।');
+                return;
+              }
               window.speechSynthesis.cancel();
+              speaking=true;
               const utterance=new SpeechSynthesisUtterance(text);
               utterance.lang='bn-BD';utterance.rate=1;utterance.pitch=1;
               const voices=window.speechSynthesis.getVoices();
               const bn=voices.find(v=>(v.lang||'').toLowerCase().startsWith('bn'));
               if(bn)utterance.voice=bn;
-              utterance.onstart=()=>{status.textContent='Klynzo AI উত্তর দিচ্ছে...';};
-              utterance.onend=()=>{status.textContent='আবার কথা বলতে মাইক্রোফোন বোতাম চাপুন।';};
+              utterance.onstart=()=>setStatus('Klynzo AI বলছে... উত্তর শেষ হলে আবার শুনবে।');
+              utterance.onend=()=>{
+                speaking=false;waitingForAnswer=false;
+                if(active){setStatus('এবার আপনি বলুন...');listen();}
+                else setStatus('কথোপকথন বন্ধ আছে।');
+              };
+              utterance.onerror=()=>{
+                speaking=false;waitingForAnswer=false;
+                if(active){setStatus('এবার আপনি বলুন...');listen();}
+              };
               window.speechSynthesis.speak(utterance);
             }
             if(messages){
-              const observer=new MutationObserver(records=>{
-                for(const record of records)for(const node of record.addedNodes){
-                  if(node.nodeType===1&&node.classList.contains('kz-ai-bot')){
-                    const text=node.textContent.trim();
-                    if(text&&text!=='একটু অপেক্ষা করুন...')speak(text);
+              const observer=new MutationObserver(()=>{
+                const bots=messages.querySelectorAll('.kz-ai-bot');
+                for(let i=bots.length-1;i>=0;i--){
+                  const node=bots[i],text=node.textContent.trim();
+                  if(text&&text!=='একটু অপেক্ষা করুন...'&&text!==lastSpoken){
+                    if(waitingForAnswer||active){speak(text);break;}
                   }
                 }
               });
-              observer.observe(messages,{childList:true});
+              observer.observe(messages,{childList:true,subtree:true,characterData:true});
             }
             button.addEventListener('click',()=>{
               if(!SpeechRecognition){
-                status.textContent='এই ব্রাউজারে কথা থেকে লেখা সুবিধা নেই। Chrome/Android বা সমর্থিত ব্রাউজার ব্যবহার করুন; টেক্সট চ্যাট চালু আছে।';
+                setStatus('এই ব্রাউজারে মাইক্রোফোন থেকে কথা বোঝার সুবিধা নেই। সমর্থিত Chrome/Android ব্রাউজারে চেষ্টা করুন।');
                 return;
               }
-              if(listening&&recognition){recognition.stop();return;}
-              try{
-                recognition=new SpeechRecognition();
-                recognition.lang='bn-BD';
-                recognition.continuous=false;
-                recognition.interimResults=false;
-                recognition.maxAlternatives=1;
-                recognition.onstart=()=>{listening=true;button.textContent='⏹ শোনা বন্ধ করুন';status.textContent='শুনছি... এখন বাংলায় বলুন।';};
-                recognition.onresult=e=>{
-                  const text=e.results[0][0].transcript;
-                  input.value=text;
-                  status.textContent='আপনার কথা পাঠানো হচ্ছে...';
-                  form.requestSubmit();
-                };
-                recognition.onerror=e=>{
-                  status.textContent=e.error==='not-allowed'?'মাইক্রোফোন ব্যবহারের অনুমতি দিন।':'কথা শোনা যায়নি; আবার চেষ্টা করুন।';
-                };
-                recognition.onend=()=>{listening=false;button.textContent='🎙️ বিনামূল্যে ভয়েসে কথা বলুন';};
-                recognition.start();
-              }catch(e){listening=false;status.textContent='ভয়েস চালু হয়নি: '+e.message;}
+              if(active){
+                active=false;waitingForAnswer=false;speaking=false;
+                try{if(recognition)recognition.stop();}catch(e){}
+                if('speechSynthesis' in window)window.speechSynthesis.cancel();
+                button.textContent='🎙️ Klynzo-এর সঙ্গে কথা বলুন';
+                setStatus('কথোপকথন বন্ধ হয়েছে। আবার শুরু করতে চাপ দিন।');
+                return;
+              }
+              active=true;waitingForAnswer=false;lastSpoken='';
+              button.textContent='⏹ কথোপকথন বন্ধ করুন';
+              setStatus('মাইক্রোফোন চালু হচ্ছে...');
+              listen();
             });
           })();
           </script>
