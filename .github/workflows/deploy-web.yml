@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "desktop-downloads.html"
+      - "marketplace-theme.css"
       - ".github/workflows/deploy-web.yml"
 jobs:
   deploy:
@@ -115,6 +116,21 @@ jobs:
               if "</body>" not in html:
                   raise SystemExit("Could not find </body> for Klynzo AI widget")
               html = html.replace("</body>", ai_widget + "</body>", 1)
+          p.write_text(html, encoding="utf-8")
+          PY
+      - name: Apply Aptigen-inspired Klynzo marketplace theme
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp marketplace-theme.css web/marketplace-theme.css
+          INDEX="$(find web -type f -name index.html -print -quit)"
+          python3 - "$INDEX" <<'PY'
+          import pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          html = p.read_text(encoding="utf-8")
+          link = '<link rel="stylesheet" href="/marketplace-theme.css" id="klynzo-marketplace-theme">'
+          if 'id="klynzo-marketplace-theme"' not in html:
+              html = html.replace("</head>", link + "</head>", 1)
           p.write_text(html, encoding="utf-8")
           PY
       - uses: actions/setup-node@v4
