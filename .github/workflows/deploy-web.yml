@@ -96,43 +96,12 @@ jobs:
           #kz-ai-send{border:0;border-radius:12px;background:#4338ca;color:#fff;padding:0 15px;font-weight:700;cursor:pointer}
           #kz-ai-send:disabled{opacity:.55;cursor:wait}
           @media(max-width:480px){#klynzo-ai-widget{right:12px;bottom:76px}#klynzo-ai-panel{position:fixed;right:10px;bottom:70px;width:calc(100vw - 20px);height:min(590px,calc(100dvh - 90px))}}
-          
-          #klynzo-ai-widget{right:22px;bottom:92px;color:#172033}
-          #klynzo-ai-launch{padding:8px 16px 8px 9px;border:1px solid #ffffffb8;background:linear-gradient(135deg,#29266f,#5141d8 58%,#8b5cf6);box-shadow:0 12px 34px #4338ca4a,0 2px 8px #171a2b24;letter-spacing:.01em}
-          #klynzo-ai-launch:focus-visible,#kz-ai-close:focus-visible,#kz-ai-reset:focus-visible,#kz-ai-send:focus-visible,.kz-ai-quick button:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
-          #klynzo-ai-launch .kz-ai-mark{width:34px;height:34px;background:#ffffff2b;box-shadow:inset 0 0 0 1px #ffffff24}
-          #klynzo-ai-panel{width:min(390px,calc(100vw - 28px));height:min(590px,calc(100dvh - 140px));border:1px solid #e7e8f4;border-radius:25px;box-shadow:0 28px 90px #15183b38,0 5px 20px #4338ca1a}
-          .kz-ai-head{padding:16px 15px;background:radial-gradient(circle at 90% 0,#8b5cf699,transparent 40%),linear-gradient(125deg,#171d47,#3933a7 62%,#5141d8);min-height:66px}
-          .kz-ai-avatar{width:44px;height:44px;border-radius:16px;background:#ffffff20;box-shadow:inset 0 0 0 1px #ffffff1c}
-          .kz-ai-title{min-width:0}.kz-ai-title strong{font-size:15px;letter-spacing:.01em}.kz-ai-title small{display:block;margin-top:3px;color:#e1e4ff;opacity:1;font-size:11px}
-          .kz-ai-actions{margin-left:auto;display:flex;gap:7px}
-          #kz-ai-close,#kz-ai-reset{position:static;margin:0;width:34px;height:34px;background:#ffffff18;border:1px solid #ffffff26;color:#fff;font-size:18px}
-          #kz-ai-reset{font-size:20px}
-          #kz-ai-messages{padding:17px 14px;background:radial-gradient(ellipse at 10% 0,#f0efff 0,transparent 40%),linear-gradient(180deg,#fafaff,#fff 45%);scrollbar-width:thin;scrollbar-color:#d5d7eb transparent}
-          .kz-ai-welcome{display:flex;gap:10px;align-items:flex-start;margin:1px 0 14px}
-          .kz-ai-welcome-mark{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:11px;background:#eeedff;color:#5141d8;font-size:17px}
-          .kz-ai-welcome strong{display:block;margin:1px 0 3px;color:#20264a;font-size:14px}
-          .kz-ai-welcome p{margin:0;color:#67708a;font-size:12px;line-height:1.55}
-          .kz-ai-msg{padding:11px 13px;margin-bottom:11px;border-radius:16px;font-size:13px;line-height:1.58;box-shadow:0 2px 8px #25275c08}
-          .kz-ai-bot{border:1px solid #e9e9f4;border-top-left-radius:6px;color:#30354b}
-          .kz-ai-user{background:linear-gradient(135deg,#4c42cc,#6752e8);box-shadow:0 5px 14px #5045cb2e;border-top-right-radius:6px}
-          .kz-ai-quick{gap:8px;margin:12px 0 16px}
-          .kz-ai-quick button{padding:8px 11px;border-color:#e3e1fb;background:#fff;color:#4c42bd;box-shadow:0 2px 8px #2823590a;font-size:11px}
-          .kz-ai-quick button:hover{background:#f3f1ff;border-color:#c9c4ff;transform:translateY(-1px)}
-          .kz-ai-compose{padding:12px 12px 9px;align-items:center}
-          #kz-ai-input{border-color:#e1e3ef;border-radius:15px;padding:12px 13px;background:#fafaff}
-          #kz-ai-input:focus{border-color:#8c84ed;box-shadow:0 0 0 3px #7266e51c;background:#fff}
-          #kz-ai-send{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;background:linear-gradient(135deg,#4b43c6,#6753e8);box-shadow:0 5px 12px #5045cb2b}
-          #kz-ai-send b{font-size:14px}
-          .kz-ai-privacy{margin:0;padding:0 13px 10px;background:#fff;color:#8a90a2;text-align:center;font:10px/1.4 system-ui,sans-serif}
-          @media(max-width:480px){#klynzo-ai-widget{right:12px;bottom:78px}#klynzo-ai-panel{right:8px;bottom:66px;width:calc(100vw - 16px);height:min(650px,calc(100dvh - 86px));border-radius:23px}}
-          @media(prefers-reduced-motion:reduce){#klynzo-ai-launch,.kz-ai-quick button{transition:none}}
           </style>
           <div id="klynzo-ai-widget">
             <section id="klynzo-ai-panel" aria-label="Klynzo AI chat">
-              <header class="kz-ai-head"><div class="kz-ai-avatar" aria-hidden="true">✦</div><div class="kz-ai-title"><strong>Klynzo AI</strong><small>আপনার স্মার্ট শপিং সহকারী</small></div><div class="kz-ai-actions"><button id="kz-ai-reset" type="button" aria-label="নতুন কথোপকথন" title="নতুন কথোপকথন">↻</button><button id="kz-ai-close" type="button" aria-label="বন্ধ করুন">×</button></div></header>
-              <div id="kz-ai-messages" aria-live="polite" aria-relevant="additions text"><div class="kz-ai-welcome"><span class="kz-ai-welcome-mark">✦</span><div><strong>স্বাগতম!</strong><p>পণ্য বাছাই, ফিচার বোঝা বা কেনাকাটার পরামর্শ—কীভাবে সাহায্য করব?</p></div></div><div class="kz-ai-quick" aria-label="দ্রুত প্রশ্ন"><button type="button">পণ্য বাছাইয়ে সাহায্য করো</button><button type="button">কোন ফিচার দেখব?</button><button type="button">Klynzo সম্পর্কে বলো</button></div></div>
-              <form class="kz-ai-compose" id="kz-ai-form"><input id="kz-ai-input" placeholder="আপনার প্রশ্ন লিখুন..." autocomplete="off" maxlength="1500" aria-label="আপনার প্রশ্ন"><button id="kz-ai-send" type="submit" aria-label="পাঠান"><span>পাঠান</span><b aria-hidden="true">➤</b></button></form><p class="kz-ai-privacy">পাসওয়ার্ড, OTP বা কার্ডের তথ্য লিখবেন না।</p>
+              <header class="kz-ai-head"><div class="kz-ai-avatar">✦</div><div><strong>Klynzo AI</strong><small>আপনার শপিং সহকারী</small></div><button id="kz-ai-close" aria-label="Close">×</button></header>
+              <div id="kz-ai-messages"><div class="kz-ai-msg kz-ai-bot">আসসালামু আলাইকুম! আমি Klynzo AI। পণ্য, অর্ডার বা Klynzo সম্পর্কে কী জানতে চান?</div><div class="kz-ai-quick"><button type="button">পণ্য খুঁজতে সাহায্য করো</button><button type="button">অর্ডার সম্পর্কে জানতে চাই</button><button type="button">Klynzo কী?</button></div></div>
+              <form class="kz-ai-compose" id="kz-ai-form"><input id="kz-ai-input" placeholder="আপনার প্রশ্ন লিখুন..." autocomplete="off" maxlength="1500" aria-label="Message"><button id="kz-ai-send" type="submit">পাঠান</button></form>
             </section>
             <button id="klynzo-ai-launch" type="button"><span class="kz-ai-mark">✦</span><span>Klynzo AI</span></button>
           </div>
@@ -152,7 +121,7 @@ jobs:
             launch.addEventListener('click',()=>{panel.classList.toggle('kz-open');if(panel.classList.contains('kz-open'))input.focus();});
             close.addEventListener('click',()=>panel.classList.remove('kz-open'));
             form.addEventListener('submit',e=>{e.preventDefault();ask(input.value);});
-            const starter=messages.innerHTML;function bindQuick(){messages.querySelectorAll('.kz-ai-quick button').forEach(b=>b.addEventListener('click',()=>ask(b.textContent)));}bindQuick();document.getElementById('kz-ai-reset').addEventListener('click',()=>{if(busy)return;history=[];messages.innerHTML=starter;bindQuick();input.focus();});
+            messages.querySelectorAll('.kz-ai-quick button').forEach(b=>b.addEventListener('click',()=>ask(b.textContent)));
           })();
           </script>
           """
