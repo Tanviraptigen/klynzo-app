@@ -12,6 +12,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -q Klynzo-Web-Cloudflare*.zip -d web
+      - name: Inspect seller dashboard markup
+        shell: bash
+        run: |
+          SELLER="$(find web -type f -name seller.html -print -quit)"
+          test -n "$SELLER"
+          echo "SELLER_FILE=$SELLER"
+          python3 - "$SELLER" <<'PY'
+          import pathlib,re,sys
+          s=pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+          print("SELLER_HTML_BEGIN")
+          print(s[:24000])
+          print("SELLER_HTML_END")
+          print("SELECTORS", sorted(set(re.findall(r'(?:id|class)=[\"\']([^\"\']+)',s)))[:300])
+          PY
       - name: Put App Install inside About
         shell: bash
         run: |
