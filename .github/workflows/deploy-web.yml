@@ -4,10 +4,6 @@ on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/deploy-web.yml"
-  push:
-    branches: [main]
-    paths:
       - "desktop-downloads.html"
       - ".github/workflows/deploy-web.yml"
 jobs:
