@@ -49,11 +49,9 @@ jobs:
           import pathlib, sys
           p = pathlib.Path(sys.argv[1])
           html = p.read_text(encoding="utf-8")
-          link = '<a href="/downloads.html" style="position:fixed;right:18px;bottom:18px;z-index:99999;padding:12px 18px;border-radius:999px;background:#111827;color:#fff;text-decoration:none;font:600 14px system-ui;box-shadow:0 8px 28px #0003">Download Klynzo App</a>'
-          if "/downloads.html" not in html:
-              if "</body>" not in html:
-                  raise SystemExit("Could not find </body> in website index.html")
-              html = html.replace("</body>", link + "</body>", 1)
+          # The download action belongs in the About menu, not as a floating bottom button.
+          import re
+          html = re.sub(r'<a\b(?=[^>]*href=["\']/downloads\.html["\'])[^>]*>\s*Download Klynzo App\s*</a>', '', html, flags=re.I)
           if "</head>" not in html:
               raise SystemExit("Could not find </head> in website index.html")
           if "klynzo-premium-redesign" not in html:
@@ -271,51 +269,58 @@ jobs:
               html=html.replace('</body>',voice_script+'</body>',1)
           p.write_text(html,encoding="utf-8")
           PY
-      - name: Place Klynzo AI beside language selector and Install Now inside About
+      - name: Put Klynzo AI beside language switch and Install Now inside About
         shell: bash
         run: |
           set -euo pipefail
           INDEX="$(find web -type f -name index.html -print -quit)"
           python3 - "$INDEX" <<'PY'
-          import pathlib,sys
+          import pathlib,sys,re
           p=pathlib.Path(sys.argv[1])
           html=p.read_text(encoding="utf-8")
+          # Remove any previously injected floating download CTA from source HTML.
+          html=re.sub(r'<a\\b(?=[^>]*href=["\\']/downloads\\.html["\\'])[^>]*>\\s*Download Klynzo App\\s*</a>','',html,flags=re.I)
           code=r"""
           <style id="klynzo-header-actions-style">
-          #klynzo-ai-widget{position:static!important;right:auto!important;bottom:auto!important;z-index:100000}
+          #klynzo-ai-widget{position:static!important;right:auto!important;bottom:auto!important;z-index:100000;display:inline-flex!important;vertical-align:middle}
           #klynzo-ai-launch{position:static!important;display:inline-flex!important;align-items:center;white-space:nowrap;padding:8px 12px;font-size:13px;box-shadow:0 5px 16px #4338ca33;flex:0 0 auto}
           #klynzo-ai-launch .kz-ai-mark{width:24px;height:24px}
-          #klynzo-ai-panel{position:fixed!important;right:18px!important;bottom:18px!important}
+          #kz-ai-panel{position:fixed!important;right:18px!important;bottom:18px!important}
           .kz-ai-language-slot{display:inline-flex!important;align-items:center;gap:8px;max-width:100%;vertical-align:middle;flex-wrap:nowrap}
           .kz-install-now{display:inline-flex!important;align-items:center;justify-content:center;margin:8px 0;padding:8px 13px;border-radius:10px;background:#4338ca;color:#fff!important;text-decoration:none!important;font-weight:700;font-size:13px;white-space:nowrap}
-          @media(max-width:640px){#kz-ai-launch{padding:7px 9px;font-size:11px}.kz-ai-language-slot{gap:5px}.kz-install-now{padding:7px 9px;font-size:11px}}
           </style>
           <script id="klynzo-header-actions">
           (function(){
             const launch=document.getElementById('klynzo-ai-launch');
             if(!launch)return;
-            const norm=s=>(s||'').replace(/\s+/g,' ').trim().toLowerCase();
+            const norm=s=>(s||'').replace(/\\s+/g,' ').trim().toLowerCase();
             function placeAI(){
               if(launch.dataset.headerPlaced)return;
-              const controls=[...document.querySelectorAll('select,button,a,[role=button],[role=combobox]')].filter(el=>!el.closest('#klynzo-ai-widget')&&!el.closest('#kz-ai-panel'));
-              const language=controls.find(el=>{
-                const t=norm((el.innerText||el.textContent||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.getAttribute('title')||'')+' '+(el.value||''));
-                return /language|বাংলা|bangla|bengali|english|\b(en|bn)\b|ভাষা/.test(t);
+              const headers=[...document.querySelectorAll('header,nav,[role=banner],[role=navigation]')].filter(el=>!el.closest('#klynzo-ai-widget'));
+              const pool=headers.flatMap(h=>[...h.querySelectorAll('select,button,a,[role=button],[role=combobox],input')]);
+              const language=pool.find(el=>{
+                const t=norm([el.innerText,el.textContent,el.getAttribute('aria-label'),el.getAttribute('title'),el.getAttribute('name'),el.value,el.className].join(' '));
+                return /language|lang|বাংলা|bangla|bengali|english|\\ben\\b|\\bbn\\b|ভাষা|translate|globe/.test(t);
               });
               if(language){
-                const slot=language.parentElement||language;
-                slot.classList.add('kz-ai-language-slot');
-                if(language===slot){slot.appendChild(launch)}else{language.insertAdjacentElement('afterend',launch)}
+                const parent=language.parentElement||language;
+                parent.classList.add('kz-ai-language-slot');
+                language.insertAdjacentElement('afterend',launch);
                 launch.dataset.headerPlaced='1';
                 return;
               }
-              const headers=[...document.querySelectorAll('header,nav,[role=banner]')].filter(el=>!el.closest('#klynzo-ai-widget'));
-              if(headers.length){headers[0].appendChild(launch);launch.dataset.headerPlaced='1';}
+              // Reliable visible fallback: keep the AI action in the top header rather than at the bottom.
+              const header=headers.find(h=>h.querySelector('a,button,select'))||headers[0]||document.body;
+              const right=header.querySelector('[class*="language" i],[class*="locale" i],[class*="header-actions" i],[class*="nav-actions" i]')||header;
+              right.appendChild(launch);
+              launch.dataset.headerPlaced='1';
             }
             function placeInstall(){
-              if(document.querySelector('.kz-install-now'))return;
+              const old=[...document.querySelectorAll('a')].filter(a=>a.classList.contains('kz-install-now'));
+              if(old.length>1)old.slice(1).forEach(a=>a.remove());
+              if(old.length)return;
               const candidates=[...document.querySelectorAll('header a,header button,nav a,nav button,[role=navigation] a,[role=navigation] button,[role=menuitem]')];
-              const about=candidates.find(el=>/^about(\s+us)?$/i.test((el.innerText||el.textContent||'').trim())||/আমাদের সম্পর্কে/.test((el.innerText||el.textContent||'').trim()));
+              const about=candidates.find(el=>/^about(\\s+us)?$/i.test((el.innerText||el.textContent||'').trim())||/আমাদের সম্পর্কে/.test((el.innerText||el.textContent||'').trim()));
               if(!about)return;
               const install=document.createElement('a');
               install.className='kz-install-now';install.href='/downloads.html';install.textContent='Install Now';
@@ -325,7 +330,7 @@ jobs:
             if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place,{once:true});else place();
             const observer=new MutationObserver(place);
             observer.observe(document.documentElement,{childList:true,subtree:true,attributes:true});
-            setTimeout(()=>observer.disconnect(),30000);
+            setTimeout(()=>observer.disconnect(),60000);
           })();
           </script>
           """
