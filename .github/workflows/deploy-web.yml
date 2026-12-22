@@ -6,27 +6,50 @@ on:
     paths:
       - "desktop-downloads.html"
       - ".github/workflows/deploy-web.yml"
+  workflow_run:
+    workflows:
+      - "Build Android (APK + AAB)"
+    types: [completed]
+permissions:
+  actions: read
+  contents: read
 jobs:
   deploy:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q Klynzo-Web-Cloudflare*.zip -d web
-      - name: Add Klynzo Desktop download page and homepage link
+      - name: Download Android build artifact
+        if: ${{ github.event_name == 'workflow_run' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: Klynzo-Android-APK-AAB
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: android-artifacts
+      - name: Extract Klynzo web app
+        run: unzip -q Klynzo-Web-Cloudflare*.zip -d web
+      - name: Add downloads page and direct Android APK
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p web/downloads
           cp desktop-downloads.html web/downloads.html
-          INDEX="$(find web -type f -name index.html -print -quit)"
-          if [ -z "$INDEX" ]; then
-            echo "Website index.html not found."
-            exit 1
+          if [ -d android-artifacts ]; then
+            APK="$(find android-artifacts -maxdepth 1 -type f -name 'app-debug.apk' -print -quit)"
+            if [ -z "$APK" ]; then
+              APK="$(find android-artifacts -maxdepth 1 -type f -name '*.apk' -print -quit)"
+            fi
+            test -n "$APK"
+            cp "$APK" web/downloads/Klynzo-Android.apk
           fi
+          INDEX="$(find web -type f -name index.html -print -quit)"
+          test -n "$INDEX"
           python3 - "$INDEX" <<'PY'
           import pathlib, sys
           p = pathlib.Path(sys.argv[1])
           html = p.read_text(encoding="utf-8")
-          link = '<a href="/downloads.html" style="position:fixed;right:18px;bottom:18px;z-index:99999;padding:12px 18px;border-radius:999px;background:#111827;color:#fff;text-decoration:none;font:600 14px system-ui;box-shadow:0 8px 28px #0003">Download Desktop App</a>'
+          link = '<a href="/downloads.html" style="position:fixed;right:18px;bottom:18px;z-index:99999;padding:12px 18px;border-radius:999px;background:#111827;color:#fff;text-decoration:none;font:600 14px system-ui;box-shadow:0 8px 28px #0003">Download Klynzo App</a>'
           if "/downloads.html" not in html:
               if "</body>" not in html:
                   raise SystemExit("Could not find </body> in website index.html")
@@ -34,7 +57,8 @@ jobs:
               p.write_text(html, encoding="utf-8")
           PY
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with:
+          node-version: 22
       - run: npx wrangler pages deploy web --project-name=klynzo --branch=main
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
