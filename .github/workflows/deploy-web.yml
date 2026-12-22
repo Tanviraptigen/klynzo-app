@@ -193,7 +193,7 @@ jobs:
             document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))close()});
           })();
           </script>
-
+          """
           if 'id="klynzo-ai-widget"' not in html:
               if "</body>" not in html:
                   raise SystemExit("Could not find </body> for Klynzo AI widget")
