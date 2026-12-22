@@ -128,6 +128,73 @@ jobs:
               html = html.replace("</body>", widget + "</body>", 1)
           p.write_text(html, encoding="utf-8")
           PY
+      - name: Add Klynzo live voice mode
+        shell: bash
+        run: |
+          set -euo pipefail
+          INDEX="$(find web -type f -name index.html -print -quit)"
+          python3 - "$INDEX" <<'PY'
+          import pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          html = p.read_text(encoding="utf-8")
+          controls = '''
+          <div style="padding:0 12px 12px;background:#fff"><button type="button" id="kz-ai-voice" style="width:100%;border:0;border-radius:12px;padding:11px;background:linear-gradient(120deg,#172554,#4338ca);color:white;font-weight:700;cursor:pointer">🎙️ সরাসরি কথা বলুন</button><div id="kz-ai-voice-status" style="font:12px system-ui;color:#667085;text-align:center;padding-top:6px">মাইক্রোফোন চালু করে Klynzo AI-এর সঙ্গে কথা বলুন</div></div>
+          '''
+          if 'id="kz-ai-voice"' not in html:
+              needle = '</form>\n          </section>'
+              if needle not in html:
+                  raise SystemExit("Klynzo AI chat panel insertion point not found")
+              html = html.replace(needle, '</form>\n' + controls + '</section>', 1)
+          voice_script = r"""
+          <script id="klynzo-ai-live-voice">
+          (function(){
+            const button=document.getElementById('kz-ai-voice');
+            const status=document.getElementById('kz-ai-voice-status');
+            if(!button||button.dataset.ready)return;button.dataset.ready='1';
+            let pc=null,stream=null,active=false,audio=null;
+            const tokenUrl='https://qratwfobqkbdwkyvbxol.supabase.co/functions/v1/klynzo-ai-voice-token';
+            async function stop(){
+              active=false;
+              if(pc){pc.close();pc=null;}
+              if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+              if(audio){audio.pause();audio.srcObject=null;audio=null;}
+              button.textContent='🎙️ সরাসরি কথা বলুন';
+              status.textContent='ভয়েস বন্ধ আছে';
+            }
+            button.addEventListener('click',async()=>{
+              if(active){await stop();return;}
+              if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){status.textContent='এই ব্রাউজারে মাইক্রোফোন সমর্থিত নয়।';return;}
+              button.disabled=true;status.textContent='নিরাপদ ভয়েস সংযোগ তৈরি হচ্ছে...';
+              try{
+                const tr=await fetch(tokenUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+                const td=await tr.json().catch(()=>({}));
+                if(!tr.ok||!td.value)throw new Error(td.error||'ভয়েস টোকেন পাওয়া যায়নি');
+                pc=new RTCPeerConnection();
+                audio=document.createElement('audio');audio.autoplay=true;audio.playsInline=true;
+                audio.style.display='none';document.body.appendChild(audio);
+                pc.ontrack=e=>{audio.srcObject=e.streams[0];audio.play().catch(()=>{});};
+                stream=await navigator.mediaDevices.getUserMedia({audio:true});
+                stream.getTracks().forEach(track=>pc.addTrack(track,stream));
+                pc.createDataChannel('oai-events');
+                const offer=await pc.createOffer();
+                await pc.setLocalDescription(offer);
+                const answerResponse=await fetch('https://api.openai.com/v1/realtime/calls',{method:'POST',body:offer.sdp,headers:{'Authorization':'Bearer '+td.value,'Content-Type':'application/sdp'}});
+                const answerText=await answerResponse.text();
+                if(!answerResponse.ok)throw new Error('ভয়েস সংযোগ ব্যর্থ ('+answerResponse.status+'): '+answerText.slice(0,220));
+                await pc.setRemoteDescription({type:'answer',sdp:answerText});
+                active=true;button.textContent='⏹ কথা বলা বন্ধ করুন';status.textContent='সংযুক্ত—এখন বাংলায় কথা বলুন। বন্ধ করতে বোতাম চাপুন।';
+                pc.onconnectionstatechange=()=>{if(pc&&['failed','disconnected','closed'].includes(pc.connectionState)&&active){status.textContent='সংযোগ বিচ্ছিন্ন হয়েছে। আবার চেষ্টা করুন।';stop();}};
+              }catch(err){console.error('Klynzo voice:',err);await stop();status.textContent='ভয়েস চালু হয়নি: '+(err.message||'মাইক্রোফোন অনুমতি দিন');}
+              finally{button.disabled=false;}
+            });
+          })();
+          </script>
+          """
+          if 'id="klynzo-ai-live-voice"' not in html:
+              if '</body>' not in html: raise SystemExit("Website body end not found")
+              html=html.replace('</body>',voice_script+'</body>',1)
+          p.write_text(html,encoding='utf-8')
+          PY
       - uses: actions/setup-node@v4
         with:
           node-version: 22
