@@ -4,28 +4,81 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#111827">
+  <meta name="description" content="Android, iPhone, Windows, macOS এবং Linux-এ Klynzo ব্যবহার করুন।">
   <title>Klynzo অ্যাপ ইনস্টল</title>
   <style>
-    *{box-sizing:border-box}body{margin:0;background:#f7f8fb;color:#111827;font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-    main{max-width:760px;margin:8vh auto;padding:32px 22px}.brand{font-size:14px;font-weight:800;letter-spacing:.14em;color:#4f46e5}
-    h1{font-size:clamp(32px,6vw,48px);line-height:1.08;margin:14px 0}.sub{color:#5b6474;margin-bottom:28px}
-    .card{background:#fff;border:1px solid #e5e7eb;border-radius:18px;padding:22px;margin:14px 0}
-    .card h2{margin:0 0 6px;font-size:20px}.card p{margin:0 0 16px;color:#667085}
-    a.btn{display:inline-block;background:#111827;color:#fff;text-decoration:none;padding:11px 17px;border-radius:10px;font-weight:700}
-    .note{font-size:13px;color:#667085;margin-top:24px}
+    :root{color-scheme:light;--ink:#111827;--muted:#667085;--line:#e7e9f0;--purple:#6557e8;--surface:#fff}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 12% 0%,#e8e5ff 0,transparent 34%),radial-gradient(ellipse at 100% 20%,#e0f2fe 0,transparent 30%),#f7f8fc;color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+    a{ -webkit-tap-highlight-color:transparent }
+    .wrap{width:min(100% - 32px,980px);margin:0 auto;padding:28px 0 54px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:42px}
+    .brand{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:900;letter-spacing:.16em}
+    .mark{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#7667ff,#4335bd);color:white;box-shadow:0 7px 18px #5141d833;font-size:18px}
+    .back{color:#475467;text-decoration:none;font-size:14px;font-weight:700;padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:#ffffffb8}
+    .hero{max-width:720px;margin:0 auto 34px;text-align:center}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #dcd8ff;background:#f0eeff;color:#5141c9;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.04em}
+    h1{font-size:clamp(34px,7vw,58px);line-height:1.06;letter-spacing:-.045em;margin:18px 0 12px}
+    .sub{color:var(--muted);font-size:clamp(15px,2vw,18px);margin:0 auto;max-width:590px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .card{position:relative;display:flex;flex-direction:column;min-width:0;padding:23px;border:1px solid #e6e8f0;border-radius:22px;background:#ffffffed;box-shadow:0 10px 35px #1d23400a;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+    .card:hover{transform:translateY(-3px);border-color:#c9c3ff;box-shadow:0 18px 42px #342b7514}
+    .card-head{display:flex;align-items:center;gap:13px;margin-bottom:12px}
+    .device{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border-radius:15px;background:#f0efff;font-size:24px}
+    h2{font-size:19px;line-height:1.2;margin:0 0 4px}
+    .meta{font-size:12px;color:#7b8495;font-weight:700}
+    .card p{color:var(--muted);font-size:14px;margin:0 0 18px}
+    .btn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:auto;min-height:46px;padding:11px 15px;border-radius:12px;background:var(--ink);color:#fff;text-decoration:none;font-size:14px;font-weight:800;transition:background .2s,transform .2s}
+    .btn:hover{background:#3930a8;transform:translateY(-1px)}
+    .btn.secondary{background:#f0efff;color:#4e42c5;border:1px solid #e0dcff}
+    .btn.secondary:hover{background:#e8e5ff}
+    .detail{font-size:12px!important;line-height:1.55;margin:13px 0 0!important;color:#7b8495!important}
+    .footer{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-top:24px;padding:16px 3px;color:#7b8495;font-size:12px}
+    .footer a{color:#5141c9;text-decoration:none;font-weight:700}
+    @media(max-width:620px){.wrap{width:min(100% - 24px,480px);padding-top:18px}.top{margin-bottom:34px}.grid{grid-template-columns:1fr;gap:12px}.card{padding:19px;border-radius:18px}.hero{margin-bottom:25px}.footer{align-items:flex-start;flex-direction:column}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
   </style>
 </head>
 <body>
-  <main>
-    <div class="brand">KLYNZO</div>
-    <h1>Klynzo ইনস্টল করুন</h1>
-    <p class="sub">আপনার ডিভাইস অনুযায়ী Klynzo ব্যবহার বা ইনস্টল করুন।</p>
-    <section class="card"><h2>🤖 Android ফোন</h2><p>Android ফোন ও ট্যাবলেটে APK ইনস্টলার ডাউনলোড করুন।</p><a class="btn" href="/downloads/Klynzo-Android.apk" download>⬇ Android APK ডাউনলোড</a><p class="note">ডাউনলোড শেষে APK ফাইল খুলে Install চাপুন। অনুমতি চাইলে আপনার ব্রাউজার/ফাইল ম্যানেজারের জন্য Install unknown apps অনুমতি দিন।</p></section>
-    <section class="card"><h2>🍎 iPhone / iPad</h2><p>iPhone বা iPad-এ Android APK ইনস্টল হয় না। Safari-তে Klynzo ওয়েবসাইট খুলুন, Share বাটনে চাপুন, তারপর Add to Home Screen নির্বাচন করুন। এতে Home Screen-এ Klynzo আইকন যোগ হবে।</p><a class="btn" href="/">Klynzo ওয়েবসাইট খুলুন</a></section>
-    <section class="card"><h2>Windows</h2><p>Windows 10/11 · 64-bit installer</p><a class="btn" href="https://github.com/Tanviraptigen/klynzo-app/releases/latest">Download for Windows</a></section>
-    <section class="card"><h2>macOS</h2><p>Mac computers · DMG installer</p><a class="btn" href="https://github.com/Tanviraptigen/klynzo-app/releases/latest">Download for macOS</a></section>
-    <section class="card"><h2>Linux</h2><p>AppImage package</p><a class="btn" href="https://github.com/Tanviraptigen/klynzo-app/releases/latest">Download for Linux</a></section>
-    <p class="note">Android APK এই ওয়েবসাইট থেকে ডাউনলোড হবে। Windows, macOS ও Linux সংস্করণ অফিসিয়াল GitHub Release-এ পাওয়া যাবে।</p>
+  <main class="wrap">
+    <nav class="top" aria-label="প্রধান নেভিগেশন">
+      <div class="brand"><span class="mark">K</span><span>KLYNZO</span></div>
+      <a class="back" href="/">← ওয়েবসাইটে ফিরুন</a>
+    </nav>
+    <header class="hero">
+      <span class="eyebrow">✦ YOUR STORE, EVERYWHERE</span>
+      <h1>আপনার ডিভাইসে<br>Klynzo ইনস্টল করুন</h1>
+      <p class="sub">যে ডিভাইসই ব্যবহার করুন, Klynzo আপনার সাথেই থাকুক। নিচে আপনার প্ল্যাটফর্মটি বেছে নিন।</p>
+    </header>
+    <section class="grid" aria-label="ডিভাইস অনুযায়ী ইনস্টল">
+      <article class="card">
+        <div class="card-head"><span class="device">🤖</span><div><h2>Android</h2><div class="meta">PHONE & TABLET</div></div></div>
+        <p>Android ফোন ও ট্যাবলেটে Klynzo APK ইনস্টলার ডাউনলোড করুন।</p>
+        <a class="btn" href="/downloads/Klynzo-Android.apk" download>↓ Android APK ডাউনলোড</a>
+        <p class="detail">ডাউনলোড শেষে APK ফাইল খুলে Install চাপুন। অনুমতি চাইলে আপনার ব্রাউজার বা ফাইল ম্যানেজারের জন্য Install unknown apps অনুমতি দিন।</p>
+      </article>
+      <article class="card">
+        <div class="card-head"><span class="device">🍎</span><div><h2>iPhone / iPad</h2><div class="meta">IOS & IPADOS</div></div></div>
+        <p>Safari দিয়ে Klynzo খুলে Share → Add to Home Screen নির্বাচন করুন। Android APK iPhone বা iPad-এ ইনস্টল হয় না।</p>
+        <a class="btn secondary" href="/">Klynzo ওয়েবসাইট খুলুন ↗</a>
+      </article>
+      <article class="card">
+        <div class="card-head"><span class="device">⊞</span><div><h2>Windows</h2><div class="meta">WINDOWS 10/11 · 64-BIT</div></div></div>
+        <p>আপনার Windows কম্পিউটারের জন্য ডেস্কটপ অ্যাপের রিলিজ দেখুন।</p>
+        <a class="btn" href="https://github.com/Tanviraptigen/klynzo-app/releases/latest">Windows ডাউনলোড ↗</a>
+      </article>
+      <article class="card">
+        <div class="card-head"><span class="device">⌘</span><div><h2>macOS</h2><div class="meta">MAC DESKTOP</div></div></div>
+        <p>Mac কম্পিউটারের জন্য Klynzo ডেস্কটপ রিলিজ দেখুন।</p>
+        <a class="btn" href="https://github.com/Tanviraptigen/klynzo-app/releases/latest">macOS ডাউনলোড ↗</a>
+      </article>
+      <article class="card">
+        <div class="card-head"><span class="device">🐧</span><div><h2>Linux</h2><div class="meta">APPIMAGE PACKAGE</div></div></div>
+        <p>Linux ডেস্কটপের জন্য উপলভ্য AppImage রিলিজ দেখুন।</p>
+        <a class="btn" href="https://github.com/Tanviraptigen/klynzo-app/releases/latest">Linux ডাউনলোড ↗</a>
+      </article>
+    </section>
+    <footer class="footer"><span>© Klynzo · আপনার কেনাকাটা, আরও সহজ</span><a href="https://github.com/Tanviraptigen/klynzo-app">GitHub Repository ↗</a></footer>
   </main>
 </body>
 </html>
