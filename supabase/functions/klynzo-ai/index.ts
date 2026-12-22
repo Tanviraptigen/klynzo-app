@@ -81,10 +81,10 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "এই অনুরোধটি সমর্থিত নয়।" }, 405);
 
-  const apiKey = Deno.env.get("XAI_API_KEY");
+  const apiKey = Deno.env.get("GROK_API_KEY") || Deno.env.get("XAI_API_KEY");
   if (!apiKey) {
-    console.error("XAI_API_KEY is not configured");
-    return json({ error: "Klynzo AI চালু করতে Supabase-এ XAI_API_KEY সেট করতে হবে।", code: "XAI_API_KEY_MISSING" }, 503);
+    console.error("GROK_API_KEY/XAI_API_KEY is not configured");
+    return json({ error: "Klynzo AI চালু করতে Supabase-এ GROK_API_KEY সেট করতে হবে।", code: "XAI_API_KEY_MISSING" }, 503);
   }
 
   if (rateLimited(getClientKey(req))) {
