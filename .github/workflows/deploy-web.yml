@@ -119,11 +119,23 @@ jobs:
             function add(text,who){const el=document.createElement('div');el.className='kz-ai-msg '+(who==='user'?'kz-ai-user':'kz-ai-bot');el.textContent=text;messages.appendChild(el);requestAnimationFrame(()=>messages.scrollTo({top:messages.scrollHeight,behavior:"smooth"}));return el;}
             function addProducts(items){if(!Array.isArray(items)||!items.length)return;const wrap=document.createElement('div');wrap.className='kz-ai-products';items.slice(0,4).forEach(p=>{const card=document.createElement('article');card.className='kz-ai-product';if(p.image_url){try{const u=new URL(p.image_url);if(u.protocol==='https:'){const img=document.createElement('img');img.src=u.href;img.alt='';img.loading='lazy';card.appendChild(img)}else throw new Error('unsafe image')}catch{const mark=document.createElement('span');mark.className='kz-ai-product-icon';mark.textContent='🛍️';card.appendChild(mark)}}else{const mark=document.createElement('span');mark.className='kz-ai-product-icon';mark.textContent='🛍️';card.appendChild(mark)}const copy=document.createElement('div');copy.className='kz-ai-product-copy';const name=document.createElement('div');name.className='kz-ai-product-name';name.textContent=String(p.name||'Product');const price=document.createElement('div');price.className='kz-ai-product-price';price.textContent='৳'+Number(p.price_bdt||0).toLocaleString('en-BD');copy.append(name,price);const order=document.createElement('button');order.type='button';order.className='kz-ai-order';order.dataset.act='buy';order.dataset.id=String(p.id);order.textContent=Number(p.stock)===0?'Out of stock':'🛒 Order Now';order.disabled=Number(p.stock)===0;card.append(copy,order);wrap.appendChild(card)});messages.appendChild(wrap);requestAnimationFrame(()=>messages.scrollTo({top:messages.scrollHeight,behavior:"smooth"}));}
             function ask(text){if(busy||!text.trim())return;const msg=text.trim();add(msg,'user');history.push({role:'user',content:msg});input.value='';busy=true;send.disabled=true;const pending=add('একটু অপেক্ষা করুন...','assistant');
-              fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,history:history.slice(-8)})})
-              .then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'সংযোগে সমস্যা হয়েছে');return d;})
-              .then(d=>{const answer=d.answer||'দুঃখিত, উত্তর পাওয়া যায়নি।';pending.textContent=answer;addProducts(d.products);history.push({role:'assistant',content:answer});})
-              .catch(e=>{pending.textContent='দুঃখিত, Klynzo AI-তে এই মুহূর্তে সংযোগ সমস্যা হচ্ছে। একটু পরে আবার চেষ্টা করুন.';console.error('Klynzo AI:',e.message);})
-              .finally(()=>{busy=false;send.disabled=false;input.focus();messages.scrollTo({top:messages.scrollHeight,behavior:"smooth"});});
+              const controller=new AbortController();
+              const requestTimer=window.setTimeout(()=>controller.abort(),30000);
+              fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({message:msg,history:history.slice(-8)}),signal:controller.signal,cache:'no-store'})
+              .then(async r=>{
+                const raw=await r.text();
+                let d={};try{d=raw?JSON.parse(raw):{};}catch(_){throw new Error('সার্ভার থেকে সঠিক উত্তর পাওয়া যায়নি।');}
+                if(!r.ok)throw new Error(d.error||('AI সার্ভার সমস্যা ('+r.status+')'));
+                if(!d||typeof d.answer!=='string'||!d.answer.trim())throw new Error(d.error||'AI উত্তর পাঠায়নি। আবার চেষ্টা করুন।');
+                return d;
+              })
+              .then(d=>{const answer=d.answer.trim();pending.textContent=answer;addProducts(d.products);history.push({role:'assistant',content:answer});})
+              .catch(e=>{
+                const timedOut=e&&e.name==='AbortError';
+                pending.textContent=timedOut?'উত্তর আসতে বেশি সময় লাগছে। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।':(e&&e.message?e.message:'Klynzo AI-তে সংযোগ সমস্যা হচ্ছে। আবার চেষ্টা করুন।');
+                console.error('Klynzo AI request failed:',e);
+              })
+              .finally(()=>{window.clearTimeout(requestTimer);busy=false;send.disabled=false;input.focus();messages.scrollTo({top:messages.scrollHeight,behavior:"smooth"});});
             }
             launch.addEventListener('click',()=>{panel.classList.toggle('kz-open');if(panel.classList.contains('kz-open'))input.focus();});
             close.addEventListener('click',()=>panel.classList.remove('kz-open'));
