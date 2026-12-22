@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -q Klynzo-Web-Cloudflare*.zip -d web
-      - name: Add Klynzo Desktop download page and homepage link
+      - name: Put App Install inside About
         shell: bash
         run: |
           set -euo pipefail
@@ -26,12 +26,36 @@ jobs:
           import pathlib, sys
           p = pathlib.Path(sys.argv[1])
           html = p.read_text(encoding="utf-8")
-          link = '<a href="/downloads.html" style="position:fixed;right:18px;bottom:18px;z-index:99999;padding:12px 18px;border-radius:999px;background:#111827;color:#fff;text-decoration:none;font:600 14px system-ui;box-shadow:0 8px 28px #0003">Download Desktop App</a>'
-          if "/downloads.html" not in html:
+          # Remove the previous floating desktop-download pill, if present.
+          html = html.replace('<a href="/downloads.html" style="position:fixed;right:18px;bottom:18px;z-index:99999;padding:12px 18px;border-radius:999px;background:#111827;color:#fff;text-decoration:none;font:600 14px system-ui;box-shadow:0 8px 28px #0003">Download Desktop App</a>', '')
+          script = r"""
+          <script id="klynzo-about-app-install">
+          (() => {
+            const install = () => {
+              const candidates = [...document.querySelectorAll('button,a,[role="button"],[role="menuitem"],section,div')]
+                .filter(el => el.children.length < 5 && (el.textContent || '').trim().toLowerCase() === 'about');
+              for (const el of candidates) {
+                const host = el.closest('[role="dialog"],[role="menu"],[role="listbox"],.modal,.dropdown,.popover') || el.parentElement;
+                if (!host || host.querySelector('[data-klynzo-app-install]')) continue;
+                const link = document.createElement('a');
+                link.href = '/downloads.html';
+                link.textContent = 'App Install';
+                link.setAttribute('data-klynzo-app-install', '1');
+                link.style.cssText = 'display:block;margin:8px 0;padding:10px 14px;border-radius:10px;color:inherit;text-decoration:none;font:600 14px system-ui;background:rgba(127,127,127,.10)';
+                host.appendChild(link);
+              }
+            };
+            new MutationObserver(install).observe(document.documentElement, {childList:true,subtree:true});
+            document.addEventListener('click', () => setTimeout(install, 80), true);
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install); else install();
+          })();
+          </script>
+          """
+          if 'id="klynzo-about-app-install"' not in html:
               if "</body>" not in html:
                   raise SystemExit("Could not find </body> in website index.html")
-              html = html.replace("</body>", link + "</body>", 1)
-              p.write_text(html, encoding="utf-8")
+              html = html.replace("</body>", script + "</body>", 1)
+          p.write_text(html, encoding="utf-8")
           PY
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
