@@ -127,7 +127,7 @@ jobs:
           .kz-ai-privacy{margin:0;padding:0 13px 10px;background:#fff;color:#8a90a2;text-align:center;font:10px/1.4 system-ui,sans-serif}
           @media(max-width:480px){#klynzo-ai-widget{right:12px;bottom:78px}#klynzo-ai-panel{right:8px;bottom:66px;width:calc(100vw - 16px);height:min(650px,calc(100dvh - 86px));border-radius:23px}}
           @media(prefers-reduced-motion:reduce){#klynzo-ai-launch,.kz-ai-quick button{transition:none}}
-</style>
+          </style>
           <div id="klynzo-ai-widget">
             <section id="klynzo-ai-panel" aria-label="Klynzo AI chat">
               <header class="kz-ai-head"><div class="kz-ai-avatar" aria-hidden="true">✦</div><div class="kz-ai-title"><strong>Klynzo AI</strong><small>আপনার স্মার্ট শপিং সহকারী</small></div><div class="kz-ai-actions"><button id="kz-ai-reset" type="button" aria-label="নতুন কথোপকথন" title="নতুন কথোপকথন">↻</button><button id="kz-ai-close" type="button" aria-label="বন্ধ করুন">×</button></div></header>
