@@ -186,6 +186,65 @@ jobs:
               if "</body>" not in html:
                   raise SystemExit("Could not find </body> for Klynzo AI widget")
               html = html.replace("</body>", ai_widget + "</body>", 1)
+          business_ai_widget = r"""
+          <style id="klynzo-business-ai-style">
+          #klynzo-business-ai-launch{position:fixed;right:16px;bottom:22px;z-index:2147482001;border:1px solid #287ec4;border-radius:999px;padding:11px 16px;background:#123c5d;color:#eaf6ff;font:700 14px system-ui;box-shadow:0 3px 12px #0003;cursor:pointer;display:none}
+          #klynzo-business-ai-panel{position:fixed;inset:0 0 0 auto;z-index:2147483001;width:min(560px,94vw);height:100dvh;display:none;flex-direction:column;background:#1d2229;color:#f4f6fa;border-left:1px solid #343b45;box-shadow:-20px 0 70px #0005;font:14px/1.5 system-ui}
+          #klynzo-business-ai-panel.open{display:flex}
+          #klynzo-business-ai-head{display:flex;align-items:center;gap:12px;padding:18px;border-bottom:1px solid #343b45}
+          #klynzo-business-ai-head strong{font-size:17px}
+          #klynzo-business-ai-close{margin-left:auto;border:0;background:transparent;color:#cbd5e1;font-size:26px;cursor:pointer}
+          #klynzo-business-ai-content{flex:1;overflow:auto;padding:18px}
+          #klynzo-business-ai-output{white-space:pre-wrap;overflow-wrap:anywhere;color:#dce6f0}
+          #klynzo-business-ai-form{display:flex;gap:8px;padding:14px;border-top:1px solid #343b45}
+          #klynzo-business-ai-input{flex:1;min-width:0;padding:12px;border:1px solid #465363;border-radius:12px;background:#20262e;color:white;font:inherit}
+          #klynzo-business-ai-form button{padding:0 18px;border:0;border-radius:12px;background:#087bea;color:white;font-weight:700;cursor:pointer}
+          @media(max-width:700px){#klynzo-business-ai-panel{width:100vw}}
+          </style>
+          <button id="klynzo-business-ai-launch" type="button">✦ Business AI</button>
+          <section id="klynzo-business-ai-panel" aria-label="ERP Business AI">
+            <header id="klynzo-business-ai-head"><div><strong>✦ ERP Business AI</strong><div style="color:#9ba8b6">Admin business insights</div></div><button id="klynzo-business-ai-close" type="button" aria-label="Close">×</button></header>
+            <div id="klynzo-business-ai-content"><div id="klynzo-business-ai-output">Loading business data…</div></div>
+            <form id="klynzo-business-ai-form"><input id="klynzo-business-ai-input" maxlength="1200" placeholder="Ask about sales, orders or stock…" aria-label="Ask Business AI"><button id="klynzo-business-ai-send" type="submit">Send</button></form>
+          </section>
+          <script id="klynzo-business-ai-widget">
+          (() => {
+            const endpoint='https://qratwfobqkbdwkyvbxol.supabase.co/functions/v1/klynzo-business-ai';
+            const key='sb-qratwfobqkbdwkyvbxol-auth-token';
+            let session=null;
+            try{session=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+            if(!session||!session.access_token||session.user?.app_metadata?.role!=='admin')return;
+            const $=id=>document.getElementById(id),launch=$('klynzo-business-ai-launch'),panel=$('klynzo-business-ai-panel'),out=$('klynzo-business-ai-output'),form=$('klynzo-business-ai-form'),input=$('klynzo-business-ai-input'),send=$('klynzo-business-ai-send');
+            if(!launch||!panel||!out||!form)return;
+            launch.style.display='block';
+            const render=data=>{
+              const parts=[];
+              if(data.answer)parts.push(data.answer);
+              if(data.metrics)parts.push('BUSINESS METRICS\n'+JSON.stringify(data.metrics,null,2));
+              if(!parts.length)parts.push(JSON.stringify(data,null,2));
+              out.textContent=parts.join('\n\n');
+            };
+            const ask=async question=>{
+              send.disabled=true;send.textContent='…';out.textContent='Analyzing your business data…';
+              try{
+                const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({question:question||''})});
+                const data=await response.json();
+                if(!response.ok)throw new Error(data.error||'Business AI request failed ('+response.status+')');
+                render(data);
+              }catch(error){out.textContent=error.message||'Could not connect to Business AI.'}
+              finally{send.disabled=false;send.textContent='Send'}
+            };
+            launch.addEventListener('click',()=>{panel.classList.add('open');if(out.textContent==='Loading business data…')ask('')});
+            $('klynzo-business-ai-close').addEventListener('click',()=>panel.classList.remove('open'));
+            form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;input.value='';ask(q)});
+            document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.classList.remove('open')});
+          })();
+          </script>
+          """
+          if 'id="klynzo-business-ai-widget"' not in html:
+              if "</body>" not in html:
+                  raise SystemExit("Could not find </body> for ERP Business AI")
+              html = html.replace("</body>", business_ai_widget + "</body>", 1)
           p.write_text(html, encoding="utf-8")
           PY
       - uses: actions/setup-node@v4
