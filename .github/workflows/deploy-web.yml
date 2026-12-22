@@ -1,12 +1,38 @@
 name: Deploy Web to Cloudflare
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "desktop-downloads.html"
+      - ".github/workflows/deploy-web.yml"
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: unzip -q Klynzo-Web-Cloudflare*.zip -d web
+      - name: Add Klynzo Desktop download page and homepage link
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp desktop-downloads.html web/downloads.html
+          INDEX="$(find web -type f -name index.html -print -quit)"
+          if [ -z "$INDEX" ]; then
+            echo "Website index.html not found."
+            exit 1
+          fi
+          python3 - "$INDEX" <<'PY'
+          import pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          html = p.read_text(encoding="utf-8")
+          link = '<a href="/downloads.html" style="position:fixed;right:18px;bottom:18px;z-index:99999;padding:12px 18px;border-radius:999px;background:#111827;color:#fff;text-decoration:none;font:600 14px system-ui;box-shadow:0 8px 28px #0003">Download Desktop App</a>'
+          if "/downloads.html" not in html:
+              if "</body>" not in html:
+                  raise SystemExit("Could not find </body> in website index.html")
+              html = html.replace("</body>", link + "</body>", 1)
+              p.write_text(html, encoding="utf-8")
+          PY
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npx wrangler pages deploy web --project-name=klynzo --branch=main

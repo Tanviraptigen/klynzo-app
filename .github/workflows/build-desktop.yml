@@ -1,0 +1,112 @@
+name: Build Klynzo Desktop (Windows + macOS + Linux)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, feature/klynzo-desktop-app]
+    paths:
+      - "desktop/**"
+      - "Klynzo-Web-*.zip"
+      - ".github/workflows/build-desktop.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract Klynzo web app
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP_FILE="$(find . -maxdepth 1 -type f -name 'Klynzo-Web-*.zip' -print -quit)"
+          if [ -z "$ZIP_FILE" ]; then
+            echo "Klynzo-Web ZIP was not found in repository root."
+            exit 1
+          fi
+          mkdir web-source
+          unzip -q "$ZIP_FILE" -d web-source
+          APP_DIR="$(find web-source -maxdepth 6 -name package.json -not -path '*/node_modules/*' -printf '%h\n' | head -n 1 || true)"
+          if [ -n "$APP_DIR" ]; then
+            echo "Found web project: $APP_DIR"
+            cd "$APP_DIR"
+            if [ -f package-lock.json ]; then npm ci; else npm install; fi
+            npm run build --if-present
+            cd "$GITHUB_WORKSPACE"
+          fi
+          INDEX="$(find web-source -type f -name index.html -not -path '*/node_modules/*' | grep -E '/(dist|build|www|out)/index.html$' | head -n 1 || true)"
+          if [ -z "$INDEX" ]; then
+            INDEX="$(find web-source -type f -name index.html -not -path '*/node_modules/*' | head -n 1 || true)"
+          fi
+          if [ -z "$INDEX" ]; then
+            echo "No built index.html found in the Klynzo web ZIP."
+            exit 1
+          fi
+          WEB_DIR="$(dirname "$INDEX")"
+          mkdir -p desktop/renderer
+          cp -R "$WEB_DIR"/. desktop/renderer/
+          test -f desktop/renderer/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: klynzo-desktop-source
+          path: desktop/
+
+  build:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win nsis
+          - os: macos-latest
+            target: --mac dmg
+          - os: ubuntu-latest
+            target: --linux AppImage
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: klynzo-desktop-source
+          path: desktop/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package.json
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm install
+      - name: Build installer
+        working-directory: desktop
+        run: npx electron-builder ${{ matrix.target }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Klynzo-Desktop-${{ matrix.os }}
+          path: desktop/release/*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Klynzo-Desktop-*
+          path: release-assets
+          merge-multiple: true
+      - name: Publish public desktop release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Klynzo Desktop v1.0.0
+          draft: false
+          prerelease: false
+          overwrite_files: true
+          files: release-assets/*
