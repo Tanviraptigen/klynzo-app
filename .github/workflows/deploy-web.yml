@@ -111,6 +111,8 @@ jobs:
           #klynzo-ai-voice-back{margin-top:24px;border:0;background:transparent;color:#8ea4b8;text-decoration:underline;cursor:pointer}
           @media(max-width:700px){#klynzo-ai-panel{width:100vw;border-left:0}#klynzo-ai-head{height:72px;min-height:72px;padding:0 17px}#klynzo-ai-messages{padding:18px 16px}#klynzo-ai-bottom{padding:10px 12px max(14px,env(safe-area-inset-bottom))}#klynzo-ai-suggestions{gap:9px}.klynzo-ai-suggestion{min-height:92px;padding:13px;font-size:14px}#klynzo-ai-orb{width:140px;height:140px}}
           @media(prefers-reduced-motion:reduce){#klynzo-ai-orb{animation:none}}
+          .klynzo-ai-product{display:flex;align-items:center;gap:10px;margin:0 0 9px;padding:9px 12px;border:1px solid #39434f;border-radius:14px;color:#edf2f7;text-decoration:none}
+          .klynzo-ai-product img{width:48px;height:48px;border-radius:10px;object-fit:cover}.klynzo-ai-product span{flex:1;min-width:0}.klynzo-ai-product b{color:#62b9ff}
           </style>
           <button id="klynzo-ai-launch" type="button" aria-label="Open Klynzo AI">✦ Klynzo AI</button>
           <section id="klynzo-ai-panel" aria-label="Klynzo AI assistant" aria-live="polite">
@@ -144,6 +146,7 @@ jobs:
             const close=()=>{stopRecognition();panel.classList.remove('open');launch.style.display='inline-flex';voiceMode=false;voiceView.classList.remove('active');bottom.style.display='block';messages.style.display='block'};
             launch.addEventListener('click',open);$('klynzo-ai-close').addEventListener('click',close);
             document.addEventListener('click',e=>{if(e.target.closest('.kzai-inline')){e.preventDefault();open()}});
+            const showProducts=items=>{(Array.isArray(items)?items:[]).slice(0,4).forEach(p=>{const a=document.createElement('a');a.className='klynzo-ai-product';a.href='#/p/'+encodeURIComponent(p.id);if(/^https:/.test(p.image_url||'')){const i=document.createElement('img');i.src=p.image_url;i.alt='';a.appendChild(i)}const n=document.createElement('span');n.textContent=p.name;const b=document.createElement('b');b.textContent='৳'+Number(p.price_bdt||0).toLocaleString('en-BD');a.append(n,b);a.addEventListener('click',close);messages.appendChild(a)})};
             async function ask(message,speak=false){
               if(!message||send.disabled)return;
               if(welcome)welcome.remove();
@@ -153,7 +156,7 @@ jobs:
                 const response=await fetch('https://qratwfobqkbdwkyvbxol.supabase.co/functions/v1/klynzo-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history})});
                 const data=await response.json();if(!response.ok)throw new Error(data.error||'Unable to connect right now.');
                 pending.textContent=data.answer||'No answer received.';history.push({role:'user',content:message},{role:'assistant',content:pending.textContent});if(history.length>16)history.splice(0,history.length-16);
-                $('klynzo-ai-status').textContent='Ready to help';
+                showProducts(data.products);$('klynzo-ai-status').textContent='Ready to help';
                 if(speak&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(pending.textContent);u.lang=/[\u0980-\u09FF]/.test(pending.textContent)?'bn-BD':'en-US';window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}
               }catch(error){pending.textContent=error.message||'Sorry, something went wrong.';$('klynzo-ai-status').textContent='Connection issue'}
               finally{send.disabled=false;messages.scrollTop=messages.scrollHeight;input.focus()}
