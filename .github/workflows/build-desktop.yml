@@ -59,7 +59,7 @@ jobs:
           import subprocess, yaml
           steps = yaml.safe_load(open(".github/workflows/deploy-web.yml", encoding="utf-8"))["jobs"]["deploy"]["steps"]
           for step in steps:
-              if step.get("name") in ("Upgrade seller ERP workspace UI only", "ERP visual polish", "Put App Install inside About"):
+              if step.get("name") in ("Upgrade seller ERP workspace UI only", "ERP visual polish", "Fix ERP product list layout", "Put App Install inside About"):
                   subprocess.run(["bash", "-c", step["run"]], check=True)
           PY
           # A desktop app has no use for the "App Install" link

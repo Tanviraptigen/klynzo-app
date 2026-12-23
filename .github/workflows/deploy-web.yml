@@ -142,6 +142,54 @@ jobs:
           html = html.replace('toLocaleString("bn-BD")', 'toLocaleString("en-BD")')
           p.write_text(html.replace("</head>", style + "</head>", 1), encoding="utf-8")
           PY
+      - name: Fix ERP product list layout
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path("web/seller.html")
+          html = p.read_text(encoding="utf-8")
+          # 1) seller.html repeats the Products/Orders tab buttons followed by a stray </div>.
+          #    That closes #workspacePanel early, so the product list fell out of the panel
+          #    and was squeezed into the narrow sidebar column.
+          tabs = '<button class="tab active" data-view="products" type="button">Products</button><button class="tab" data-view="orders" type="button">Orders</button>'
+          broken = '<div class="tabs">' + tabs + '</div>' + tabs + '</div>'
+          if broken in html:
+              html = html.replace(broken, '<div class="tabs">' + tabs + '</div>', 1)
+          # 2) On phones the 6-column product table needed sideways scrolling.
+          #    Below 700px each product row becomes a card; desktop layout is unchanged.
+          style = r"""
+          <style id="erp-mobile-product-list">
+          @media(max-width:700px){
+            #productsView .table-wrap{overflow:visible;border:0;background:transparent}
+            #productsView table{min-width:0;display:block}
+            #productsView thead{display:none}
+            #productRows{display:grid;gap:10px}
+            #productRows tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;padding:14px;border:1px solid #e5ebf2;border-radius:14px;background:#fff;box-shadow:0 8px 20px -18px rgba(22,53,92,.6)}
+            #productRows tr:hover td{background:transparent}
+            #productRows td{display:block;padding:0!important;border:0!important;min-width:0;overflow-wrap:anywhere}
+            #productRows td:first-child{grid-column:1/-1;display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-weight:700;font-size:.95rem;color:#111827}
+            #productRows td:first-child img{width:52px!important;height:52px!important;border-radius:11px!important;flex:none}
+            #productRows td:nth-child(n+2):nth-child(-n+5):before{display:block;margin-bottom:2px;color:#728197;font-size:.68rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
+            #productRows td:nth-child(2):before{content:"Category"}
+            #productRows td:nth-child(3):before{content:"Price"}
+            #productRows td:nth-child(4):before{content:"Stock"}
+            #productRows td:nth-child(5):before{content:"Status"}
+            #productRows td:nth-child(6){grid-column:1/-1;padding-top:10px!important;border-top:1px solid #edf1f6!important}
+            #productRows .row-actions{display:flex;gap:8px}
+            #productRows .row-actions button{flex:1;min-height:40px}
+            #productRows .row-actions button:disabled{opacity:.45;cursor:not-allowed}
+            #productRows td.empty{grid-column:1/-1;text-align:center;font-weight:500;color:#728197}
+          }
+          </style>
+          """
+          if 'id="erp-mobile-product-list"' not in html:
+              if "</head>" not in html:
+                  raise SystemExit("seller.html has no closing head tag")
+              html = html.replace("</head>", style + "</head>", 1)
+          p.write_text(html, encoding="utf-8")
+          PY
       - name: Put App Install inside About
         shell: bash
         run: |
