@@ -59,13 +59,15 @@ jobs:
           import subprocess, yaml
           steps = yaml.safe_load(open(".github/workflows/deploy-web.yml", encoding="utf-8"))["jobs"]["deploy"]["steps"]
           for step in steps:
-              if step.get("name") in ("Upgrade seller ERP workspace UI only", "ERP visual polish", "Fix ERP product list layout", "Put App Install inside About"):
+              if step.get("name") in ("Upgrade seller ERP workspace UI only", "ERP visual polish", "Fix ERP product list layout", "Add ERP Business AI", "Put App Install inside About"):
                   subprocess.run(["bash", "-c", step["run"]], check=True)
           PY
           # A desktop app has no use for the "App Install" link
           echo '<style>[data-klynzo-app-install]{display:none!important}</style>' >> web/index.html
           cp -R web/. desktop/renderer/
           grep -q 'id="klynzo-ai-widget"' desktop/renderer/index.html
+          grep -q 'id="klynzo-business-ai-widget"' desktop/renderer/seller.html
+          ! grep -q 'id="klynzo-business-ai-widget"' desktop/renderer/index.html
       - uses: actions/upload-artifact@v4
         with:
           name: klynzo-desktop-source

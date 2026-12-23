@@ -190,6 +190,268 @@ jobs:
               html = html.replace("</head>", style + "</head>", 1)
           p.write_text(html, encoding="utf-8")
           PY
+      - name: Add ERP Business AI
+        shell: bash
+        run: |
+          set -euo pipefail
+          SELLER="$(find web -type f -name seller.html -print -quit)"
+          if [ -z "$SELLER" ]; then
+            echo "seller.html not found in web archive."
+            exit 1
+          fi
+          python3 - "$SELLER" <<'PY'
+          import pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          html = p.read_text(encoding="utf-8")
+          business_ai_widget = r"""
+          <style id="klynzo-business-ai-style">
+          #klynzo-business-ai-launch{position:fixed;right:20px;bottom:22px;z-index:2147482001;display:none;align-items:center;gap:9px;padding:12px 19px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:linear-gradient(120deg,#111a3a,#4f46e5 58%,#0874df);color:#fff;font:700 14px/1 "DM Sans",Inter,system-ui,sans-serif;letter-spacing:-.01em;box-shadow:0 14px 30px -12px rgba(49,46,129,.72),0 4px 10px -4px rgba(8,116,223,.4);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,opacity .18s ease}
+          #klynzo-business-ai-launch.show{display:inline-flex}
+          #klynzo-business-ai-launch:hover{transform:translateY(-2px);box-shadow:0 18px 34px -12px rgba(49,46,129,.82),0 6px 14px -4px rgba(8,116,223,.48)}
+          #klynzo-business-ai-launch.hidden-open{opacity:0;pointer-events:none;transform:translateY(8px)}
+          .kz-bai-dot{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.28)}
+          #klynzo-business-ai-backdrop{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.38);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .22s ease}
+          #klynzo-business-ai-backdrop.open{opacity:1;pointer-events:auto}
+          #klynzo-business-ai-panel{position:fixed;inset:0 0 0 auto;z-index:2147483001;width:min(520px,95vw);height:100dvh;display:flex;flex-direction:column;background:#f8fafd;color:#0f172a;border-left:1px solid #e2e8f0;box-shadow:-24px 0 64px -24px rgba(15,23,42,.32);font:14px/1.5 "DM Sans",Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;transform:translateX(104%);transition:transform .26s cubic-bezier(.22,1,.36,1);pointer-events:none;visibility:hidden}
+          #klynzo-business-ai-panel.open{transform:translateX(0);pointer-events:auto;visibility:visible}
+          #klynzo-business-ai-head{display:flex;align-items:center;gap:12px;padding:18px 18px 16px;background:linear-gradient(115deg,#111a3a,#312e81 58%,#0874df);color:#fff;box-shadow:0 8px 24px -18px rgba(17,26,58,.8)}
+          .kz-bai-badge{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:13px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.24);font-size:20px;color:#fff;backdrop-filter:blur(6px)}
+          .kz-bai-titlewrap{min-width:0;flex:1}
+          #klynzo-business-ai-head strong{display:block;font-size:16.5px;font-weight:750;letter-spacing:-.02em;line-height:1.2}
+          .kz-bai-sub{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:12px;color:rgba(255,255,255,.82)}
+          .kz-bai-head-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+          .kz-bai-hbtn{height:34px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:rgba(255,255,255,.11);color:#fff;font:600 12.5px/1 inherit;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+          .kz-bai-hbtn:hover{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.36)}
+          .kz-bai-hbtn.icon{width:34px;padding:0;font-size:18px}
+          #klynzo-business-ai-close{width:34px;height:34px;font-size:22px;padding:0}
+          #klynzo-business-ai-content{flex:1;min-height:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+          .kz-bai-section-label{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#64748b;margin:0 2px -6px}
+          #klynzo-bai-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+          .kz-bai-kpi{position:relative;overflow:hidden;padding:12px 13px 11px 15px;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:0 8px 20px -18px rgba(15,23,42,.38);transition:border-color .15s ease,transform .15s ease}
+          .kz-bai-kpi:before{content:"";position:absolute;inset:0 auto 0 0;width:3.5px;background:#4f46e5}
+          .kz-bai-kpi.c-blue:before{background:#2563eb}
+          .kz-bai-kpi.c-indigo:before{background:#4f46e5}
+          .kz-bai-kpi.c-violet:before{background:#7c3aed}
+          .kz-bai-kpi.c-emerald:before{background:#059669}
+          .kz-bai-kpi.c-sky:before{background:#0284c7}
+          .kz-bai-kpi.c-amber:before{background:#d97706}
+          .kz-bai-kpi.is-alert{border-color:#fca5a5;background:linear-gradient(135deg,#fff,#fef2f2)}
+          .kz-bai-kpi.is-alert:before{background:#dc2626}
+          .kz-bai-kpi small{display:block;font-size:11.5px;font-weight:600;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+          .kz-bai-kpi b{display:block;margin-top:3px;font-size:19px;font-weight:800;letter-spacing:-.03em;color:#0f172a;line-height:1.15;overflow-wrap:anywhere}
+          .kz-bai-kpi.is-alert b{color:#b91c1c}
+          .kz-bai-skel{height:22px;width:62%;margin-top:4px;border-radius:7px;background:linear-gradient(90deg,#edf2f7 25%,#f8fafc 50%,#edf2f7 75%);background-size:200% 100%;animation:kzBaiSkel 1.2s ease-in-out infinite}
+          @keyframes kzBaiSkel{0%{background-position:200% 0}100%{background-position:-200% 0}}
+          #klynzo-bai-chips{display:flex;flex-wrap:wrap;gap:7px}
+          .kz-bai-chip{padding:7px 12px;border:1px solid #dbe4f0;border-radius:999px;background:#fff;color:#334155;font:600 12.5px/1.2 inherit;cursor:pointer;box-shadow:0 3px 10px -8px rgba(15,23,42,.35);transition:border-color .15s ease,background .15s ease,color .15s ease,transform .15s ease}
+          .kz-bai-chip:hover{border-color:#6366f1;background:#eef2ff;color:#3730a3;transform:translateY(-1px)}
+          .kz-bai-chip:disabled{opacity:.5;cursor:not-allowed;transform:none}
+          #klynzo-bai-chat{display:flex;flex-direction:column;gap:10px;padding-bottom:4px}
+          .kz-bai-empty{padding:18px 16px;border:1px dashed #cbd5e1;border-radius:14px;background:#fff;color:#64748b;text-align:center;font-size:13px}
+          .kz-bai-msg-user{align-self:flex-end;max-width:86%;padding:10px 14px;border-radius:16px 16px 4px 16px;background:linear-gradient(120deg,#312e81,#4f46e5 60%,#0874df);color:#fff;font-size:13.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 8px 20px -14px rgba(49,46,129,.7)}
+          .kz-bai-msg-bot{align-self:flex-start;max-width:96%;width:100%;padding:13px 14px;border:1px solid #e2e8f0;border-radius:16px 16px 16px 4px;background:#fff;color:#1e293b;box-shadow:0 8px 22px -18px rgba(15,23,42,.32)}
+          .kz-bai-msg-bot.is-error{border-color:#fecaca;background:#fef2f2;color:#991b1b}
+          .kz-bai-bot-head{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:11.5px;font-weight:700;color:#4f46e5;letter-spacing:.01em}
+          .kz-bai-msg-bot.is-error .kz-bai-bot-head{color:#b91c1c}
+          .kz-bai-bot-text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px;line-height:1.58}
+          .kz-bai-thinking{display:inline-flex;align-items:center;gap:5px;padding:4px 0 2px}
+          .kz-bai-thinking i{width:7px;height:7px;border-radius:50%;background:#6366f1;animation:kzBaiDot 1.15s infinite ease-in-out}
+          .kz-bai-thinking i:nth-child(2){animation-delay:.15s}.kz-bai-thinking i:nth-child(3){animation-delay:.3s}
+          @keyframes kzBaiDot{0%,80%,100%{opacity:.28;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+          #klynzo-business-ai-form{display:flex;align-items:center;gap:8px;margin:0;padding:12px 14px max(14px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e2e8f0}
+          .kz-bai-input-wrap{flex:1;min-width:0;display:flex;align-items:center;padding:3px 4px 3px 14px;border:1.5px solid #dbe4f0;border-radius:999px;background:#f8fafd;transition:border-color .15s ease,box-shadow .15s ease,background .15s ease}
+          .kz-bai-input-wrap:focus-within{border-color:#4f46e5;background:#fff;box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+          #klynzo-business-ai-input{flex:1;min-width:0;height:38px;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:#0f172a;font:14px inherit;padding:0}
+          #klynzo-business-ai-input::placeholder{color:#94a3b8}
+          #klynzo-business-ai-send{height:38px;padding:0 16px;border:0;border-radius:999px;background:linear-gradient(120deg,#312e81,#4f46e5 58%,#0874df);color:#fff;font:700 13.5px/1 inherit;cursor:pointer;white-space:nowrap;box-shadow:0 8px 18px -12px rgba(49,46,129,.78);transition:opacity .15s ease,transform .15s ease}
+          #klynzo-business-ai-send:hover{transform:translateY(-1px)}
+          #klynzo-business-ai-send:disabled{opacity:.55;cursor:not-allowed;transform:none}
+          @media(max-width:700px){
+            #klynzo-business-ai-launch{right:14px;bottom:16px;padding:11px 16px;font-size:13.5px}
+            #klynzo-business-ai-panel{width:100vw;border-left:0}
+            #klynzo-business-ai-head{padding:15px 14px}
+            #klynzo-business-ai-content{padding:13px}
+            #klynzo-bai-kpis{gap:8px}
+            .kz-bai-kpi{padding:10px 11px 10px 13px}
+            .kz-bai-kpi b{font-size:17px}
+          }
+          @media(prefers-reduced-motion:reduce){
+            #klynzo-business-ai-launch,#klynzo-business-ai-backdrop,#klynzo-business-ai-panel,.kz-bai-chip,.kz-bai-skel,.kz-bai-thinking i{transition:none;animation:none}
+          }
+          </style>
+          <button id="klynzo-business-ai-launch" type="button" aria-label="Open ERP Business AI"><span class="kz-bai-dot" aria-hidden="true"></span>✦ Business AI</button>
+          <div id="klynzo-business-ai-backdrop" aria-hidden="true"></div>
+          <aside id="klynzo-business-ai-panel" aria-label="ERP Business AI" aria-hidden="true">
+            <header id="klynzo-business-ai-head">
+              <div class="kz-bai-badge" aria-hidden="true">✦</div>
+              <div class="kz-bai-titlewrap">
+                <strong>ERP Business AI</strong>
+                <div class="kz-bai-sub"><span class="kz-bai-dot" style="width:6px;height:6px;box-shadow:none"></span>Admin executive insights</div>
+              </div>
+              <div class="kz-bai-head-actions">
+                <button id="klynzo-bai-refresh" class="kz-bai-hbtn icon" type="button" title="Refresh insights" aria-label="Refresh insights">↻</button>
+                <button id="klynzo-bai-clear" class="kz-bai-hbtn" type="button" title="Clear chat">Clear</button>
+                <button id="klynzo-business-ai-close" class="kz-bai-hbtn icon" type="button" aria-label="Close">×</button>
+              </div>
+            </header>
+            <div id="klynzo-business-ai-content">
+              <div class="kz-bai-section-label"><span>Live Snapshot</span><span id="klynzo-bai-updated"></span></div>
+              <div id="klynzo-bai-kpis"></div>
+              <div class="kz-bai-section-label"><span>Quick Ask</span></div>
+              <div id="klynzo-bai-chips">
+                <button class="kz-bai-chip" type="button" data-q="Give me a concise sales summary for the last 7 and 30 days.">Sales summary</button>
+                <button class="kz-bai-chip" type="button" data-q="Which products are low on stock or need restocking right now?">Low stock alert</button>
+                <button class="kz-bai-chip" type="button" data-q="Give practical growth tips based on current orders and inventory.">Growth tips</button>
+                <button class="kz-bai-chip" type="button" data-q="Break down my order value and paid revenue metrics.">Order value</button>
+              </div>
+              <div class="kz-bai-section-label"><span>Executive Thread</span></div>
+              <div id="klynzo-bai-chat"></div>
+            </div>
+            <form id="klynzo-business-ai-form">
+              <div class="kz-bai-input-wrap">
+                <input id="klynzo-business-ai-input" maxlength="1200" autocomplete="off" placeholder="Ask about sales, orders, or stock…" aria-label="Ask Business AI">
+                <button id="klynzo-business-ai-send" type="submit">Send</button>
+              </div>
+            </form>
+          </aside>
+          <script id="klynzo-business-ai-widget">
+          (() => {
+            const endpoint='https://qratwfobqkbdwkyvbxol.supabase.co/functions/v1/klynzo-business-ai';
+            const storeKey='sb-qratwfobqkbdwkyvbxol-auth-token';
+            const $=id=>document.getElementById(id);
+            const launch=$('klynzo-business-ai-launch'),backdrop=$('klynzo-business-ai-backdrop'),panel=$('klynzo-business-ai-panel');
+            const kpis=$('klynzo-bai-kpis'),updated=$('klynzo-bai-updated'),chat=$('klynzo-bai-chat'),chips=$('klynzo-bai-chips');
+            const form=$('klynzo-business-ai-form'),input=$('klynzo-business-ai-input'),send=$('klynzo-business-ai-send');
+            if(!launch||!panel||!kpis||!chat||!form)return;
+            let activeSession=null,busy=false,loadedOnce=false;
+            const taka=n=>'৳'+Number(n||0).toLocaleString('en-BD');
+            const isAdmin=s=>Boolean(s&&s.access_token&&s.user?.app_metadata?.role==='admin');
+            const readLocalSession=()=>{try{return JSON.parse(localStorage.getItem(storeKey)||'null')}catch(e){return null}};
+            const make=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x};
+            const KPI_DEFS=[
+              ['Orders (7d)','c-blue',m=>Number(m.orders?.last_7_days??0).toLocaleString('en-BD')],
+              ['Orders (30d)','c-indigo',m=>Number(m.orders?.last_30_days??0).toLocaleString('en-BD')],
+              ['Order value (30d)','c-violet',m=>taka(m.sales?.gross_order_value_last_30_days_bdt)],
+              ['Paid (all time)','c-emerald',m=>taka(m.sales?.paid_order_value_all_time_bdt)],
+              ['Active products','c-sky',m=>Number(m.inventory?.active_products??0).toLocaleString('en-BD')],
+              ['Low stock','c-amber',m=>Number(m.inventory?.low_stock_count??0).toLocaleString('en-BD'),m=>Number(m.inventory?.low_stock_count??0)>0]
+            ];
+            const renderSkeleton=()=>{
+              kpis.innerHTML='';
+              KPI_DEFS.forEach(([label,cls])=>{
+                const card=make('div','kz-bai-kpi '+cls);
+                card.append(make('small','',label),make('div','kz-bai-skel'));
+                kpis.appendChild(card);
+              });
+            };
+            const renderKpis=m=>{
+              if(!m)return;
+              kpis.innerHTML='';
+              KPI_DEFS.forEach(([label,cls,fmt,alertFn])=>{
+                const alert=alertFn?alertFn(m):false;
+                const card=make('div','kz-bai-kpi '+cls+(alert?' is-alert':''));
+                card.append(make('small','',label),make('b','',fmt(m)));
+                kpis.appendChild(card);
+              });
+              updated.textContent='Updated '+new Date().toLocaleTimeString('en-BD',{hour:'2-digit',minute:'2-digit'});
+            };
+            const showEmptyHint=()=>{
+              chat.innerHTML='';
+              chat.appendChild(make('div','kz-bai-empty','Chat cleared. Your live snapshot stays above — tap a quick prompt or ask a new question.'));
+            };
+            const removeEmptyHint=()=>{const e=chat.querySelector('.kz-bai-empty');if(e)e.remove()};
+            const scrollDown=()=>{const c=$('klynzo-business-ai-content');if(c)c.scrollTop=c.scrollHeight};
+            const appendUser=text=>{removeEmptyHint();const b=make('div','kz-bai-msg-user',text);chat.appendChild(b);scrollDown();return b};
+            const appendBot=(text,isError=false,isThinking=false)=>{
+              removeEmptyHint();
+              const card=make('div','kz-bai-msg-bot'+(isError?' is-error':''));
+              card.appendChild(make('div','kz-bai-bot-head',isError?'⚠ Business AI':'✦ Business AI'));
+              if(isThinking){const d=make('div','kz-bai-thinking');d.setAttribute('aria-label','Analyzing business data');d.innerHTML='<i></i><i></i><i></i>';card.appendChild(d)}
+              else card.appendChild(make('div','kz-bai-bot-text',text));
+              chat.appendChild(card);scrollDown();return card;
+            };
+            const setBusy=v=>{
+              busy=v;send.disabled=v;send.textContent=v?'…':'Send';
+              chips.querySelectorAll('button').forEach(b=>b.disabled=v);
+            };
+            const setPanelOpen=open=>{
+              panel.classList.toggle('open',open);
+              backdrop.classList.toggle('open',open);
+              panel.setAttribute('aria-hidden',open?'false':'true');
+              launch.classList.toggle('hidden-open',open);
+              if(open){
+                if(!loadedOnce)ask('',{showUser:false});
+                setTimeout(()=>input.focus(),180);
+              }
+            };
+            const syncSession=session=>{
+              activeSession=isAdmin(session)?session:null;
+              const ok=Boolean(activeSession);
+              launch.classList.toggle('show',ok);
+              if(!ok){
+                setPanelOpen(false);
+                loadedOnce=false;
+                updated.textContent='';
+                chat.innerHTML='';
+                renderSkeleton();
+              }
+            };
+            const getToken=async()=>{
+              if(typeof client!=='undefined'&&client?.auth?.getSession){
+                try{const {data}=await client.auth.getSession();if(isAdmin(data?.session)){activeSession=data.session;return data.session.access_token}}catch(e){}
+              }
+              const local=readLocalSession();
+              if(isAdmin(local)){activeSession=local;return local.access_token}
+              return activeSession?.access_token||null;
+            };
+            const ask=async(question,{showUser=true}={})=>{
+              if(busy)return;
+              const q=String(question||'').trim();
+              if(showUser&&q)appendUser(q);
+              const pending=appendBot('',false,true);
+              setBusy(true);
+              try{
+                const token=await getToken();
+                if(!token)throw new Error('Admin session expired. Please sign in again.');
+                const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({question:q})});
+                const data=await response.json();
+                if(!response.ok)throw new Error(data.error||'Business AI request failed ('+response.status+')');
+                loadedOnce=true;
+                if(data.metrics)renderKpis(data.metrics);
+                const answer=data.answer||(data.metrics?'Snapshot updated above. Ask anything about sales, orders, or stock.':'No data received.');
+                pending.querySelector('.kz-bai-thinking')?.replaceWith(make('div','kz-bai-bot-text',answer));
+              }catch(error){
+                pending.classList.add('is-error');
+                const h=pending.querySelector('.kz-bai-bot-head');if(h)h.textContent='⚠ Business AI';
+                pending.querySelector('.kz-bai-thinking')?.replaceWith(make('div','kz-bai-bot-text',error.message||'Could not connect to Business AI.'));
+              }finally{
+                setBusy(false);scrollDown();
+              }
+            };
+            renderSkeleton();
+            launch.addEventListener('click',()=>setPanelOpen(true));
+            backdrop.addEventListener('click',()=>setPanelOpen(false));
+            $('klynzo-business-ai-close').addEventListener('click',()=>setPanelOpen(false));
+            $('klynzo-bai-refresh').addEventListener('click',()=>ask('',{showUser:false}));
+            $('klynzo-bai-clear').addEventListener('click',showEmptyHint);
+            chips.addEventListener('click',e=>{const b=e.target.closest('.kz-bai-chip');if(b&&!busy)ask(b.dataset.q,{showUser:true})});
+            form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q||busy)return;input.value='';ask(q,{showUser:true})});
+            document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))setPanelOpen(false)});
+            // Sync with Supabase client auth state (if available) plus localStorage fallback.
+            syncSession(readLocalSession());
+            if(typeof client!=='undefined'&&client?.auth){
+              if(client.auth.getSession)client.auth.getSession().then(({data})=>{if(data?.session)syncSession(data.session);else if(!isAdmin(readLocalSession()))syncSession(null)}).catch(()=>{});
+              if(client.auth.onAuthStateChange)client.auth.onAuthStateChange((_ev,session)=>syncSession(session));
+            }
+          })();
+          </script>
+          """
+          if 'id="klynzo-business-ai-widget"' not in html:
+              if "</body>" not in html:
+                  raise SystemExit("Could not find </body> for ERP Business AI")
+              html = html.replace("</body>", business_ai_widget + "</body>", 1)
+          p.write_text(html, encoding="utf-8")
+          PY
       - name: Put App Install inside About
         shell: bash
         run: |
@@ -426,69 +688,6 @@ jobs:
               if "</body>" not in html:
                   raise SystemExit("Could not find </body> for Klynzo AI widget")
               html = html.replace("</body>", ai_widget + "</body>", 1)
-          business_ai_widget = r"""
-          <style id="klynzo-business-ai-style">
-          #klynzo-business-ai-launch{position:fixed;right:16px;bottom:22px;z-index:2147482001;border:1px solid #287ec4;border-radius:999px;padding:11px 16px;background:#123c5d;color:#eaf6ff;font:700 14px system-ui;box-shadow:0 3px 12px #0003;cursor:pointer;display:none}
-          #klynzo-business-ai-panel{position:fixed;inset:0 0 0 auto;z-index:2147483001;width:min(560px,94vw);height:100dvh;display:none;flex-direction:column;background:#1d2229;color:#f4f6fa;border-left:1px solid #343b45;box-shadow:-20px 0 70px #0005;font:14px/1.5 system-ui}
-          #klynzo-business-ai-panel.open{display:flex}
-          #klynzo-business-ai-head{display:flex;align-items:center;gap:12px;padding:18px;border-bottom:1px solid #343b45}
-          #klynzo-business-ai-head strong{font-size:17px}
-          #klynzo-business-ai-close{margin-left:auto;border:0;background:transparent;color:#cbd5e1;font-size:26px;cursor:pointer}
-          #klynzo-business-ai-content{flex:1;overflow:auto;padding:18px}
-          #klynzo-business-ai-output{white-space:pre-wrap;overflow-wrap:anywhere;color:#dce6f0}
-          .kz-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;white-space:normal}.kz-metrics div{padding:13px;border:1px solid #343c46;border-radius:16px;background:#20262e}.kz-metrics small{display:block;color:#9ba8b6}.kz-metrics b{font-size:19px;color:#62b9ff}
-          #klynzo-business-ai-form{display:flex;gap:8px;padding:14px;border-top:1px solid #343b45}
-          #klynzo-business-ai-input{flex:1;min-width:0;padding:12px;border:1px solid #465363;border-radius:12px;background:#20262e;color:white;font:inherit}
-          #klynzo-business-ai-form button{padding:0 18px;border:0;border-radius:12px;background:#087bea;color:white;font-weight:700;cursor:pointer}
-          @media(max-width:700px){#klynzo-business-ai-panel{width:100vw}}
-          </style>
-          <button id="klynzo-business-ai-launch" type="button">✦ Business AI</button>
-          <section id="klynzo-business-ai-panel" aria-label="ERP Business AI">
-            <header id="klynzo-business-ai-head"><div><strong>✦ ERP Business AI</strong><div style="color:#9ba8b6">Admin business insights</div></div><button id="klynzo-business-ai-close" type="button" aria-label="Close">×</button></header>
-            <div id="klynzo-business-ai-content"><div id="klynzo-business-ai-output">Loading business data…</div></div>
-            <form id="klynzo-business-ai-form"><input id="klynzo-business-ai-input" maxlength="1200" placeholder="Ask about sales, orders or stock…" aria-label="Ask Business AI"><button id="klynzo-business-ai-send" type="submit">Send</button></form>
-          </section>
-          <script id="klynzo-business-ai-widget">
-          (() => {
-            const endpoint='https://qratwfobqkbdwkyvbxol.supabase.co/functions/v1/klynzo-business-ai';
-            const key='sb-qratwfobqkbdwkyvbxol-auth-token';
-            let session=null;
-            try{session=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
-            if(!session||!session.access_token||session.user?.app_metadata?.role!=='admin')return;
-            const $=id=>document.getElementById(id),launch=$('klynzo-business-ai-launch'),panel=$('klynzo-business-ai-panel'),out=$('klynzo-business-ai-output'),form=$('klynzo-business-ai-form'),input=$('klynzo-business-ai-input'),send=$('klynzo-business-ai-send');
-            if(!launch||!panel||!out||!form)return;
-            launch.style.display='block';
-            const render=data=>{
-              const parts=[];
-              if(data.answer)parts.push(data.answer);
-              if(!parts.length&&!data.metrics)parts.push('No data received.');
-              out.textContent=parts.join('\n\n');
-              const m=data.metrics;if(!m)return;
-              const taka=n=>'৳'+Number(n||0).toLocaleString('en-BD'),grid=document.createElement('div');grid.className='kz-metrics';
-              [['Orders (7 days)',m.orders?.last_7_days??0],['Orders (30 days)',m.orders?.last_30_days??0],['Order value (30 days)',taka(m.sales?.gross_order_value_last_30_days_bdt)],['Paid (all time)',taka(m.sales?.paid_order_value_all_time_bdt)],['Active products',m.inventory?.active_products??0],['Low stock',m.inventory?.low_stock_count??0]].forEach(([label,value])=>{const c=document.createElement('div'),s=document.createElement('small'),b=document.createElement('b');s.textContent=label;b.textContent=value;c.append(s,b);grid.appendChild(c)});
-              out.appendChild(grid);
-            };
-            const ask=async question=>{
-              send.disabled=true;send.textContent='…';out.textContent='Analyzing your business data…';
-              try{
-                const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify({question:question||''})});
-                const data=await response.json();
-                if(!response.ok)throw new Error(data.error||'Business AI request failed ('+response.status+')');
-                render(data);
-              }catch(error){out.textContent=error.message||'Could not connect to Business AI.'}
-              finally{send.disabled=false;send.textContent='Send'}
-            };
-            launch.addEventListener('click',()=>{panel.classList.add('open');if(out.textContent==='Loading business data…')ask('')});
-            $('klynzo-business-ai-close').addEventListener('click',()=>panel.classList.remove('open'));
-            form.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim();if(!q)return;input.value='';ask(q)});
-            document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.classList.remove('open')});
-          })();
-          </script>
-          """
-          if 'id="klynzo-business-ai-widget"' not in html:
-              if "</body>" not in html:
-                  raise SystemExit("Could not find </body> for ERP Business AI")
-              html = html.replace("</body>", business_ai_widget + "</body>", 1)
           p.write_text(html, encoding="utf-8")
           PY
       - uses: actions/setup-node@v4
