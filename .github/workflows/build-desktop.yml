@@ -8,6 +8,7 @@ on:
       - "desktop/**"
       - "Klynzo-Web-*.zip"
       - ".github/workflows/build-desktop.yml"
+      - ".github/workflows/deploy-web.yml"
 
 permissions:
   contents: read
@@ -48,6 +49,23 @@ jobs:
           mkdir -p desktop/renderer
           cp -R "$WEB_DIR"/. desktop/renderer/
           test -f desktop/renderer/index.html
+      - name: Add the same AI and ERP upgrades as the website
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p web
+          cp -R desktop/renderer/. web/
+          python3 - <<'PY'
+          import subprocess, yaml
+          steps = yaml.safe_load(open(".github/workflows/deploy-web.yml", encoding="utf-8"))["jobs"]["deploy"]["steps"]
+          for step in steps:
+              if step.get("name") in ("Upgrade seller ERP workspace UI only", "ERP visual polish", "Put App Install inside About"):
+                  subprocess.run(["bash", "-c", step["run"]], check=True)
+          PY
+          # A desktop app has no use for the "App Install" link
+          echo '<style>[data-klynzo-app-install]{display:none!important}</style>' >> web/index.html
+          cp -R web/. desktop/renderer/
+          grep -q 'id="klynzo-ai-widget"' desktop/renderer/index.html
       - uses: actions/upload-artifact@v4
         with:
           name: klynzo-desktop-source
@@ -92,6 +110,8 @@ jobs:
 
   publish-release:
     needs: build
+    # publish the installers that were built, even if one platform got no build machine
+    if: ${{ always() && needs.build.result != 'skipped' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
