@@ -541,16 +541,23 @@ jobs:
           #klynzo-ai-voiceview.active{display:flex}
           #klynzo-ai-orb{width:156px;height:156px;margin-bottom:38px;border:3px solid #1688ff;border-radius:50%;background:radial-gradient(circle at 50% 50%,#4ff5ff 0 13%,#08a6ff 28%,#064a8e 48%,#111b2b 70%);box-shadow:0 0 32px #00baff99,inset 0 0 28px #2b9cff66;animation:klynzoPulse 2s ease-in-out infinite}
           @keyframes klynzoPulse{50%{transform:scale(1.055);box-shadow:0 0 55px #00baffbb,inset 0 0 34px #2b9cff88}}
+          #klynzo-ai-voice-timer{color:#9ba8b6;font-size:13px;margin-top:6px}
+          #klynzo-ai-voice-lang{display:inline-flex;gap:4px;margin-top:12px;padding:3px;border:1px solid #344150;border-radius:999px;background:#202832}
+          .klynzo-ai-vlang{height:28px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#9eb0c2;font:600 12.5px/1 system-ui,sans-serif;cursor:pointer;transition:background .15s,color .15s}
+          .klynzo-ai-vlang.active{background:#087bea;color:#fff}
+          #klynzo-ai-orb.listening{border-color:#38bdf8;box-shadow:0 0 42px #22d3eeaa,inset 0 0 32px #38bdf888;animation:klynzoPulse 1.2s ease-in-out infinite}
+          #klynzo-ai-orb.speaking{border-color:#a78bfa;background:radial-gradient(circle at 50% 50%,#c4b5fd 0 13%,#6366f1 30%,#312e81 52%,#111b2b 74%);box-shadow:0 0 44px #818cf8bb,inset 0 0 32px #a78bfa88;animation:klynzoPulse 1.05s ease-in-out infinite}
           #klynzo-ai-voice-status{font-size:20px;font-weight:700;color:#f3f7fb}
-          #klynzo-ai-voice-transcript{max-width:480px;min-height:54px;margin:12px 0 26px;color:#9eacbb}
+          #klynzo-ai-voice-transcript{max-width:480px;width:100%;max-height:170px;min-height:54px;margin:12px 0 22px;padding:0 6px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;color:#cfdbe7}
           #klynzo-ai-voice-controls{display:flex;gap:18px}
-          #klynzo-ai-voice-controls button{width:62px;height:62px;border:1px solid #405365;border-radius:50%;background:#202c38;color:#59c7ff;font-size:25px;cursor:pointer}
+          #klynzo-ai-voice-controls button{width:62px;height:62px;border:1px solid #405365;border-radius:50%;background:#202c38;color:#59c7ff;font-size:25px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s,background .15s,color .15s}
           #klynzo-ai-voice-controls #klynzo-ai-voice-mic{background:#202c38;border-color:#405365;color:#38bdf8}
+          #klynzo-ai-voice-controls #klynzo-ai-voice-mic.listening{background:#3b1520;border-color:#f43f5e;color:#fda4af;box-shadow:0 0 0 5px rgba(244,63,94,.2)}
           #klynzo-ai-voice-controls #klynzo-ai-voice-end{background:#480b0d;border-color:#7e1c20;color:#ff6464}
           #klynzo-ai-voice-controls button svg{display:block;margin:auto}
           #klynzo-ai-voice-back{margin-top:24px;border:0;background:transparent;color:#8ea4b8;text-decoration:underline;cursor:pointer}
           @media(max-width:700px){#klynzo-ai-panel{width:100vw;border-left:0}#klynzo-ai-head{height:72px;min-height:72px;padding:0 17px}#klynzo-ai-messages{padding:18px 16px}#klynzo-ai-bottom{padding:10px 12px max(14px,env(safe-area-inset-bottom))}#klynzo-ai-suggestions{gap:9px}.klynzo-ai-suggestion{min-height:92px;padding:13px;font-size:14px}#klynzo-ai-orb{width:140px;height:140px}}
-          @media(prefers-reduced-motion:reduce){#klynzo-ai-orb{animation:none}}
+          @media(prefers-reduced-motion:reduce){#klynzo-ai-orb,#klynzo-ai-orb.listening,#klynzo-ai-orb.speaking{animation:none}}
           .klynzo-ai-product{display:flex;align-items:center;gap:10px;margin:0 0 9px;padding:9px 12px;border:1px solid #39434f;border-radius:14px;color:#edf2f7;text-decoration:none}
           .klynzo-ai-row{display:flex;align-items:center;gap:8px;margin:0 0 9px}.klynzo-ai-row .klynzo-ai-product{flex:1;min-width:0;margin:0}
           .klynzo-ai-order{border:0;border-radius:12px;padding:11px 12px;background:#087bea;color:#fff;font:700 12px system-ui;white-space:nowrap;cursor:pointer}.klynzo-ai-order:disabled{background:#4b5563}
@@ -594,7 +601,9 @@ jobs:
               </div>
             </div>
             <div id="klynzo-ai-voiceview">
-              <div id="klynzo-ai-orb"></div><div id="klynzo-ai-voice-status">Ready to listen</div><div id="klynzo-ai-voice-timer">0:00</div><div id="klynzo-ai-voice-transcript">Tap the microphone and start talking. Klynzo AI will reply aloud.</div>
+              <div id="klynzo-ai-orb"></div><div id="klynzo-ai-voice-status">Ready to listen</div><div id="klynzo-ai-voice-timer">0:00</div>
+              <div id="klynzo-ai-voice-lang" role="group" aria-label="Voice language"><button class="klynzo-ai-vlang" type="button" data-vlang="bn-BD">বাংলা</button><button class="klynzo-ai-vlang" type="button" data-vlang="en-US">English</button></div>
+              <div id="klynzo-ai-voice-transcript">Tap the microphone and start talking. Klynzo AI will reply aloud.</div>
               <div id="klynzo-ai-voice-controls"><button id="klynzo-ai-voice-mic" type="button" aria-label="Start microphone" title="Speak"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"/></svg></button><button id="klynzo-ai-voice-end" type="button" aria-label="Stop microphone" title="Stop speaking"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 18v3M8.5 21h7M5.5 11.5a6.5 6.5 0 0 0 11.2 4.5"/><path d="M9 9V5.5a3 3 0 0 1 5.8-1M15 11v1a3 3 0 0 1-5.7 1.2M3 3l18 18"/></svg></button></div>
               <button id="klynzo-ai-voice-back" type="button">Back to chat</button>
             </div>
@@ -607,8 +616,99 @@ jobs:
             const $=id=>document.getElementById(id),launch=$('klynzo-ai-launch'),panel=$('klynzo-ai-panel'),form=$('klynzo-ai-form'),input=$('klynzo-ai-input'),messages=$('klynzo-ai-messages'),send=$('klynzo-ai-send'),voice=$('klynzo-ai-voice'),voiceView=$('klynzo-ai-voiceview'),voiceMic=$('klynzo-ai-voice-mic'),voiceStatus=$('klynzo-ai-voice-status'),voiceTranscript=$('klynzo-ai-voice-transcript'),bottom=$('klynzo-ai-bottom'),welcome=$('klynzo-ai-welcome');
             if(!launch||!panel||!form)return;
             // Chat is kept in this browser (localStorage) for 7 days so it survives page reloads.
-            const STORE='klynzo-ai-chat-v1',MAX_AGE=7*864e5,newBtn=$('klynzo-ai-new'),reduceMotion=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-            let history=[],log=[],gen=0,typingTimer=null;let recognition=null,voiceMode=false,seconds=0;
+            const STORE='klynzo-ai-chat-v1',VOICE_KEY='klynzo-ai-voice-lang',MAX_AGE=7*864e5,newBtn=$('klynzo-ai-new'),voiceOrb=$('klynzo-ai-orb'),voiceLangBar=$('klynzo-ai-voice-lang'),reduceMotion=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let history=[],log=[],gen=0,typingTimer=null;let recognition=null,voiceMode=false,listening=false,speaking=false,seconds=0,speechGen=0,speakDelayTimer=null,activeUtterance=null,cachedVoices=[],voiceLang='bn-BD';
+            try{const vl=localStorage.getItem(VOICE_KEY);if(vl==='en-US'||vl==='bn-BD')voiceLang=vl}catch(e){}
+            const syncVoiceLangUI=()=>{if(!voiceLangBar)return;voiceLangBar.querySelectorAll('[data-vlang]').forEach(b=>b.classList.toggle('active',b.dataset.vlang===voiceLang))};
+            syncVoiceLangUI();
+            const refreshVoices=()=>{if('speechSynthesis' in window){try{cachedVoices=window.speechSynthesis.getVoices()||[]}catch(e){cachedVoices=[]}}};
+            if('speechSynthesis' in window){refreshVoices();try{window.speechSynthesis.addEventListener('voiceschanged',refreshVoices)}catch(e){window.speechSynthesis.onvoiceschanged=refreshVoices}}
+            const pickVoice=lang=>{
+              const prefix=String(lang||'en').slice(0,2).toLowerCase();
+              const pool=cachedVoices.filter(v=>String(v.lang||'').toLowerCase().startsWith(prefix));
+              if(!pool.length)return null;
+              const pref=/google|natural|neural|microsoft|samantha/i;
+              return pool.find(v=>pref.test(v.name)&&String(v.lang||'').toLowerCase()===String(lang||'').toLowerCase())||pool.find(v=>pref.test(v.name))||pool.find(v=>String(v.lang||'').toLowerCase()===String(lang||'').toLowerCase())||pool[0];
+            };
+            const cleanForSpeech=text=>String(text||'')
+              .replace(/https?:\/\/\S+/gi,'')
+              .replace(/৳\s*([\d,]+)/g,(_m,num)=>num.replace(/,/g,'')+' taka')
+              .replace(/^\s*[-•*]+\s*/gm,'')
+              .replace(/[*_#`✦•🛒📦⚖↗♧]/g,' ')
+              .replace(/\p{Extended_Pictographic}/gu,' ')
+              .replace(/[\r\n]+/g,'. ')
+              .replace(/([.!?।])\s*[.!?।]+/g,'$1')
+              .replace(/\s{2,}/g,' ')
+              .replace(/\s+([.!?,।])/g,'$1')
+              .trim();
+            const splitSpeechChunks=(text,maxLen=160)=>{
+              const parts=String(text||'').split(/(?<=[.!?।])\s+/).map(s=>s.trim()).filter(Boolean);
+              const out=[];
+              for(const part of parts){
+                if(part.length<=maxLen){out.push(part);continue}
+                const sub=part.split(/(?<=,)\s+/);
+                let buf='';
+                for(const piece of sub){
+                  if(piece.length>maxLen){
+                    if(buf){out.push(buf.trim());buf=''}
+                    const words=piece.split(/\s+/);
+                    let wbuf='';
+                    for(const w of words){
+                      if((wbuf+' '+w).trim().length>maxLen){if(wbuf)out.push(wbuf.trim());wbuf=w}
+                      else wbuf=(wbuf+' '+w).trim();
+                    }
+                    if(wbuf)out.push(wbuf.trim());
+                  }else if((buf+' '+piece).trim().length>maxLen){
+                    if(buf)out.push(buf.trim());
+                    buf=piece;
+                  }else buf=(buf+' '+piece).trim();
+                }
+                if(buf)out.push(buf.trim());
+              }
+              return out;
+            };
+            function stopSpeaking(){
+              speechGen++;
+              if(speakDelayTimer){clearTimeout(speakDelayTimer);speakDelayTimer=null}
+              activeUtterance=null;speaking=false;
+              if(voiceOrb)voiceOrb.classList.remove('speaking');
+              if('speechSynthesis' in window){try{window.speechSynthesis.cancel()}catch(e){}}
+            }
+            function speakAnswer(text){
+              stopSpeaking();
+              if(!('speechSynthesis' in window))return;
+              const cleaned=cleanForSpeech(text);
+              const chunks=splitSpeechChunks(cleaned,160);
+              if(!chunks.length)return;
+              const mySpeech=speechGen;
+              const lang=/[\u0980-\u09FF]/.test(cleaned)?'bn-BD':'en-US';
+              const voiceChoice=pickVoice(lang);
+              let idx=0;
+              const speakNext=()=>{
+                if(mySpeech!==speechGen)return;
+                if(idx>=chunks.length){
+                  speaking=false;activeUtterance=null;
+                  if(voiceOrb)voiceOrb.classList.remove('speaking');
+                  if(voiceMode&&!listening)voiceStatus.textContent='Tap mic to speak';
+                  return;
+                }
+                const u=new SpeechSynthesisUtterance(chunks[idx++]);
+                u.lang=lang;u.rate=0.98;u.pitch=1;
+                if(voiceChoice)u.voice=voiceChoice;
+                u.onend=()=>{if(mySpeech!==speechGen)return;speakNext()};
+                u.onerror=()=>{
+                  if(mySpeech!==speechGen)return;
+                  speaking=false;activeUtterance=null;
+                  if(voiceOrb)voiceOrb.classList.remove('speaking');
+                  if(voiceMode&&!listening)voiceStatus.textContent='Tap mic to speak';
+                };
+                activeUtterance=u;speaking=true;
+                if(voiceOrb){voiceOrb.classList.remove('listening');voiceOrb.classList.add('speaking')}
+                voiceStatus.textContent='Speaking…';
+                try{window.speechSynthesis.resume();window.speechSynthesis.speak(u)}catch(e){u.onerror()}
+              };
+              speakDelayTimer=setTimeout(()=>{speakDelayTimer=null;speakNext()},60);
+            }
             setInterval(()=>{seconds=voiceView.classList.contains('active')?seconds+1:0;$('klynzo-ai-voice-timer').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')},1000);
             const toBottom=()=>{messages.scrollTop=messages.scrollHeight};
             const nearBottom=()=>messages.scrollHeight-messages.scrollTop-messages.clientHeight<90;
@@ -618,7 +718,7 @@ jobs:
             // Reveal the answer gradually (about 2.5 seconds at most), like it is being typed.
             const typeOut=(el,text)=>new Promise(done=>{if(reduceMotion||text.length<2){el.textContent=text;return done()}el.classList.add('klynzo-ai-typingtext');let i=0;const step=Math.max(1,Math.ceil(text.length/160));const tick=()=>{const stick=nearBottom();i=Math.min(text.length,i+step);el.textContent=text.slice(0,i);if(stick)toBottom();if(i<text.length)typingTimer=setTimeout(tick,16);else{typingTimer=null;el.classList.remove('klynzo-ai-typingtext');done()}};tick()});
             const open=()=>{panel.classList.add('open');launch.style.display='none';toBottom();input.focus()};
-            const close=()=>{stopRecognition();panel.classList.remove('open');launch.style.display='inline-flex';voiceMode=false;voiceView.classList.remove('active');bottom.style.display='block';messages.style.display='block'};
+            const close=()=>{stopRecognition();stopSpeaking();panel.classList.remove('open');launch.style.display='inline-flex';voiceMode=false;voiceView.classList.remove('active');bottom.style.display='block';messages.style.display='block'};
             launch.addEventListener('click',open);$('klynzo-ai-close').addEventListener('click',close);
             document.addEventListener('click',e=>{if(e.target.closest('.kzai-inline')){e.preventDefault();open()}});
             const taka=n=>'৳'+Number(n||0).toLocaleString('en-BD');
@@ -636,13 +736,14 @@ jobs:
               a.append(media,body);
               const o=el('button','klynzo-ai-order');o.type='button';o.dataset.act='buy';o.dataset.id=String(p.id);o.disabled=stock!=null&&stock<=0;o.textContent=o.disabled?'Out of stock':'🛒 Order Now';o.addEventListener('click',close);
               card.append(a,o);grid.appendChild(card)});messages.appendChild(grid)};
-            const newChat=()=>{gen++;if(typingTimer){clearTimeout(typingTimer);typingTimer=null}if('speechSynthesis' in window)window.speechSynthesis.cancel();log=[];history=[];try{localStorage.removeItem(STORE)}catch(e){}messages.innerHTML='';if(welcome)messages.appendChild(welcome);newBtn.classList.remove('show');send.disabled=false;$('klynzo-ai-status').textContent='Ready to help';input.focus()};
+            const newChat=()=>{gen++;if(typingTimer){clearTimeout(typingTimer);typingTimer=null}stopRecognition();stopSpeaking();log=[];history=[];try{localStorage.removeItem(STORE)}catch(e){}messages.innerHTML='';if(welcome)messages.appendChild(welcome);newBtn.classList.remove('show');send.disabled=false;$('klynzo-ai-status').textContent='Ready to help';input.focus()};
             newBtn.addEventListener('click',newChat);
             async function ask(message,speak=false){
               if(!message||send.disabled)return;
               const my=gen;
               if(welcome)welcome.remove();
               add(message,'user');send.disabled=true;newBtn.classList.add('show');$('klynzo-ai-status').textContent='Thinking…';
+              if(speak){voiceStatus.textContent='Thinking…';if(voiceOrb)voiceOrb.classList.remove('listening','speaking')}
               const pending=typing();
               try{
                 const response=await fetch('https://qratwfobqkbdwkyvbxol.supabase.co/functions/v1/klynzo-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history})});
@@ -653,33 +754,83 @@ jobs:
                 history.push({role:'user',content:message},{role:'assistant',content:answer});if(history.length>16)history.splice(0,history.length-16);
                 log.push({role:'user',content:message},{role:'assistant',content:answer,products});save();
                 pending.className='klynzo-ai-msg klynzo-ai-bot';pending.removeAttribute('aria-label');pending.textContent='';
-                if(speak&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(answer);u.lang=/[\u0980-\u09FF]/.test(answer)?'bn-BD':'en-US';window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}
+                if(speak){voiceTranscript.textContent=answer;speakAnswer(answer)}
                 $('klynzo-ai-status').textContent='Typing…';
                 await typeOut(pending,answer);
                 if(my!==gen)return;
                 showProducts(products);$('klynzo-ai-status').textContent='Ready to help';
-              }catch(error){if(my!==gen)return;pending.className='klynzo-ai-msg klynzo-ai-bot';pending.removeAttribute('aria-label');pending.textContent=error.message||'Sorry, something went wrong.';$('klynzo-ai-status').textContent='Connection issue'}
-              finally{if(my===gen){send.disabled=false;toBottom();if(!voiceMode)input.focus()}}
+              }catch(error){
+                if(my!==gen)return;
+                const msg=error.message||'Sorry, something went wrong.';
+                pending.className='klynzo-ai-msg klynzo-ai-bot';pending.removeAttribute('aria-label');pending.textContent=msg;$('klynzo-ai-status').textContent='Connection issue';
+                if(speak){voiceStatus.textContent='Connection issue';voiceTranscript.textContent=msg}
+              }finally{if(my===gen){send.disabled=false;toBottom();if(!voiceMode)input.focus()}}
             }
             // Restore the saved conversation.
             try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(saved&&Date.now()-saved.t<MAX_AGE&&Array.isArray(saved.log)){log=saved.log.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string');if(log.length){if(welcome)welcome.remove();log.forEach(m=>{add(m.content,m.role==='user'?'user':'bot');if(m.role==='assistant')showProducts(m.products)});history=log.map(m=>({role:m.role,content:m.content})).slice(-16);newBtn.classList.add('show')}}else localStorage.removeItem(STORE)}catch(e){log=[]}
             form.addEventListener('submit',e=>{e.preventDefault();const message=input.value.trim();input.value='';ask(message,false)});
             document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>ask(b.dataset.prompt,false)));
-            function stopRecognition(){if(recognition){try{recognition.onend=null;recognition.stop()}catch(e){}recognition=null}}
+            function stopRecognition(){
+              listening=false;voiceMic.classList.remove('listening');
+              if(voiceOrb)voiceOrb.classList.remove('listening');
+              if(recognition){try{recognition.onresult=null;recognition.onerror=null;recognition.onend=null;recognition.stop()}catch(e){}recognition=null}
+            }
             function startListening(){
               const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
               if(!SR){voiceStatus.textContent='Voice input is not supported';voiceTranscript.textContent='Try Safari or Chrome with microphone permission, or use chat.';return}
-              stopRecognition();recognition=new SR();recognition.lang='bn-BD';recognition.interimResults=true;recognition.continuous=false;
-              voiceStatus.textContent='Listening';voiceTranscript.textContent='I’m listening. Speak now…';voiceMic.textContent='●';
-              recognition.onresult=e=>{let text='';for(let i=e.resultIndex;i<e.results.length;i++)text+=e.results[i][0].transcript;voiceTranscript.textContent=text;if(e.results[e.results.length-1].isFinal){voiceStatus.textContent='Thinking…';stopRecognition();ask(text,true)}};
-              recognition.onerror=e=>{voiceStatus.textContent='Microphone unavailable';voiceTranscript.textContent='Please check microphone permission and try again.';voiceMic.textContent='🎙'};
-              recognition.onend=()=>{voiceMic.textContent='🎙';if(voiceStatus.textContent==='Listening')voiceStatus.textContent='Tap to speak again'};
-              try{recognition.start()}catch(e){voiceStatus.textContent='Could not start microphone'}
+              stopRecognition();stopSpeaking();
+              let submitted=false,latestTranscript='';
+              recognition=new SR();recognition.lang=voiceLang;recognition.interimResults=true;recognition.continuous=false;
+              listening=true;voiceMic.classList.add('listening');
+              if(voiceOrb){voiceOrb.classList.remove('speaking');voiceOrb.classList.add('listening')}
+              voiceStatus.textContent=voiceLang==='bn-BD'?'Listening (বাংলা)…':'Listening (English)…';
+              voiceTranscript.textContent='I’m listening. Speak now…';
+              const submitTranscript=text=>{
+                const clean=String(text||'').trim();
+                if(submitted||clean.length<2)return;
+                submitted=true;voiceTranscript.textContent=clean;voiceStatus.textContent='Thinking…';
+                stopRecognition();ask(clean,true);
+              };
+              recognition.onresult=e=>{
+                let finalText='',interimText='';
+                for(let i=0;i<e.results.length;i++){
+                  const r=e.results[i],chunk=r[0]?.transcript||'';
+                  if(r.isFinal)finalText+=chunk;else interimText+=chunk;
+                }
+                const combined=(finalText+interimText).trim();
+                if(combined){latestTranscript=combined;voiceTranscript.textContent=combined}
+                if(finalText.trim().length>=2&&e.results[e.results.length-1]?.isFinal)submitTranscript(finalText||combined);
+              };
+              recognition.onerror=e=>{
+                if(e?.error==='aborted')return;
+                stopRecognition();
+                if(e?.error==='no-speech'){voiceStatus.textContent='Didn’t catch that';voiceTranscript.textContent='Tap the mic and try speaking clearly.'}
+                else if(e?.error==='not-allowed'||e?.error==='service-not-allowed'){voiceStatus.textContent='Microphone blocked';voiceTranscript.textContent='Please allow microphone permission in your browser settings.'}
+                else{voiceStatus.textContent='Microphone unavailable';voiceTranscript.textContent='Please check microphone permission and try again.'}
+              };
+              recognition.onend=()=>{
+                listening=false;voiceMic.classList.remove('listening');
+                if(voiceOrb)voiceOrb.classList.remove('listening');
+                recognition=null;
+                if(!submitted&&latestTranscript.trim().length>=2){submitTranscript(latestTranscript);return}
+                if(!submitted&&!speaking&&voiceMode)voiceStatus.textContent='Tap mic to speak';
+              };
+              try{recognition.start()}catch(e){stopRecognition();voiceStatus.textContent='Could not start microphone'}
             }
+            if(voiceLangBar)voiceLangBar.addEventListener('click',e=>{
+              const b=e.target.closest('[data-vlang]');if(!b)return;
+              const next=b.dataset.vlang;if(next!=='bn-BD'&&next!=='en-US')return;
+              voiceLang=next;try{localStorage.setItem(VOICE_KEY,voiceLang)}catch(err){}
+              syncVoiceLangUI();
+              if(listening)startListening();
+            });
             voice.addEventListener('click',()=>{voiceMode=true;messages.style.display='none';bottom.style.display='none';voiceView.classList.add('active');voiceStatus.textContent='Ready to listen';voiceTranscript.textContent='Tap the microphone and start talking. Klynzo AI will reply aloud.';startListening()});
-            voiceMic.addEventListener('click',startListening);
-            $('klynzo-ai-voice-end').addEventListener('click',()=>{stopRecognition();if('speechSynthesis'in window)window.speechSynthesis.cancel();voiceMode=false;close()});
-            $('klynzo-ai-voice-back').addEventListener('click',()=>{stopRecognition();voiceView.classList.remove('active');messages.style.display='block';bottom.style.display='block';voiceMode=false});
+            voiceMic.addEventListener('click',()=>{
+              if(listening){stopRecognition();voiceStatus.textContent='Tap mic to speak';return}
+              startListening();
+            });
+            $('klynzo-ai-voice-end').addEventListener('click',()=>{stopRecognition();stopSpeaking();voiceMode=false;close()});
+            $('klynzo-ai-voice-back').addEventListener('click',()=>{stopRecognition();stopSpeaking();voiceView.classList.remove('active');messages.style.display='block';bottom.style.display='block';voiceMode=false});
             document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))close()});
           })();
           </script>
