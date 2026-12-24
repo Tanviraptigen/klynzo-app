@@ -643,6 +643,445 @@ jobs:
               html = html.replace("</body>", business_ai_widget + "</body>", 1)
           p.write_text(html, encoding="utf-8")
           PY
+      - name: Add ERP POS system
+        shell: bash
+        run: |
+          set -euo pipefail
+          SELLER="$(find web -type f -name seller.html -print -quit)"
+          if [ -z "$SELLER" ]; then
+            echo "seller.html not found in web archive."
+            exit 1
+          fi
+          python3 - "$SELLER" <<'PY'
+          import pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          html = p.read_text(encoding="utf-8")
+          pos_block = r"""
+          <style id="klynzo-erp-pos-style">
+          #posView{display:grid;gap:16px}
+          #posView.hide{display:none!important}
+          .kz-pos-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+          .kz-pos-kpis{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+          .kz-pos-kpi{padding:6px 12px;border:1px solid #e2e8f0;border-radius:999px;background:#f8fafc;font-size:12.5px;color:#334155;font-weight:600;white-space:nowrap}
+          .kz-pos-kpi b{color:#0d3b2e;font-weight:800;margin-left:4px;font-variant-numeric:tabular-nums}
+          .kz-pos-tabs{display:inline-flex;gap:4px;padding:3px;border:1px solid #e2e8f0;border-radius:999px;background:#f1f5f9}
+          .kz-pos-tab{height:32px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#475569;font:650 12.5px/1 "DM Sans",Inter,system-ui,sans-serif;cursor:pointer;transition:background .15s,color .15s}
+          .kz-pos-tab.active{background:#0d3b2e;color:#fff}
+          .kz-pos-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,380px);gap:16px;align-items:start}
+          .kz-pos-left{display:grid;gap:12px;min-width:0}
+          .kz-pos-searchrow{display:flex;gap:8px;flex-wrap:wrap}
+          #kzPosSearch{flex:1;min-width:180px;height:42px;padding:0 14px;border:1.5px solid #e2e8f0;border-radius:12px;background:#fff;color:#0f172a;font-family:inherit;font-size:14px}
+          #kzPosSearch:focus{outline:0;border-color:#0f5c46;box-shadow:0 0 0 3px rgba(15,92,70,.12)}
+          #kzPosCats{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+          #kzPosCats::-webkit-scrollbar{display:none}
+          .kz-pos-cat{flex:none;height:32px;padding:0 13px;border:1px solid #e2e8f0;border-radius:999px;background:#fff;color:#334155;font-family:inherit;font-size:12.5px;font-weight:600;line-height:1;cursor:pointer;transition:background .14s,border-color .14s,color .14s}
+          .kz-pos-cat.active{background:#0d3b2e;border-color:#0d3b2e;color:#fff}
+          #kzPosCatalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:11px}
+          .kz-pos-card{display:flex;flex-direction:column;text-align:left;padding:0;overflow:hidden;border:1px solid #e5e9ee;border-radius:16px;background:#fff;cursor:pointer;transition:border-color .16s,transform .16s,box-shadow .16s}
+          .kz-pos-card:hover:not(:disabled){border-color:#0f5c46;transform:translateY(-2px);box-shadow:0 8px 20px -14px rgba(13,59,46,.3)}
+          .kz-pos-card:disabled{opacity:.52;cursor:not-allowed}
+          .kz-pos-pic{position:relative;aspect-ratio:4/3;display:grid;place-items:center;background:#f3f4f6;font-size:30px;overflow:hidden}
+          .kz-pos-pic img{width:100%;height:100%;object-fit:cover;display:block}
+          .kz-pos-stk{position:absolute;top:7px;right:7px;padding:2px 7px;border-radius:999px;background:rgba(13,59,46,.88);color:#fff;font-family:inherit;font-size:10.5px;font-weight:700;line-height:1.2}
+          .kz-pos-stk.low{background:#b45309}
+          .kz-pos-stk.out{background:#b91c1c}
+          .kz-pos-info{padding:9px 10px 10px;display:grid;gap:2px}
+          .kz-pos-name{font-size:13px;font-weight:700;color:#0f172a;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+          .kz-pos-catlbl{font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+          .kz-pos-price{font-size:15px;font-weight:800;color:#0d3b2e;margin-top:2px;font-variant-numeric:tabular-nums}
+          .kz-pos-empty{grid-column:1/-1;padding:28px 16px;text-align:center;color:#64748b;border:1px dashed #cbd5e1;border-radius:14px;background:#f8fafc;font-size:13.5px}
+          /* Cart terminal */
+          .kz-pos-cart{position:sticky;top:84px;display:grid;gap:12px;padding:16px;border:1px solid #e2e8f0;border-radius:18px;background:#fbfcfa}
+          .kz-pos-cart-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+          .kz-pos-cart-hd h3{margin:0;font-size:15.5px;font-weight:800;color:#0f172a}
+          #kzPosClear{border:0;background:transparent;color:#dc2626;font-family:inherit;font-size:12.5px;font-weight:650;line-height:1;cursor:pointer;padding:4px 6px}
+          .kz-pos-cust{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+          .kz-pos-cust input{height:36px;padding:0 10px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;font-family:inherit;font-size:13px;color:#0f172a}
+          #kzPosItems{display:grid;gap:8px;max-height:250px;overflow:auto;padding-right:2px}
+          .kz-pos-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid #e5e9ee;border-radius:12px;background:#fff}
+          .kz-pos-it-name{font-size:12.5px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+          .kz-pos-it-sub{font-size:11.5px;color:#64748b;font-variant-numeric:tabular-nums}
+          .kz-pos-qty{display:inline-flex;align-items:center;border:1px solid #e2e8f0;border-radius:9px;overflow:hidden;background:#f8fafc}
+          .kz-pos-qty button{width:24px;height:24px;border:0;background:transparent;color:#0f172a;font-family:inherit;font-size:14px;font-weight:700;line-height:1;cursor:pointer}
+          .kz-pos-qty span{min-width:22px;text-align:center;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+          .kz-pos-it-tot{font-size:13px;font-weight:800;color:#0d3b2e;font-variant-numeric:tabular-nums;white-space:nowrap}
+          .kz-pos-it-rm{border:0;background:transparent;color:#94a3b8;font-size:15px;cursor:pointer;padding:0 2px;margin-left:2px}
+          .kz-pos-it-rm:hover{color:#dc2626}
+          .kz-pos-adj{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+          .kz-pos-lbl{display:grid;gap:4px;font-size:11.5px;font-weight:650;color:#475569}
+          .kz-pos-inline{display:flex;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#fff}
+          .kz-pos-inline input{flex:1;min-width:0;height:34px;border:0!important;padding:0 9px;font-family:inherit;font-size:13px;background:transparent!important}
+          .kz-pos-inline select{width:54px;border:0;border-left:1px solid #e2e8f0;background:#f8fafc;font-family:inherit;font-size:12px;font-weight:700;color:#334155;cursor:pointer}
+          .kz-pos-pay{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+          .kz-pos-pm{height:34px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;color:#334155;font-family:inherit;font-size:12px;font-weight:650;line-height:1;cursor:pointer;transition:background .14s,border-color .14s,color .14s}
+          .kz-pos-pm.active{background:#0d3b2e;border-color:#0d3b2e;color:#fff}
+          .kz-pos-quick{display:flex;flex-wrap:wrap;gap:5px}
+          .kz-pos-qbtn{height:26px;padding:0 8px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;color:#334155;font-family:inherit;font-size:11.5px;font-weight:600;line-height:1;cursor:pointer}
+          .kz-pos-qbtn:hover{border-color:#0f5c46;color:#0d3b2e}
+          .kz-pos-sum{display:grid;gap:5px;padding-top:10px;border-top:1px dashed #cbd5e1;font-size:13px;color:#475569}
+          .kz-pos-sum div{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+          .kz-pos-sum .kz-pos-grand{font-size:17px;font-weight:800;color:#0f172a;padding-top:6px;border-top:1px solid #e2e8f0;margin-top:3px}
+          .kz-pos-sum .kz-pos-change{color:#047857;font-weight:700}
+          #kzPosCheckout{height:46px;width:100%;border:0;border-radius:13px;background:linear-gradient(125deg,#0b2e24,#135843);color:#fff;font-family:inherit;font-size:14.5px;font-weight:750;line-height:1;cursor:pointer;transition:filter .15s,transform .15s}
+          #kzPosCheckout:hover:not(:disabled){filter:brightness(1.06);transform:translateY(-1px)}
+          #kzPosCheckout:disabled{opacity:.48;cursor:not-allowed;transform:none}
+          #kzPosStatus{min-height:0;font-size:12.5px;color:#047857;text-align:center;font-weight:600}
+          /* History table */
+          #kzPosHistory.hide,#kzPosMain.hide{display:none!important}
+          #kzPosHistory table{width:100%;border-collapse:collapse;font-size:13px}
+          #kzPosHistory th,#kzPosHistory td{padding:11px 12px;border-bottom:1px solid #edf1f6;text-align:left;vertical-align:middle}
+          #kzPosHistory th{background:#f8fafc;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#64748b}
+          .kz-pos-reprint{height:30px;padding:0 11px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#0f172a;font-family:inherit;font-size:12px;font-weight:650;line-height:1;cursor:pointer}
+          .kz-pos-reprint:hover{border-color:#0f5c46;color:#0d3b2e}
+          /* Printable receipt modal */
+          #kzPosModal{position:fixed;inset:0;z-index:2147483500;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(15,23,42,.48);backdrop-filter:blur(3px)}
+          #kzPosModal.open{display:flex}
+          .kz-rcpt-wrap{width:min(380px,95vw);max-height:92dvh;overflow:auto;background:#fff;border-radius:20px;padding:22px 20px;border:1px solid #e2e8f0;box-shadow:0 24px 60px -20px rgba(0,0,0,.35);color:#0f172a;font:13px/1.45 "DM Sans",Inter,system-ui,sans-serif}
+          .kz-rcpt-hd{text-align:center;padding-bottom:12px;border-bottom:1px dashed #cbd5e1;margin-bottom:12px}
+          .kz-rcpt-hd b{font-size:19px;letter-spacing:-.03em;color:#0d3b2e;display:block}
+          .kz-rcpt-meta{font-size:11.5px;color:#64748b;margin-top:3px}
+          .kz-rcpt-items{display:grid;gap:6px;padding-bottom:10px;border-bottom:1px dashed #cbd5e1;margin-bottom:10px}
+          .kz-rcpt-row{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+          .kz-rcpt-tot{font-size:16px;font-weight:800;color:#0d3b2e;padding-top:6px;border-top:1px solid #e2e8f0;margin-top:6px}
+          .kz-rcpt-ft{text-align:center;font-size:11.5px;color:#64748b;margin-top:12px}
+          .kz-rcpt-btns{display:flex;gap:8px;margin-top:16px}
+          .kz-rcpt-btns button{flex:1;height:40px;border-radius:11px;font-family:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer;border:1px solid #cbd5e1;background:#fff;color:#0f172a}
+          #kzRcptPrint{background:#0d3b2e;border-color:#0d3b2e;color:#fff}
+          @media(max-width:960px){
+            .kz-pos-grid{grid-template-columns:1fr}
+            .kz-pos-cart{position:static}
+          }
+          @media(max-width:600px){
+            #kzPosCatalog{grid-template-columns:repeat(2,minmax(0,1fr))}
+            .kz-pos-pay{grid-template-columns:repeat(2,1fr)}
+          }
+          @media print{
+            body *{visibility:hidden!important}
+            #kzPosModal,#kzPosModal *{visibility:visible!important}
+            #kzPosModal{position:fixed;inset:0;background:#fff!important;padding:0}
+            .kz-rcpt-wrap{box-shadow:none!important;border:0!important;width:80mm!important;max-width:100%!important}
+            .kz-rcpt-btns{display:none!important}
+          }
+          </style>
+          <div id="kzPosModal" aria-hidden="true">
+            <div class="kz-rcpt-wrap">
+              <div id="kzRcptBody"></div>
+              <div class="kz-rcpt-btns">
+                <button id="kzRcptClose" type="button">Close</button>
+                <button id="kzRcptPrint" type="button">Print Receipt</button>
+              </div>
+            </div>
+          </div>
+          <script id="klynzo-erp-pos">
+          (() => {
+            const SALES_KEY = 'klynzo-erp-pos-sales-v1';
+            const nav = document.getElementById('moduleNav');
+            const content = document.querySelector('.erp-content');
+            if (!nav || !content || document.getElementById('posView')) return;
+
+            // 1. Add POS link into ERP sidebar
+            const posBtn = document.createElement('button');
+            posBtn.className = 'module-link';
+            posBtn.type = 'button';
+            posBtn.dataset.module = 'pos';
+            posBtn.innerHTML = '<span>৳</span>POS Terminal';
+            const ordersLink = nav.querySelector('[data-module="orders"]');
+            if (ordersLink) ordersLink.insertAdjacentElement('afterend', posBtn);
+            else nav.appendChild(posBtn);
+
+            // 2. Build POS panel inside .erp-content
+            const posView = document.createElement('section');
+            posView.id = 'posView';
+            posView.className = 'panel module-view hide';
+            posView.innerHTML =
+              '<div class="kz-pos-head">' +
+                '<div><span class="eyebrow">POINT OF SALE</span><h2 style="margin:0">In-store POS terminal</h2></div>' +
+                '<div class="kz-pos-kpis">' +
+                  '<span class="kz-pos-kpi">Today sales <b id="kzPosTodayCnt">0</b></span>' +
+                  '<span class="kz-pos-kpi">Today revenue <b id="kzPosTodayRev">৳0</b></span>' +
+                  '<div class="kz-pos-tabs"><button class="kz-pos-tab active" data-postab="terminal" type="button">Terminal</button><button class="kz-pos-tab" data-postab="history" type="button">Receipts</button></div>' +
+                '</div>' +
+              '</div>' +
+              '<div id="kzPosMain" class="kz-pos-grid">' +
+                '<div class="kz-pos-left">' +
+                  '<div class="kz-pos-searchrow"><input id="kzPosSearch" type="search" placeholder="Search product name, category, or ID…" autocomplete="off"></div>' +
+                  '<div id="kzPosCats"></div>' +
+                  '<div id="kzPosCatalog"></div>' +
+                '</div>' +
+                '<aside class="kz-pos-cart" aria-label="POS Cart">' +
+                  '<div class="kz-pos-cart-hd"><h3>Current Sale (<span id="kzPosItemCount">0</span>)</h3><button id="kzPosClear" type="button">Clear</button></div>' +
+                  '<div class="kz-pos-cust"><input id="kzPosCustName" placeholder="Customer name (optional)"><input id="kzPosCustPhone" placeholder="Phone (optional)" inputmode="tel"></div>' +
+                  '<div id="kzPosItems"></div>' +
+                  '<div class="kz-pos-adj">' +
+                    '<label class="kz-pos-lbl">Discount<span class="kz-pos-inline"><input id="kzPosDisc" type="number" min="0" value="0" inputmode="decimal"><select id="kzPosDiscType"><option value="bdt">৳</option><option value="pct">%</option></select></span></label>' +
+                    '<label class="kz-pos-lbl">VAT / Tax (%)<span class="kz-pos-inline"><input id="kzPosTax" type="number" min="0" max="50" value="0" inputmode="decimal"></span></label>' +
+                  '</div>' +
+                  '<div class="kz-pos-lbl">Payment Method<div class="kz-pos-pay" id="kzPosPay"><button class="kz-pos-pm active" data-pm="Cash" type="button">Cash</button><button class="kz-pos-pm" data-pm="bKash" type="button">bKash</button><button class="kz-pos-pm" data-pm="Nagad" type="button">Nagad</button><button class="kz-pos-pm" data-pm="Card" type="button">Card</button></div></div>' +
+                  '<div id="kzPosCashBox" class="kz-pos-lbl">Cash Received (৳)<span class="kz-pos-inline"><input id="kzPosPaid" type="number" min="0" placeholder="0" inputmode="decimal"></span><div class="kz-pos-quick" id="kzPosQuick"><button class="kz-pos-qbtn" data-cash="exact" type="button">Exact</button><button class="kz-pos-qbtn" data-cash="500" type="button">৳500</button><button class="kz-pos-qbtn" data-cash="1000" type="button">৳1,000</button><button class="kz-pos-qbtn" data-cash="2000" type="button">৳2,000</button><button class="kz-pos-qbtn" data-cash="5000" type="button">৳5,000</button></div></div>' +
+                  '<div class="kz-pos-sum">' +
+                    '<div><span>Subtotal</span><b id="kzPosSub">৳0</b></div>' +
+                    '<div><span>Discount</span><b id="kzPosDiscOut">-৳0</b></div>' +
+                    '<div><span>VAT</span><b id="kzPosTaxOut">৳0</b></div>' +
+                    '<div class="kz-pos-grand"><span>Total</span><span id="kzPosTotal">৳0</span></div>' +
+                    '<div class="kz-pos-change"><span>Change due</span><span id="kzPosChange">৳0</span></div>' +
+                  '</div>' +
+                  '<button id="kzPosCheckout" type="button" disabled>Complete Sale &amp; Receipt</button>' +
+                  '<div id="kzPosStatus" role="status"></div>' +
+                '</aside>' +
+              '</div>' +
+              '<div id="kzPosHistory" class="hide"><div class="table-wrap"><table><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Payment</th><th>Items</th><th>Total</th><th>Action</th></tr></thead><tbody id="kzPosHistRows"></tbody></table></div></div>';
+            content.appendChild(posView);
+
+            const $ = id => document.getElementById(id);
+            const taka = n => '৳' + Math.round(Number(n) || 0).toLocaleString('en-BD');
+            const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            const getProducts = () => (typeof products !== 'undefined' && Array.isArray(products)) ? products : [];
+            const loadSales = () => { try { const a = JSON.parse(localStorage.getItem(SALES_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+            const saveSales = list => { try { localStorage.setItem(SALES_KEY, JSON.stringify(list.slice(0, 100))); } catch (e) {} };
+
+            let cart = [];
+            let catFilter = 'All';
+            let payMethod = 'Cash';
+            let posActive = false;
+
+            const calcTotals = () => {
+              const subtotal = cart.reduce((s, it) => s + Number(it.price) * it.qty, 0);
+              const dRaw = Math.max(0, Number($('kzPosDisc').value) || 0);
+              const discType = $('kzPosDiscType').value;
+              const discount = Math.min(subtotal, discType === 'pct' ? (subtotal * Math.min(100, dRaw)) / 100 : dRaw);
+              const taxPct = Math.max(0, Math.min(50, Number($('kzPosTax').value) || 0));
+              const tax = ((subtotal - discount) * taxPct) / 100;
+              const total = Math.max(0, Math.round(subtotal - discount + tax));
+              const paid = payMethod === 'Cash' ? (Number($('kzPosPaid').value) || 0) : total;
+              const change = Math.max(0, paid - total);
+              return { subtotal, discount, tax, total, paid, change };
+            };
+
+            const renderKPIs = () => {
+              const today = new Date().toISOString().slice(0, 10);
+              const todaySales = loadSales().filter(s => String(s.date || '').slice(0, 10) === today);
+              $('kzPosTodayCnt').textContent = todaySales.length.toLocaleString('en-BD');
+              $('kzPosTodayRev').textContent = taka(todaySales.reduce((s, x) => s + (Number(x.total) || 0), 0));
+            };
+
+            const renderCats = () => {
+              const cats = ['All', ...new Set(getProducts().map(p => String(p.category || '').trim()).filter(Boolean))];
+              if (!cats.includes(catFilter)) catFilter = 'All';
+              $('kzPosCats').innerHTML = cats.map(c =>
+                '<button class="kz-pos-cat' + (c === catFilter ? ' active' : '') + '" data-pcat="' + esc(c) + '" type="button">' + esc(c) + '</button>'
+              ).join('');
+            };
+
+            const renderCatalog = () => {
+              const q = ($('kzPosSearch').value || '').trim().toLowerCase();
+              const list = getProducts().filter(p => {
+                if (p.active === false) return false;
+                if (catFilter !== 'All' && String(p.category || '').trim() !== catFilter) return false;
+                if (q && !(String(p.name || '').toLowerCase().includes(q) || String(p.category || '').toLowerCase().includes(q) || String(p.id || '').toLowerCase().includes(q))) return false;
+                return true;
+              });
+              if (!list.length) {
+                $('kzPosCatalog').innerHTML = '<div class="kz-pos-empty">No matching products found.</div>';
+                return;
+              }
+              $('kzPosCatalog').innerHTML = list.map(p => {
+                const stock = p.stock == null ? 999 : Number(p.stock);
+                const out = stock <= 0;
+                const stkCls = out ? ' out' : stock <= 5 ? ' low' : '';
+                const stkTxt = p.stock == null ? 'In stock' : out ? 'Out' : stock + ' left';
+                const img = /^https?:\/\//.test(p.image_url || '') ? '<img src="' + esc(p.image_url) + '" alt="" loading="lazy">' : '📦';
+                return '<button class="kz-pos-card" type="button" data-add="' + esc(p.id) + '"' + (out ? ' disabled' : '') + '>' +
+                  '<div class="kz-pos-pic">' + img + '<span class="kz-pos-stk' + stkCls + '">' + esc(stkTxt) + '</span></div>' +
+                  '<div class="kz-pos-info"><div class="kz-pos-name">' + esc(p.name || 'Product') + '</div><div class="kz-pos-catlbl">' + esc(p.category || 'General') + '</div><div class="kz-pos-price">' + taka(p.price) + '</div></div>' +
+                '</button>';
+              }).join('');
+            };
+
+            const renderCart = () => {
+              const count = cart.reduce((s, it) => s + it.qty, 0);
+              $('kzPosItemCount').textContent = count;
+              $('kzPosItems').innerHTML = cart.length ? cart.map((it, idx) =>
+                '<div class="kz-pos-item">' +
+                  '<div style="min-width:0"><div class="kz-pos-it-name">' + esc(it.name) + '</div><div class="kz-pos-it-sub">' + taka(it.price) + ' each</div></div>' +
+                  '<div class="kz-pos-qty"><button type="button" data-qact="dec" data-idx="' + idx + '">−</button><span>' + it.qty + '</span><button type="button" data-qact="inc" data-idx="' + idx + '">+</button></div>' +
+                  '<div style="display:flex;align-items:center"><span class="kz-pos-it-tot">' + taka(it.price * it.qty) + '</span><button class="kz-pos-it-rm" type="button" data-qact="rm" data-idx="' + idx + '" aria-label="Remove">×</button></div>' +
+                '</div>'
+              ).join('') : '<div class="kz-pos-empty" style="padding:18px 10px">Tap any product on the left to add it to this sale.</div>';
+
+              const { subtotal, discount, tax, total, change } = calcTotals();
+              $('kzPosSub').textContent = taka(subtotal);
+              $('kzPosDiscOut').textContent = '-' + taka(discount);
+              $('kzPosTaxOut').textContent = taka(tax);
+              $('kzPosTotal').textContent = taka(total);
+              $('kzPosChange').textContent = taka(change);
+              $('kzPosCashBox').style.display = payMethod === 'Cash' ? 'grid' : 'none';
+              $('kzPosCheckout').disabled = !cart.length;
+            };
+
+            const renderHistory = () => {
+              const rows = loadSales();
+              $('kzPosHistRows').innerHTML = rows.length ? rows.map((s, i) =>
+                '<tr><td><b>' + esc(s.invoice) + '</b></td><td>' + esc(new Date(s.date).toLocaleString('en-BD', {dateStyle:'medium',timeStyle:'short'})) + '</td><td>' + esc(s.customer || 'Walk-in') + '</td><td>' + esc(s.payment) + '</td><td>' + s.items.reduce((a,b)=>a+b.qty,0) + '</td><td><b>' + taka(s.total) + '</b></td><td><button class="kz-pos-reprint" type="button" data-reprint="' + i + '">Receipt</button></td></tr>'
+              ).join('') : '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:24px">No POS sales recorded yet.</td></tr>';
+            };
+
+            const showReceipt = sale => {
+              $('kzRcptBody').innerHTML =
+                '<div class="kz-rcpt-hd"><b>klynzo</b><div class="kz-rcpt-meta">In-Store POS Receipt · ' + esc(sale.invoice) + '<br>' + esc(new Date(sale.date).toLocaleString('en-BD')) + '</div></div>' +
+                '<div class="kz-rcpt-meta" style="margin-bottom:8px">Customer: ' + esc(sale.customer || 'Walk-in Customer') + (sale.phone ? ' · ' + esc(sale.phone) : '') + '<br>Payment: <b>' + esc(sale.payment) + '</b></div>' +
+                '<div class="kz-rcpt-items">' +
+                  sale.items.map(it => '<div class="kz-rcpt-row"><span>' + esc(it.name) + ' × ' + it.qty + '</span><span>' + taka(it.price * it.qty) + '</span></div>').join('') +
+                '</div>' +
+                '<div class="kz-rcpt-row"><span>Subtotal</span><span>' + taka(sale.subtotal) + '</span></div>' +
+                (sale.discount > 0 ? '<div class="kz-rcpt-row"><span>Discount</span><span>-' + taka(sale.discount) + '</span></div>' : '') +
+                (sale.tax > 0 ? '<div class="kz-rcpt-row"><span>VAT</span><span>' + taka(sale.tax) + '</span></div>' : '') +
+                '<div class="kz-rcpt-row kz-rcpt-tot"><span>TOTAL</span><span>' + taka(sale.total) + '</span></div>' +
+                (sale.payment === 'Cash' ? '<div class="kz-rcpt-row" style="margin-top:6px"><span>Cash Received</span><span>' + taka(sale.paid) + '</span></div><div class="kz-rcpt-row"><span>Change Due</span><span>' + taka(sale.change) + '</span></div>' : '') +
+                '<div class="kz-rcpt-ft">Thank you for shopping with Klynzo!<br>Powered by Klynzo ERP POS</div>';
+              $('kzPosModal').classList.add('open');
+              $('kzPosModal').setAttribute('aria-hidden', 'false');
+            };
+
+            const addToCart = id => {
+              const p = getProducts().find(x => String(x.id) === String(id));
+              if (!p) return;
+              const maxStock = p.stock == null ? 9999 : Number(p.stock);
+              if (maxStock <= 0) return;
+              const existing = cart.find(x => String(x.id) === String(id));
+              if (existing) {
+                if (existing.qty < maxStock) existing.qty++;
+              } else {
+                cart.push({ id: p.id, name: p.name || 'Product', price: Number(p.price) || 0, qty: 1, maxStock });
+              }
+              $('kzPosStatus').textContent = '';
+              renderCart();
+            };
+
+            const completeSale = async () => {
+              if (!cart.length) return;
+              const t = calcTotals();
+              const invoice = 'KZ-' + Date.now().toString(36).toUpperCase().slice(-6);
+              const sale = {
+                invoice,
+                date: new Date().toISOString(),
+                customer: $('kzPosCustName').value.trim() || 'Walk-in Customer',
+                phone: $('kzPosCustPhone').value.trim(),
+                payment: payMethod,
+                items: cart.map(x => ({ id: x.id, name: x.name, price: x.price, qty: x.qty })),
+                ...t
+              };
+              const sales = loadSales();
+              sales.unshift(sale);
+              saveSales(sales);
+
+              // Optimistically update local & Supabase stock
+              for (const it of cart) {
+                const prod = getProducts().find(x => String(x.id) === String(it.id));
+                if (prod && prod.stock != null) {
+                  const newStock = Math.max(0, Number(prod.stock) - it.qty);
+                  prod.stock = newStock;
+                  if (typeof client !== 'undefined' && client?.from) {
+                    try { await client.from('products').update({ stock: newStock }).eq('id', prod.id); } catch (e) {}
+                  }
+                }
+              }
+              if (typeof renderRows === 'function') { try { renderRows(); } catch (e) {} }
+
+              cart = [];
+              $('kzPosCustName').value = '';
+              $('kzPosCustPhone').value = '';
+              $('kzPosDisc').value = '0';
+              $('kzPosPaid').value = '';
+              $('kzPosStatus').textContent = 'Sale ' + invoice + ' completed!';
+              renderCatalog();
+              renderCart();
+              renderKPIs();
+              renderHistory();
+              showReceipt(sale);
+            };
+
+            // Wire up module navigation without breaking existing setModule()
+            const openPOS = () => {
+              posActive = true;
+              document.querySelectorAll('.module-link').forEach(b => b.classList.toggle('active', b.dataset.module === 'pos'));
+              ['workspacePanel','overviewView','inventoryView','customersView','adsView'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.classList.add('hide');
+              });
+              posView.classList.remove('hide');
+              const mt = document.getElementById('moduleTitle'), mc = document.getElementById('moduleCaption');
+              if (mt) mt.textContent = 'POS Terminal';
+              if (mc) mc.textContent = 'Fast in-store billing, stock sync, and printable receipts.';
+              renderKPIs(); renderCats(); renderCatalog(); renderCart(); renderHistory();
+            };
+
+            nav.addEventListener('click', e => {
+              const b = e.target.closest('[data-module]');
+              if (!b) return;
+              if (b.dataset.module === 'pos') {
+                e.stopImmediatePropagation();
+                openPOS();
+              } else if (posActive) {
+                posActive = false;
+                posView.classList.add('hide');
+              }
+            }, true);
+
+            // Events inside POS
+            $('kzPosSearch').addEventListener('input', renderCatalog);
+            $('kzPosCats').addEventListener('click', e => {
+              const b = e.target.closest('[data-pcat]'); if (!b) return;
+              catFilter = b.dataset.pcat; renderCats(); renderCatalog();
+            });
+            $('kzPosCatalog').addEventListener('click', e => {
+              const b = e.target.closest('[data-add]'); if (b) addToCart(b.dataset.add);
+            });
+            $('kzPosItems').addEventListener('click', e => {
+              const b = e.target.closest('[data-qact]'); if (!b) return;
+              const idx = Number(b.dataset.idx), it = cart[idx]; if (!it) return;
+              if (b.dataset.qact === 'inc' && it.qty < it.maxStock) it.qty++;
+              else if (b.dataset.qact === 'dec') { if (it.qty > 1) it.qty--; else cart.splice(idx, 1); }
+              else if (b.dataset.qact === 'rm') cart.splice(idx, 1);
+              renderCart();
+            });
+            $('kzPosClear').addEventListener('click', () => { cart = []; $('kzPosStatus').textContent = ''; renderCart(); });
+            ['kzPosDisc','kzPosDiscType','kzPosTax','kzPosPaid'].forEach(id => $(id).addEventListener('input', renderCart));
+            $('kzPosPay').addEventListener('click', e => {
+              const b = e.target.closest('[data-pm]'); if (!b) return;
+              payMethod = b.dataset.pm;
+              document.querySelectorAll('.kz-pos-pm').forEach(x => x.classList.toggle('active', x === b));
+              renderCart();
+            });
+            $('kzPosQuick').addEventListener('click', e => {
+              const b = e.target.closest('[data-cash]'); if (!b) return;
+              const v = b.dataset.cash;
+              $('kzPosPaid').value = v === 'exact' ? calcTotals().total : v;
+              renderCart();
+            });
+            $('kzPosCheckout').addEventListener('click', completeSale);
+            posView.querySelectorAll('[data-postab]').forEach(t => t.addEventListener('click', () => {
+              posView.querySelectorAll('[data-postab]').forEach(x => x.classList.toggle('active', x === t));
+              const isHist = t.dataset.postab === 'history';
+              $('kzPosMain').classList.toggle('hide', isHist);
+              $('kzPosHistory').classList.toggle('hide', !isHist);
+              if (isHist) renderHistory();
+            }));
+            $('kzPosHistRows').addEventListener('click', e => {
+              const b = e.target.closest('[data-reprint]'); if (!b) return;
+              const sale = loadSales()[Number(b.dataset.reprint)];
+              if (sale) showReceipt(sale);
+            });
+            $('kzRcptClose').addEventListener('click', () => { $('kzPosModal').classList.remove('open'); $('kzPosModal').setAttribute('aria-hidden', 'true'); });
+            $('kzRcptPrint').addEventListener('click', () => window.print());
+            $('kzPosModal').addEventListener('click', e => { if (e.target.id === 'kzPosModal') $('kzRcptClose').click(); });
+          })();
+          </script>
+          """
+          if 'id="klynzo-erp-pos"' not in html:
+              if "</body>" not in html:
+                  raise SystemExit("Could not find </body> for ERP POS")
+              html = html.replace("</body>", pos_block + "</body>", 1)
+          p.write_text(html, encoding="utf-8")
+          PY
       - name: Put App Install inside About
         shell: bash
         run: |
