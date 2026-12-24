@@ -2293,6 +2293,115 @@ jobs:
           .kz-ft-bot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:14px;font-size:12px}
           @media(min-width:900px){#kz-footer{margin:34px 24px 24px;padding:26px 28px 22px}}
 
+          /* Refined Editorial Categories (Home pills + #/cats split page) */
+          .cats{gap:10px;padding:6px 2px 8px}
+          .cat{
+            padding:6px 16px 6px 6px!important;
+            gap:10px!important;
+            border-radius:999px!important;
+            border:1px solid var(--line)!important;
+            background:var(--surface)!important;
+            font-size:13px!important;
+            font-weight:650!important;
+            letter-spacing:-.012em;
+            transition:transform .2s cubic-bezier(.16,1,.3,1),border-color .18s ease,background .18s ease!important;
+          }
+          .cat:hover{
+            transform:translateY(-2px)!important;
+            border-color:color-mix(in srgb,var(--cat-fg,var(--accent)) 36%,var(--line))!important;
+          }
+          .cat i{
+            width:34px!important;
+            height:34px!important;
+            border-radius:50%!important;
+            background:var(--cat-bg,var(--chip))!important;
+            color:var(--cat-fg,var(--accent))!important;
+            box-shadow:none!important;
+            border:1px solid color-mix(in srgb,var(--cat-fg,var(--accent)) 14%,transparent)!important;
+            display:grid!important;
+            place-items:center!important;
+            flex:none;
+          }
+          .cat i svg{width:17px;height:17px;display:block}
+          .side{
+            background:color-mix(in srgb,var(--chip) 62%,var(--surface))!important;
+            padding:10px 8px!important;
+          }
+          .side button{
+            display:flex!important;
+            align-items:center;
+            gap:9px;
+            width:100%;
+            text-align:left!important;
+            padding:10px 10px!important;
+            margin-bottom:5px!important;
+            border-radius:14px!important;
+            border:1px solid transparent!important;
+            font-size:13px!important;
+            font-weight:600!important;
+            color:var(--muted)!important;
+            transition:background .16s ease,color .16s ease,border-color .16s ease!important;
+          }
+          .side button:hover{
+            background:color-mix(in srgb,var(--surface) 75%,transparent)!important;
+            color:var(--ink)!important;
+          }
+          .side button.on{
+            background:var(--surface)!important;
+            color:var(--ink)!important;
+            font-weight:750!important;
+            border-color:var(--line)!important;
+            box-shadow:inset 3px 0 0 var(--accent),0 2px 8px -6px rgba(18,22,20,.14)!important;
+          }
+          .side button .kz-cat-ic{
+            width:28px;
+            height:28px;
+            flex:none;
+            border-radius:9px;
+            display:grid;
+            place-items:center;
+            background:var(--cat-bg,var(--chip));
+            color:var(--cat-fg,var(--accent));
+          }
+          .side button .kz-cat-ic svg{width:15px;height:15px;display:block}
+          .side button.on .kz-cat-ic{
+            background:var(--brand)!important;
+            color:#fff!important;
+          }
+          :root[data-theme=dark] .side button.on .kz-cat-ic{
+            background:var(--accent)!important;
+            color:#062118!important;
+          }
+          .side button .kz-cat-tx{
+            min-width:0;
+            overflow:hidden;
+            text-overflow:ellipsis;
+            white-space:nowrap;
+          }
+          .split .main .sech small{
+            padding:4px 10px;
+            border-radius:999px;
+            background:var(--chip);
+            color:var(--muted);
+            font-size:11.5px;
+            font-weight:700;
+            margin-left:auto;
+          }
+          @media(max-width:899px){
+            .side{width:104px!important;padding:8px 6px!important}
+            .side button{flex-direction:column;gap:5px;padding:10px 4px!important;text-align:center!important;font-size:11px!important}
+            .side button .kz-cat-tx{white-space:normal;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+            .split .main .qa{width:30px;height:30px;right:7px;bottom:7px;font-size:16px}
+            .split .main .stars{padding-right:34px}
+          }
+          @media(min-width:900px){
+            .side{width:228px!important;padding:14px 12px!important}
+            .side button{padding:10px 12px!important;font-size:13.5px!important}
+            .cat{padding:7px 18px 7px 7px!important;font-size:13.5px!important}
+            .cat i{width:36px!important;height:36px!important}
+            .cat i svg{width:18px;height:18px}
+          }
+
           @media(prefers-reduced-motion:reduce){
             .banner,.trust,.page:has(.banner) .sec,.card,.cat,.cat i,.kzai-inline,.pic,.pic::after,.pic img,.cd::before,.slide .cta,.slide .cta::after,.dots i,.wish,.qa,.btn,.page:has(#af)>.sec,#kz-to-top{transition:none!important;animation:none!important}
           }
@@ -2444,11 +2553,58 @@ jobs:
               home.appendChild(ft);
             };
 
+            // 5. Crisp SVG icons & soft editorial tints for Categories (Home + #/cats)
+            const CAT_RULES = [
+              [/electr|gadget|tech|audio|headph|phone|mobile|camera/i, '#e8f1fb', '#1d5fa7', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg>'],
+              [/fashion|cloth|apparel|wear|shoe|watch|bag|jewel/i, '#f7ece6', '#9a5233', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>'],
+              [/beauty|health|skin|cosmet|perfum|care/i, '#f7e9ef', '#9c3d68', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2Z"/></svg>'],
+              [/home|appliance|kitchen|decor|lamp|living|furnit/i, '#e8f3ee', '#0f5c46', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg>'],
+              [/office|business|station|book|note|work|desk/i, '#ececf6', '#4a4c91', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>'],
+              [/sport|fit|gym|outdoor|yoga/i, '#e7f4f2', '#0e6d68', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>'],
+              [/baby|kid|toy|gift/i, '#faf0de', '#996a16', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/></svg>'],
+            ];
+            const FALLBACK_CAT = ['#eef1ed', '#3b5246', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>'];
+            const getCatMeta = name => {
+              const s = String(name || '');
+              for (const [re, bg, fg, svg] of CAT_RULES) if (re.test(s)) return [bg, fg, svg];
+              return FALLBACK_CAT;
+            };
+            const applyCatTint = (el, bg, fg) => {
+              const dark = isDark();
+              el.style.setProperty('--cat-bg', dark ? 'rgba(52,211,153,.13)' : bg);
+              el.style.setProperty('--cat-fg', dark ? '#6ee7b7' : fg);
+            };
+            const enhanceCategories = () => {
+              document.querySelectorAll('.cat').forEach(btn => {
+                const label = (btn.querySelector('span')?.textContent || btn.textContent || '').trim();
+                const [bg, fg, svg] = getCatMeta(label);
+                applyCatTint(btn, bg, fg);
+                const icon = btn.querySelector('i');
+                if (icon && icon.dataset.kzCat !== label) {
+                  icon.dataset.kzCat = label;
+                  icon.innerHTML = svg;
+                }
+              });
+              document.querySelectorAll('.side button').forEach(btn => {
+                const label = (btn.dataset.c || btn.textContent || '').trim();
+                const [bg, fg, svg] = getCatMeta(label);
+                applyCatTint(btn, bg, fg);
+                if (!btn.querySelector('.kz-cat-ic')) {
+                  btn.innerHTML = '<span class="kz-cat-ic" aria-hidden="true">' + svg + '</span><span class="kz-cat-tx"></span>';
+                  btn.querySelector('.kz-cat-tx').textContent = label;
+                }
+              });
+            };
+
             const mount = () => {
               if (!document.getElementById('kz-scroll-prog')) document.body.append(prog, topBtn);
               ensureThemeBtn();
               ensureFooter();
+              enhanceCategories();
             };
+            document.addEventListener('click', e => {
+              if (e.target.closest('#kz-theme-btn')) setTimeout(enhanceCategories, 0);
+            });
             new MutationObserver(mount).observe(document.documentElement, { childList: true, subtree: true });
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
             else mount();
