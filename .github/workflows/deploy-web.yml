@@ -873,14 +873,16 @@ jobs:
             const $=id=>document.getElementById(id),launch=$('klynzo-ai-launch'),panel=$('klynzo-ai-panel'),form=$('klynzo-ai-form'),input=$('klynzo-ai-input'),messages=$('klynzo-ai-messages'),send=$('klynzo-ai-send'),voice=$('klynzo-ai-voice'),voiceView=$('klynzo-ai-voiceview'),voiceMic=$('klynzo-ai-voice-mic'),voiceStatus=$('klynzo-ai-voice-status'),voiceTranscript=$('klynzo-ai-voice-transcript'),voiceProducts=$('klynzo-ai-voice-products'),voiceWave=$('klynzo-ai-wave'),bottom=$('klynzo-ai-bottom'),welcome=$('klynzo-ai-welcome');
             if(!launch||!panel||!form)return;
             const STORE='klynzo-ai-chat-v1',VOICE_KEY='klynzo-ai-voice-lang',VOICE_URI_KEY='klynzo-ai-voice-uri',AUTO_KEY='klynzo-ai-auto-listen',RATE_KEY='klynzo-ai-speech-rate',MAX_AGE=7*864e5;
+            const TTS_URL='https://qratwfobqkbdwkyvbxol.supabase.co/functions/v1/klynzo-tts';
+            const GEMINI_VOICES=[['Aoede','Aoede · Warm & Natural'],['Kore','Kore · Clear & Calm'],['Puck','Puck · Friendly & Bright'],['Charon','Charon · Deep & Smooth']];
             const newBtn=$('klynzo-ai-new'),voiceOrb=$('klynzo-ai-orb'),voiceLangBar=$('klynzo-ai-voice-lang'),autoBtn=$('klynzo-ai-auto-listen'),rateBtn=$('klynzo-ai-speech-rate'),voiceSelect=$('klynzo-ai-voice-select'),voiceTest=$('klynzo-ai-voice-test');
             const reduceMotion=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
             const RATES=[0.85,1,1.2];
             let history=[],log=[],gen=0,typingTimer=null,lastUserMsg='';
-            let recognition=null,voiceMode=false,listening=false,speaking=false,thinking=false,seconds=0,speechGen=0,speakDelayTimer=null,autoListenTimer=null,cachedVoices=[],voiceLang='bn-BD',selectedVoiceURI='',autoListen=true,speechRate=1;
+            let recognition=null,voiceMode=false,listening=false,speaking=false,thinking=false,seconds=0,speechGen=0,speakDelayTimer=null,autoListenTimer=null,activeAudio=null,activeAudioUrl=null,ttsAbort=null,cachedVoices=[],voiceLang='bn-BD',selectedVoiceURI='gemini:Aoede',autoListen=true,speechRate=1;
             try{
               const vl=localStorage.getItem(VOICE_KEY);if(vl==='en-US'||vl==='bn-BD')voiceLang=vl;
-              const vu=localStorage.getItem(VOICE_URI_KEY);if(vu)selectedVoiceURI=vu;
+              const vu=localStorage.getItem(VOICE_URI_KEY);if(vu!==null)selectedVoiceURI=vu;
               const al=localStorage.getItem(AUTO_KEY);if(al==='0')autoListen=false;
               const sr=parseFloat(localStorage.getItem(RATE_KEY)||'1');if(RATES.includes(sr))speechRate=sr;
             }catch(e){}
@@ -896,6 +898,14 @@ jobs:
             const voiceQuality=/google|natural|neural|microsoft|samantha|aria|sonia|online|enhanced/i;
             const populateVoiceSelect=()=>{
               if(!voiceSelect)return;
+              voiceSelect.innerHTML='';
+              const ng=document.createElement('optgroup');ng.label='✦ Studio Neural (Gemini)';
+              GEMINI_VOICES.forEach(([id,label])=>{
+                const o=document.createElement('option');o.value='gemini:'+id;o.textContent='✦ '+label;ng.appendChild(o);
+              });
+              voiceSelect.appendChild(ng);
+              const dg=document.createElement('optgroup');dg.label='Device Voices (Fallback)';
+              const def=document.createElement('option');def.value='';def.textContent='Device: Auto (Best natural)';dg.appendChild(def);
               const ranked=cachedVoices.filter(v=>/^(bn|en)/i.test(String(v.lang||''))).sort((a,b)=>{
                 const ab=/^bn/i.test(a.lang)?0:1,bb=/^bn/i.test(b.lang)?0:1;
                 if(ab!==bb)return ab-bb;
@@ -903,21 +913,22 @@ jobs:
                 if(aq!==bq)return aq-bq;
                 return String(a.name||'').localeCompare(String(b.name||''));
               });
-              voiceSelect.innerHTML='';
-              const def=document.createElement('option');def.value='';def.textContent='Voice: Auto (Best natural)';voiceSelect.appendChild(def);
-              ranked.slice(0,30).forEach(v=>{
+              ranked.slice(0,25).forEach(v=>{
                 const o=document.createElement('option');
                 o.value=v.voiceURI||v.name;
                 const tag=/^bn/i.test(v.lang)?'BN':String(v.lang||'').slice(0,5);
                 o.textContent=(v.name||'Voice').replace(/^(Microsoft|Google)\s+/,'')+' ('+tag+')';
-                voiceSelect.appendChild(o);
+                dg.appendChild(o);
               });
-              if(selectedVoiceURI&&[...voiceSelect.options].some(o=>o.value===selectedVoiceURI))voiceSelect.value=selectedVoiceURI;
+              voiceSelect.appendChild(dg);
+              if([...voiceSelect.options].some(o=>o.value===selectedVoiceURI))voiceSelect.value=selectedVoiceURI;
+              else{selectedVoiceURI='gemini:Aoede';voiceSelect.value=selectedVoiceURI}
             };
+            populateVoiceSelect();
             const refreshVoices=()=>{if('speechSynthesis' in window){try{cachedVoices=window.speechSynthesis.getVoices()||[];populateVoiceSelect()}catch(e){cachedVoices=[]}}};
             if('speechSynthesis' in window){refreshVoices();try{window.speechSynthesis.addEventListener('voiceschanged',refreshVoices)}catch(e){window.speechSynthesis.onvoiceschanged=refreshVoices}}
             if(voiceSelect)voiceSelect.addEventListener('change',()=>{
-              selectedVoiceURI=voiceSelect.value||'';
+              selectedVoiceURI=voiceSelect.value;
               try{localStorage.setItem(VOICE_URI_KEY,selectedVoiceURI)}catch(e){}
               speakAnswer(voiceLang==='bn-BD'?'হ্যালো, আমি ক্লিনজো এআই।':'Hi, I am Klynzo AI. How can I help you today?',false);
             });
@@ -975,18 +986,18 @@ jobs:
             function stopSpeaking(){
               speechGen++;clearAutoListen();
               if(speakDelayTimer){clearTimeout(speakDelayTimer);speakDelayTimer=null}
+              if(ttsAbort){try{ttsAbort.abort()}catch(e){}ttsAbort=null}
+              if(activeAudio){try{activeAudio.pause();activeAudio.src=''}catch(e){}activeAudio=null}
+              if(activeAudioUrl){try{URL.revokeObjectURL(activeAudioUrl)}catch(e){}activeAudioUrl=null}
               speaking=false;
               if(!listening&&!thinking)setVoiceVisual('');
               if('speechSynthesis' in window){try{window.speechSynthesis.cancel()}catch(e){}}
             }
-            function speakAnswer(text,allowAutoListen=true){
-              stopSpeaking();
+            function speakLocalFallback(cleaned,mySpeech,allowAutoListen){
               if(!('speechSynthesis' in window))return;
-              const cleaned=cleanForSpeech(text);
               const chunks=splitSpeechChunks(cleaned,185);
               if(!chunks.length)return;
-              const mySpeech=speechGen;
-              const lang=/[\u0980-\u09FF]/.test(cleaned)?'bn-BD':(voiceLang==='bn-BD'&&/taka/i.test(cleaned)?'en-US':'en-US');
+              const lang=/[\u0980-\u09FF]/.test(cleaned)?'bn-BD':'en-US';
               const voiceChoice=pickVoice(lang);
               let idx=0;
               const finishSpeak=()=>{
@@ -1012,6 +1023,57 @@ jobs:
                 try{window.speechSynthesis.resume();window.speechSynthesis.speak(u)}catch(e){u.onerror()}
               };
               speakDelayTimer=setTimeout(()=>{speakDelayTimer=null;speakNext()},55);
+            }
+            async function speakAnswer(text,allowAutoListen=true){
+              stopSpeaking();
+              const cleaned=cleanForSpeech(text);
+              if(!cleaned)return;
+              const mySpeech=speechGen;
+              const finishSpeak=()=>{
+                speaking=false;
+                if(!listening&&!thinking)setVoiceVisual('');
+                if(voiceMode&&allowAutoListen&&autoListen&&!listening&&!thinking){
+                  voiceStatus.textContent='Listening next…';
+                  autoListenTimer=setTimeout(()=>{autoListenTimer=null;if(voiceMode&&!speaking&&!listening&&!thinking)startListening()},480);
+                }else if(voiceMode&&!listening&&!thinking){
+                  voiceStatus.textContent='Tap mic to speak';
+                }
+              };
+              if(selectedVoiceURI&&selectedVoiceURI.startsWith('gemini:')){
+                const voiceName=selectedVoiceURI.slice(7)||'Aoede';
+                const ctrl=new AbortController();ttsAbort=ctrl;
+                if(voiceMode){voiceStatus.textContent='Preparing neural voice…';setVoiceVisual('thinking')}
+                try{
+                  const r=await fetch(TTS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:cleaned.slice(0,620),voice:voiceName}),signal:ctrl.signal});
+                  if(!r.ok)throw new Error('tts_'+r.status);
+                  const blob=await r.blob();
+                  if(mySpeech!==speechGen)return;
+                  ttsAbort=null;
+                  const url=URL.createObjectURL(blob);activeAudioUrl=url;
+                  const audio=new Audio(url);activeAudio=audio;
+                  audio.volume=1;audio.playbackRate=speechRate;
+                  audio.onended=()=>{
+                    if(mySpeech!==speechGen)return;
+                    if(activeAudioUrl){try{URL.revokeObjectURL(activeAudioUrl)}catch(e){}activeAudioUrl=null}
+                    activeAudio=null;finishSpeak();
+                  };
+                  audio.onerror=()=>{
+                    if(mySpeech!==speechGen)return;
+                    speakLocalFallback(cleaned,mySpeech,allowAutoListen);
+                  };
+                  speaking=true;setVoiceVisual('speaking');
+                  if(voiceMode)voiceStatus.textContent='Speaking ('+voiceName+') · tap orb to interrupt';
+                  await audio.play();
+                  return;
+                }catch(err){
+                  if(mySpeech!==speechGen||err?.name==='AbortError')return;
+                  ttsAbort=null;
+                  // Seamlessly fall back to device voice if klynzo-tts is not deployed yet
+                  speakLocalFallback(cleaned,mySpeech,allowAutoListen);
+                  return;
+                }
+              }
+              speakLocalFallback(cleaned,mySpeech,allowAutoListen);
             }
             setInterval(()=>{seconds=voiceView.classList.contains('active')?seconds+1:0;$('klynzo-ai-voice-timer').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')},1000);
             const toBottom=()=>{messages.scrollTop=messages.scrollHeight};
