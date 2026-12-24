@@ -1082,6 +1082,375 @@ jobs:
               html = html.replace("</body>", pos_block + "</body>", 1)
           p.write_text(html, encoding="utf-8")
           PY
+      - name: Add ERP HRM, Sales and Store modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          SELLER="$(find web -type f -name seller.html -print -quit)"
+          if [ -z "$SELLER" ]; then
+            echo "seller.html not found in web archive."
+            exit 1
+          fi
+          python3 - "$SELLER" <<'PY'
+          import pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          html = p.read_text(encoding="utf-8")
+          modules_block = r"""
+          <style id="klynzo-erp-suite-style">
+          .kz-erp-mod{display:grid;gap:16px}
+          .kz-erp-mod.hide{display:none!important}
+          .kz-mod-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+          .kz-mod-hd h2{margin:0}
+          .kz-mod-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+          .kz-mkpi{padding:14px 16px;border:1px solid #e5ebf2;border-radius:15px;background:#fbfcfe}
+          .kz-mkpi small{display:block;font-size:12px;color:#64748b;font-weight:600}
+          .kz-mkpi b{display:block;margin-top:4px;font-size:22px;font-weight:800;letter-spacing:-.03em;color:#0f172a;font-variant-numeric:tabular-nums}
+          .kz-mod-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;padding:14px;border:1px solid #e5ebf2;border-radius:15px;background:#f8fafc;align-items:end}
+          .kz-mod-form label{display:grid;gap:4px;font-size:11.5px;font-weight:650;color:#475569}
+          .kz-mod-form input,.kz-mod-form select{height:38px;padding:0 11px;border:1px solid #dbe4f0;border-radius:10px;background:#fff;color:#0f172a;font-family:inherit;font-size:13.5px}
+          .kz-mod-form button{height:38px;padding:0 16px;border:0;border-radius:10px;background:#0d3b2e;color:#fff;font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+          .kz-mod-form button:hover{filter:brightness(1.08)}
+          .kz-att-grp{display:inline-flex;gap:4px;flex-wrap:wrap}
+          .kz-att-btn{height:28px;padding:0 9px;border:1px solid #dbe4f0;border-radius:999px;background:#fff;color:#475569;font-family:inherit;font-size:11.5px;font-weight:650;cursor:pointer}
+          .kz-att-btn.on-present{background:#ecfdf5;border-color:#10b981;color:#047857}
+          .kz-att-btn.on-late{background:#fffbeb;border-color:#f59e0b;color:#b45309}
+          .kz-att-btn.on-absent{background:#fef2f2;border-color:#ef4444;color:#b91c1c}
+          .kz-del-btn{height:28px;padding:0 10px;border:1px solid #fecaca;border-radius:9px;background:#fff;color:#b91c1c;font-family:inherit;font-size:12px;font-weight:650;cursor:pointer}
+          .kz-del-btn:hover{background:#fef2f2}
+          /* Sales breakdown */
+          .kz-bars{display:grid;gap:10px;padding:16px;border:1px solid #e5ebf2;border-radius:15px;background:#fbfcfe}
+          .kz-bar-row{display:grid;gap:5px}
+          .kz-bar-top{display:flex;justify-content:space-between;font-size:13px;font-weight:650;color:#334155;font-variant-numeric:tabular-nums}
+          .kz-bar-track{height:10px;border-radius:999px;background:#e2e8f0;overflow:hidden}
+          .kz-bar-fill{height:100%;border-radius:999px;background:#0d3b2e;transition:width .25s ease}
+          .kz-bar-fill.b2{background:#0284c7}
+          .kz-bar-fill.b3{background:#7c3aed}
+          .kz-sls-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+          .kz-sls-tabs{display:inline-flex;gap:4px;padding:3px;border:1px solid #e2e8f0;border-radius:999px;background:#f1f5f9}
+          .kz-sls-tab{height:30px;padding:0 13px;border:0;border-radius:999px;background:transparent;color:#475569;font-family:inherit;font-size:12.5px;font-weight:650;cursor:pointer}
+          .kz-sls-tab.active{background:#0d3b2e;color:#fff}
+          #kzSalesSearch{height:36px;min-width:210px;padding:0 12px;border:1px solid #dbe4f0;border-radius:10px;background:#fff;font-family:inherit;font-size:13px}
+          .kz-ch-pill{display:inline-flex;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#ecfdf5;color:#047857}
+          .kz-ch-pill.online{background:#eff6ff;color:#1d4ed8}
+          /* Store cards */
+          #kzStoreGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:13px}
+          .kz-store-card{display:grid;gap:10px;padding:16px;border:1px solid #e5ebf2;border-radius:16px;background:#fff}
+          .kz-store-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+          .kz-store-name{font-size:15.5px;font-weight:800;color:#0f172a;margin:0}
+          .kz-store-type{font-size:11.5px;color:#64748b;font-weight:600;margin-top:2px}
+          .kz-store-st{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#ecfdf5;color:#047857;white-space:nowrap}
+          .kz-store-st.paused{background:#fff7ed;color:#c2410c}
+          .kz-store-meta{font-size:12.5px;color:#475569;display:grid;gap:3px}
+          .kz-store-acts{display:flex;gap:7px;padding-top:8px;border-top:1px solid #edf1f6}
+          .kz-store-acts button{flex:1;height:32px;border-radius:9px;font-family:inherit;font-size:12px;font-weight:650;cursor:pointer;border:1px solid #dbe4f0;background:#fff;color:#0f172a}
+          .kz-store-acts button:hover{background:#f8fafc}
+          .kz-store-acts .kz-del-btn{flex:none;height:32px;padding:0 12px}
+          @media(max-width:900px){.kz-mod-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+          @media(max-width:560px){.kz-mod-kpis{grid-template-columns:1fr 1fr}}
+          </style>
+          <script id="klynzo-erp-suite">
+          (() => {
+            const HRM_KEY = 'klynzo-erp-hrm-v1';
+            const STORE_KEY = 'klynzo-erp-stores-v1';
+            const POS_KEY = 'klynzo-erp-pos-sales-v1';
+            const nav = document.getElementById('moduleNav');
+            const content = document.querySelector('.erp-content');
+            if (!nav || !content || document.getElementById('hrmView')) return;
+
+            const $ = id => document.getElementById(id);
+            const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            const taka = n => '৳' + Math.round(Number(n) || 0).toLocaleString('en-BD');
+            const todayKey = () => new Date().toISOString().slice(0, 10);
+            const readJSON = (k, d) => { try { const x = JSON.parse(localStorage.getItem(k) || 'null'); return x ?? d; } catch (e) { return d; } };
+            const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+            const getProducts = () => (typeof products !== 'undefined' && Array.isArray(products)) ? products : [];
+            const getOrders = () => (typeof orders !== 'undefined' && Array.isArray(orders)) ? orders : [];
+
+            // Add sidebar links: Sales, Store, HRM
+            const makeNav = (mod, icon, label) => {
+              const b = document.createElement('button');
+              b.className = 'module-link';
+              b.type = 'button';
+              b.dataset.module = mod;
+              b.innerHTML = '<span>' + icon + '</span>' + label;
+              return b;
+            };
+            const posLink = nav.querySelector('[data-module="pos"]') || nav.querySelector('[data-module="orders"]');
+            const salesLink = makeNav('sales', '◔', 'Sales');
+            const storeLink = makeNav('store', '⌂', 'Stores');
+            const hrmLink = makeNav('hrm', '◉', 'HRM');
+            if (posLink) {
+              posLink.insertAdjacentElement('afterend', hrmLink);
+              posLink.insertAdjacentElement('afterend', storeLink);
+              posLink.insertAdjacentElement('afterend', salesLink);
+            } else {
+              nav.append(salesLink, storeLink, hrmLink);
+            }
+
+            // ─── HRM VIEW ───────────────────────────────────────
+            const hrmView = document.createElement('section');
+            hrmView.id = 'hrmView';
+            hrmView.className = 'panel module-view kz-erp-mod hide';
+            hrmView.innerHTML =
+              '<div class="kz-mod-hd"><div><span class="eyebrow">PEOPLE &amp; PAYROLL</span><h2>HRM — Staff &amp; Attendance</h2></div></div>' +
+              '<div class="kz-mod-kpis" id="kzHrmKpis"></div>' +
+              '<form class="kz-mod-form" id="kzHrmForm">' +
+                '<label>Full Name<input name="name" required placeholder="e.g. Rahim Uddin"></label>' +
+                '<label>Role<input name="role" required placeholder="Cashier / Manager"></label>' +
+                '<label>Department<select name="dept"><option>Sales</option><option>Warehouse</option><option>Operations</option><option>Support</option><option>Accounts</option></select></label>' +
+                '<label>Phone<input name="phone" placeholder="017xxxxxxxx"></label>' +
+                '<label>Salary (৳/mo)<input name="salary" type="number" min="0" required placeholder="15000"></label>' +
+                '<button type="submit">+ Add Staff</button>' +
+              '</form>' +
+              '<div class="table-wrap"><table><thead><tr><th>Employee</th><th>Role</th><th>Dept</th><th>Phone</th><th>Salary</th><th>Today Attendance</th><th>Action</th></tr></thead><tbody id="kzHrmRows"></tbody></table></div>';
+            content.appendChild(hrmView);
+
+            // ─── SALES VIEW ─────────────────────────────────────
+            const salesView = document.createElement('section');
+            salesView.id = 'salesView';
+            salesView.className = 'panel module-view kz-erp-mod hide';
+            salesView.innerHTML =
+              '<div class="kz-mod-hd"><div><span class="eyebrow">REVENUE &amp; LEDGER</span><h2>Sales — Online &amp; POS</h2></div></div>' +
+              '<div class="kz-mod-kpis" id="kzSalesKpis"></div>' +
+              '<div class="kz-bars" id="kzSalesBars"></div>' +
+              '<div class="kz-sls-bar"><div class="kz-sls-tabs" id="kzSalesTabs"><button class="kz-sls-tab active" data-ch="all" type="button">All</button><button class="kz-sls-tab" data-ch="pos" type="button">POS</button><button class="kz-sls-tab" data-ch="online" type="button">Online</button></div><input id="kzSalesSearch" type="search" placeholder="Search invoice or customer…"></div>' +
+              '<div class="table-wrap"><table><thead><tr><th>Invoice / ID</th><th>Date</th><th>Channel</th><th>Customer</th><th>Payment</th><th>Total</th></tr></thead><tbody id="kzSalesRows"></tbody></table></div>';
+            content.appendChild(salesView);
+
+            // ─── STORE VIEW ─────────────────────────────────────
+            const storeView = document.createElement('section');
+            storeView.id = 'storeView';
+            storeView.className = 'panel module-view kz-erp-mod hide';
+            storeView.innerHTML =
+              '<div class="kz-mod-hd"><div><span class="eyebrow">BRANCHES &amp; WAREHOUSES</span><h2>Store Management</h2></div></div>' +
+              '<div class="kz-mod-kpis" id="kzStoreKpis"></div>' +
+              '<form class="kz-mod-form" id="kzStoreForm">' +
+                '<label>Store Name<input name="name" required placeholder="e.g. Banani Outlet"></label>' +
+                '<label>Type<select name="type"><option>Retail Branch</option><option>Main Warehouse</option><option>Pickup Hub</option></select></label>' +
+                '<label>City / Area<input name="city" required placeholder="Dhaka"></label>' +
+                '<label>Manager<input name="manager" placeholder="Manager name"></label>' +
+                '<label>Phone<input name="phone" placeholder="017xxxxxxxx"></label>' +
+                '<button type="submit">+ Add Store</button>' +
+              '</form>' +
+              '<div id="kzStoreGrid"></div>';
+            content.appendChild(storeView);
+
+            // Seed default branch if empty
+            const loadStores = () => {
+              const s = readJSON(STORE_KEY, null);
+              if (Array.isArray(s) && s.length) return s;
+              const seed = [{ id: 'st-main', name: 'Klynzo Main Store', type: 'Main Warehouse', city: 'Dhaka', manager: 'Admin', phone: '', status: 'Active' }];
+              saveJSON(STORE_KEY, seed);
+              return seed;
+            };
+            const loadStaff = () => {
+              const s = readJSON(HRM_KEY, null);
+              return Array.isArray(s) ? s : [];
+            };
+
+            const renderHRM = () => {
+              const staff = loadStaff();
+              const tk = todayKey();
+              const present = staff.filter(x => x.att?.[tk] === 'present').length;
+              const lateAbs = staff.filter(x => x.att?.[tk] === 'late' || x.att?.[tk] === 'absent').length;
+              const payroll = staff.reduce((s, x) => s + (Number(x.salary) || 0), 0);
+              $('kzHrmKpis').innerHTML =
+                '<div class="kz-mkpi"><small>Total Staff</small><b>' + staff.length + '</b></div>' +
+                '<div class="kz-mkpi"><small>Present Today</small><b style="color:#047857">' + present + '</b></div>' +
+                '<div class="kz-mkpi"><small>Late / Absent</small><b style="color:#b45309">' + lateAbs + '</b></div>' +
+                '<div class="kz-mkpi"><small>Monthly Payroll</small><b>' + taka(payroll) + '</b></div>';
+              $('kzHrmRows').innerHTML = staff.length ? staff.map((x, idx) => {
+                const st = x.att?.[tk] || '';
+                return '<tr><td><b>' + esc(x.name) + '</b></td><td>' + esc(x.role) + '</td><td>' + esc(x.dept) + '</td><td>' + esc(x.phone || '—') + '</td><td><b>' + taka(x.salary) + '</b></td>' +
+                  '<td><div class="kz-att-grp">' +
+                    '<button type="button" class="kz-att-btn' + (st==='present'?' on-present':'') + '" data-att="present" data-idx="' + idx + '">Present</button>' +
+                    '<button type="button" class="kz-att-btn' + (st==='late'?' on-late':'') + '" data-att="late" data-idx="' + idx + '">Late</button>' +
+                    '<button type="button" class="kz-att-btn' + (st==='absent'?' on-absent':'') + '" data-att="absent" data-idx="' + idx + '">Absent</button>' +
+                  '</div></td>' +
+                  '<td><button type="button" class="kz-del-btn" data-hdel="' + idx + '">Remove</button></td></tr>';
+              }).join('') : '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:22px">No staff added yet. Use the form above to add your team.</td></tr>';
+            };
+
+            let salesCh = 'all';
+            const renderSales = () => {
+              const pos = readJSON(POS_KEY, []);
+              const ord = getOrders();
+              const unified = [
+                ...(Array.isArray(pos) ? pos : []).map(s => ({
+                  id: s.invoice || 'POS', date: s.date || '', ch: 'pos',
+                  customer: s.customer || 'Walk-in Customer',
+                  payment: s.payment || 'Cash', total: Number(s.total) || 0
+                })),
+                ...ord.map(o => ({
+                  id: String(o.order_id || o.id || '').slice(0, 10), date: o.created_at || '', ch: 'online',
+                  customer: o.customer_name || o.buyer_name || 'Online Buyer',
+                  payment: o.payment_method || o.status || 'Online',
+                  total: Number(o.total_amount ?? o.total ?? o.amount ?? 0) || 0
+                }))
+              ].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+
+              const totalRev = unified.reduce((s, r) => s + r.total, 0);
+              const posRev = unified.filter(r => r.ch === 'pos').reduce((s, r) => s + r.total, 0);
+              const onlRev = unified.filter(r => r.ch === 'online').reduce((s, r) => s + r.total, 0);
+              const avg = unified.length ? totalRev / unified.length : 0;
+
+              $('kzSalesKpis').innerHTML =
+                '<div class="kz-mkpi"><small>Total Revenue</small><b>' + taka(totalRev) + '</b></div>' +
+                '<div class="kz-mkpi"><small>POS Sales</small><b style="color:#0d3b2e">' + taka(posRev) + '</b></div>' +
+                '<div class="kz-mkpi"><small>Online Orders</small><b style="color:#1d4ed8">' + taka(onlRev) + '</b></div>' +
+                '<div class="kz-mkpi"><small>Avg Order Value</small><b>' + taka(avg) + '</b></div>';
+
+              const cashRev = unified.filter(r => r.ch === 'pos' && /cash/i.test(r.payment)).reduce((s, r) => s + r.total, 0);
+              const digRev = posRev - cashRev;
+              const pct = v => totalRev > 0 ? Math.round((v / totalRev) * 100) : 0;
+              $('kzSalesBars').innerHTML =
+                '<div class="kz-bar-row"><div class="kz-bar-top"><span>POS Cash</span><span>' + taka(cashRev) + ' (' + pct(cashRev) + '%)</span></div><div class="kz-bar-track"><div class="kz-bar-fill" style="width:' + pct(cashRev) + '%"></div></div></div>' +
+                '<div class="kz-bar-row"><div class="kz-bar-top"><span>bKash / Nagad / Card</span><span>' + taka(digRev) + ' (' + pct(digRev) + '%)</span></div><div class="kz-bar-track"><div class="kz-bar-fill b3" style="width:' + pct(digRev) + '%"></div></div></div>' +
+                '<div class="kz-bar-row"><div class="kz-bar-top"><span>Online Storefront</span><span>' + taka(onlRev) + ' (' + pct(onlRev) + '%)</span></div><div class="kz-bar-track"><div class="kz-bar-fill b2" style="width:' + pct(onlRev) + '%"></div></div></div>';
+
+              const q = ($('kzSalesSearch').value || '').trim().toLowerCase();
+              const filtered = unified.filter(r => {
+                if (salesCh !== 'all' && r.ch !== salesCh) return false;
+                if (q && !(r.id.toLowerCase().includes(q) || r.customer.toLowerCase().includes(q) || r.payment.toLowerCase().includes(q))) return false;
+                return true;
+              });
+              $('kzSalesRows').innerHTML = filtered.length ? filtered.map(r =>
+                '<tr><td><b>' + esc(r.id) + '</b></td><td>' + esc(r.date ? new Date(r.date).toLocaleString('en-BD', {dateStyle:'medium',timeStyle:'short'}) : '—') + '</td><td><span class="kz-ch-pill ' + (r.ch==='online'?'online':'') + '">' + (r.ch==='pos'?'POS':'Online') + '</span></td><td>' + esc(r.customer) + '</td><td>' + esc(r.payment) + '</td><td><b>' + taka(r.total) + '</b></td></tr>'
+              ).join('') : '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:22px">No matching sales records yet.</td></tr>';
+            };
+
+            const renderStores = () => {
+              const stores = loadStores();
+              const active = stores.filter(s => s.status === 'Active').length;
+              const prods = getProducts();
+              const totalUnits = prods.reduce((s, p) => s + Math.max(0, Number(p.stock) || 0), 0);
+              $('kzStoreKpis').innerHTML =
+                '<div class="kz-mkpi"><small>Total Stores</small><b>' + stores.length + '</b></div>' +
+                '<div class="kz-mkpi"><small>Active Branches</small><b style="color:#047857">' + active + '</b></div>' +
+                '<div class="kz-mkpi"><small>Total SKUs</small><b>' + prods.length + '</b></div>' +
+                '<div class="kz-mkpi"><small>Stock Units</small><b>' + totalUnits.toLocaleString('en-BD') + '</b></div>';
+              $('kzStoreGrid').innerHTML = stores.map((s, idx) =>
+                '<article class="kz-store-card">' +
+                  '<div class="kz-store-top"><div><h3 class="kz-store-name">' + esc(s.name) + '</h3><div class="kz-store-type">' + esc(s.type) + '</div></div><span class="kz-store-st' + (s.status==='Paused'?' paused':'') + '">' + esc(s.status) + '</span></div>' +
+                  '<div class="kz-store-meta"><span>Location: <b>' + esc(s.city) + '</b></span><span>Manager: ' + esc(s.manager || 'Unassigned') + '</span>' + (s.phone ? '<span>Phone: ' + esc(s.phone) + '</span>' : '') + '</div>' +
+                  '<div class="kz-store-acts"><button type="button" data-stog="' + idx + '">' + (s.status==='Active'?'Pause Branch':'Activate') + '</button>' + (stores.length > 1 ? '<button type="button" class="kz-del-btn" data-sdel="' + idx + '">Delete</button>' : '') + '</div>' +
+                '</article>'
+              ).join('');
+            };
+
+            const SUITE = {
+              hrm:   ['HRM', 'Manage staff directory, monthly payroll, and daily attendance.', hrmView, renderHRM],
+              sales: ['Sales Analytics', 'Unified revenue across POS terminal and online storefront orders.', salesView, renderSales],
+              store: ['Stores & Warehouses', 'Manage retail outlets, warehouses, and branch status.', storeView, renderStores],
+            };
+            const hideSuite = () => Object.values(SUITE).forEach(([,,v]) => v.classList.add('hide'));
+            const openSuite = key => {
+              const cfg = SUITE[key]; if (!cfg) return;
+              document.querySelectorAll('.module-link').forEach(b => b.classList.toggle('active', b.dataset.module === key));
+              ['workspacePanel','overviewView','inventoryView','customersView','adsView','posView'].forEach(id => {
+                const el = document.getElementById(id); if (el) el.classList.add('hide');
+              });
+              hideSuite();
+              cfg[2].classList.remove('hide');
+              const mt = document.getElementById('moduleTitle'), mc = document.getElementById('moduleCaption');
+              if (mt) mt.textContent = cfg[0];
+              if (mc) mc.textContent = cfg[1];
+              cfg[3]();
+            };
+
+            nav.addEventListener('click', e => {
+              const b = e.target.closest('[data-module]');
+              if (!b) return;
+              if (SUITE[b.dataset.module]) {
+                e.stopImmediatePropagation();
+                openSuite(b.dataset.module);
+              } else {
+                hideSuite();
+              }
+            }, true);
+
+            // HRM events
+            $('kzHrmForm').addEventListener('submit', e => {
+              e.preventDefault();
+              const fd = new FormData(e.target);
+              const staff = loadStaff();
+              staff.unshift({
+                id: 'emp-' + Date.now(),
+                name: String(fd.get('name') || '').trim(),
+                role: String(fd.get('role') || '').trim(),
+                dept: String(fd.get('dept') || 'Sales'),
+                phone: String(fd.get('phone') || '').trim(),
+                salary: Number(fd.get('salary')) || 0,
+                att: { [todayKey()]: 'present' }
+              });
+              saveJSON(HRM_KEY, staff);
+              e.target.reset();
+              renderHRM();
+            });
+            $('kzHrmRows').addEventListener('click', e => {
+              const ab = e.target.closest('[data-att]');
+              if (ab) {
+                const staff = loadStaff(), it = staff[Number(ab.dataset.idx)]; if (!it) return;
+                it.att = it.att || {};
+                it.att[todayKey()] = ab.dataset.att;
+                saveJSON(HRM_KEY, staff); renderHRM(); return;
+              }
+              const db = e.target.closest('[data-hdel]');
+              if (db) {
+                const staff = loadStaff(); staff.splice(Number(db.dataset.hdel), 1);
+                saveJSON(HRM_KEY, staff); renderHRM();
+              }
+            });
+
+            // Sales events
+            $('kzSalesTabs').addEventListener('click', e => {
+              const b = e.target.closest('[data-ch]'); if (!b) return;
+              salesCh = b.dataset.ch;
+              $('kzSalesTabs').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+              renderSales();
+            });
+            $('kzSalesSearch').addEventListener('input', renderSales);
+
+            // Store events
+            $('kzStoreForm').addEventListener('submit', e => {
+              e.preventDefault();
+              const fd = new FormData(e.target);
+              const stores = loadStores();
+              stores.unshift({
+                id: 'st-' + Date.now(),
+                name: String(fd.get('name') || '').trim(),
+                type: String(fd.get('type') || 'Retail Branch'),
+                city: String(fd.get('city') || '').trim(),
+                manager: String(fd.get('manager') || '').trim(),
+                phone: String(fd.get('phone') || '').trim(),
+                status: 'Active'
+              });
+              saveJSON(STORE_KEY, stores);
+              e.target.reset();
+              renderStores();
+            });
+            $('kzStoreGrid').addEventListener('click', e => {
+              const tb = e.target.closest('[data-stog]');
+              if (tb) {
+                const stores = loadStores(), s = stores[Number(tb.dataset.stog)]; if (!s) return;
+                s.status = s.status === 'Active' ? 'Paused' : 'Active';
+                saveJSON(STORE_KEY, stores); renderStores(); return;
+              }
+              const db = e.target.closest('[data-sdel]');
+              if (db) {
+                const stores = loadStores(); stores.splice(Number(db.dataset.sdel), 1);
+                saveJSON(STORE_KEY, stores); renderStores();
+              }
+            });
+          })();
+          </script>
+          """
+          if 'id="klynzo-erp-suite"' not in html:
+              if "</body>" not in html:
+                  raise SystemExit("Could not find </body> for ERP Suite")
+              html = html.replace("</body>", modules_block + "</body>", 1)
+          p.write_text(html, encoding="utf-8")
+          PY
       - name: Put App Install inside About
         shell: bash
         run: |
