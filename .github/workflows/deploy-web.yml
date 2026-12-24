@@ -1451,6 +1451,806 @@ jobs:
               html = html.replace("</body>", modules_block + "</body>", 1)
           p.write_text(html, encoding="utf-8")
           PY
+      - name: Upgrade Klynzo ERP to OS Workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          SELLER="$(find web -type f -name seller.html -print -quit)"
+          if [ -z "$SELLER" ]; then
+            echo "seller.html not found in web archive."
+            exit 1
+          fi
+          python3 - "$SELLER" <<'PY'
+          import pathlib, sys
+          p = pathlib.Path(sys.argv[1])
+          html = p.read_text(encoding="utf-8")
+          os_block = r"""
+          <style id="klynzo-erp-os-style">
+          /* ─── Klynzo ERP OS Workspace Theme ─── */
+          body.kz-os-wp-aurora{background:radial-gradient(900px 560px at 14% 12%,rgba(56,189,248,.24),transparent 62%),radial-gradient(880px 540px at 88% 18%,rgba(167,139,250,.22),transparent 60%),radial-gradient(760px 520px at 56% 92%,rgba(251,191,36,.16),transparent 62%),linear-gradient(155deg,#e9eef6,#dde6f0 52%,#e9eef4)!important;background-attachment:fixed!important}
+          body.kz-os-wp-emerald{background:radial-gradient(900px 540px at 16% 12%,rgba(16,185,129,.22),transparent 62%),radial-gradient(820px 520px at 88% 82%,rgba(200,162,88,.18),transparent 62%),linear-gradient(155deg,#e7f1ed,#dce9e4 55%,#edf0e8)!important;background-attachment:fixed!important}
+          body.kz-os-wp-slate{background:radial-gradient(920px 560px at 20% 10%,rgba(148,163,184,.28),transparent 62%),radial-gradient(800px 520px at 82% 85%,rgba(100,116,139,.22),transparent 62%),linear-gradient(155deg,#1e293b,#0f172a 60%,#1e293b)!important;background-attachment:fixed!important}
+          body.kz-os-active>header{display:none!important}
+          body.kz-os-active main{max-width:100%!important;padding:0!important;margin:0!important}
+          body.kz-os-active #portalView{padding:58px 16px 96px!important;max-width:1380px;margin:0 auto}
+          body.kz-os-launchpad #portalView .intro,
+          body.kz-os-launchpad #portalView .stats,
+          body.kz-os-launchpad #portalView .erp-shell{display:none!important}
+          body.kz-os-inapp #portalView .intro,
+          body.kz-os-inapp #portalView .stats{display:none!important}
+          body.kz-os-inapp #portalView .erp-shell{grid-template-columns:68px minmax(0,1fr)!important;gap:14px!important}
+          body.kz-os-inapp #portalView .erp-sidebar{
+            top:70px!important;min-height:0!important;padding:10px 8px!important;
+            border-radius:20px!important;background:rgba(255,255,255,.78)!important;
+            backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
+            border:1px solid rgba(15,23,42,.08)!important;box-shadow:0 8px 24px -18px rgba(15,23,42,.22)!important;
+          }
+          body.kz-os-inapp #portalView .sidebar-label,
+          body.kz-os-inapp #portalView .sidebar-foot{display:none!important}
+          body.kz-os-inapp #portalView .module-nav{display:flex;flex-direction:column;gap:6px;align-items:center}
+          body.kz-os-inapp #portalView .module-link{
+            width:46px!important;height:46px!important;min-height:46px!important;padding:0!important;
+            justify-content:center!important;border-radius:14px!important;font-size:0!important;
+            color:#475569!important;background:transparent!important;box-shadow:none!important;
+          }
+          body.kz-os-inapp #portalView .module-link span{font-size:19px!important;width:auto!important;height:auto!important;margin:0!important}
+          body.kz-os-inapp #portalView .module-link:hover{background:rgba(15,23,42,.06)!important;color:#0f172a!important;transform:none!important}
+          body.kz-os-inapp #portalView .module-link.active{background:#e0ecff!important;color:#0369a1!important;box-shadow:inset 0 0 0 1px rgba(14,165,233,.28)!important}
+          body.kz-os-inapp #portalView .erp-content>.panel{
+            border-radius:22px!important;border:1px solid rgba(15,23,42,.08)!important;
+            background:rgba(255,255,255,.92)!important;backdrop-filter:blur(14px)!important;
+            box-shadow:0 12px 32px -22px rgba(15,23,42,.22)!important;padding:22px!important;
+          }
+          /* Hide duplicate floating Business AI pill — accessible from OS topbar sparkle button */
+          body.kz-os-active #klynzo-business-ai-launch{bottom:20px!important;right:18px!important;padding:10px 15px!important;font-size:13px!important;box-shadow:0 8px 20px -10px rgba(15,23,42,.4)!important}
+
+          /* Top OS Bar */
+          #kzOsTopbar{
+            position:fixed;inset:0 0 auto 0;z-index:2147480500;height:52px;
+            display:none;align-items:center;justify-content:space-between;gap:12px;
+            padding:0 16px;background:rgba(255,255,255,.80);backdrop-filter:blur(22px) saturate(160%);
+            -webkit-backdrop-filter:blur(22px) saturate(160%);border-bottom:1px solid rgba(15,23,42,.08);
+            color:#0f172a;font-family:"DM Sans",Inter,system-ui,sans-serif;
+          }
+          body.kz-os-active #kzOsTopbar{display:flex}
+          .kz-os-tl,.kz-os-tr{display:flex;align-items:center;gap:8px;min-width:0}
+          .kz-os-brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;letter-spacing:-.02em;color:#0f172a;border:0;background:transparent;cursor:pointer;padding:4px 6px;border-radius:10px;white-space:nowrap;flex-shrink:0}
+          .kz-os-brand img{width:26px;height:26px;border-radius:8px}
+          #kzOsBack{display:none;width:30px;height:30px;border:0;border-radius:9px;background:rgba(15,23,42,.06);color:#0f172a;font-size:17px;font-weight:700;cursor:pointer;align-items:center;justify-content:center;flex-shrink:0}
+          body.kz-os-inapp #kzOsBack{display:inline-flex}
+          #kzOsTopTitle{font-size:14.5px;font-weight:750;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+          .kz-os-center{font-size:13px;font-weight:650;color:#475569;padding:4px 12px;border-radius:999px;background:rgba(15,23,42,.045);white-space:nowrap}
+          .kz-os-ibtn{position:relative;width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:#334155;font-size:16px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s;flex-shrink:0}
+          .kz-os-ibtn:hover{background:rgba(15,23,42,.07);color:#0f172a}
+          .kz-os-badge{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#ef4444;color:#fff;font-size:10px;font-weight:800;display:none;align-items:center;justify-content:center;line-height:1}
+          .kz-os-badge.show{display:inline-flex}
+          .kz-os-pbtn{height:32px;padding:0 11px;border:1px solid rgba(15,23,42,.12);border-radius:999px;background:#fff;color:#0f172a;font-family:inherit;font-size:12px;font-weight:650;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap;flex-shrink:0}
+          .kz-os-pbtn:hover{background:#f8fafc}
+
+          /* Launchpad Desktop */
+          #kzOsHome{display:none;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start;padding:12px 4px 18px}
+          body.kz-os-launchpad #kzOsHome{display:grid}
+          .kz-os-widgets{display:grid;gap:14px}
+          .kz-os-wrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+          .kz-wcard{
+            padding:16px;border-radius:22px;background:rgba(255,255,255,.52);
+            backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
+            border:1px solid rgba(255,255,255,.68);box-shadow:0 10px 30px -22px rgba(15,23,42,.26);
+            color:#0f172a;
+          }
+          body.kz-os-wp-slate .kz-wcard{background:rgba(30,41,59,.56);border-color:rgba(255,255,255,.16);color:#f8fafc}
+          .kz-wcard-blue{background:linear-gradient(155deg,#3b82f6,#2563eb)!important;color:#fff!important;border-color:rgba(255,255,255,.28)!important;display:flex;flex-direction:column;justify-content:space-between}
+          .kz-wcard-blue small{font-size:12px;opacity:.85;font-weight:600}
+          .kz-wcard-blue b{font-size:24px;font-weight:800;letter-spacing:-.03em;margin-top:8px;display:block}
+          .kz-clock-box{display:grid;place-items:center;aspect-ratio:1/1;padding:10px}
+          .kz-cal-grid{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+          .kz-cal-big{font-size:38px;font-weight:800;line-height:1;letter-spacing:-.04em}
+          .kz-cal-dow{font-size:11.5px;font-weight:750;color:#dc2626;text-transform:uppercase;letter-spacing:.05em}
+          .kz-cal-mo{font-size:11px;font-weight:700;color:#dc2626;margin-bottom:4px}
+          .kz-cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-size:10px;text-align:center;font-variant-numeric:tabular-nums}
+          .kz-cal-days i{font-style:normal;width:18px;height:18px;display:grid;place-items:center;border-radius:999px}
+          .kz-cal-days i.hd{opacity:.5;font-weight:700}
+          .kz-cal-days i.today{background:#dc2626;color:#fff;font-weight:800}
+          .kz-greet-date{font-size:11.5px;opacity:.68;font-weight:600}
+          .kz-greet-hi{font-size:19px;font-weight:800;letter-spacing:-.03em;margin:3px 0 12px}
+          .kz-greet-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+          .kz-gchip{padding:9px 11px;border-radius:14px;background:rgba(15,23,42,.05);font-size:11.5px}
+          body.kz-os-wp-slate .kz-gchip{background:rgba(255,255,255,.09)}
+          .kz-gchip small{display:block;opacity:.65;font-size:10.5px}
+          .kz-gchip b{display:block;font-size:12.5px;margin-top:1px;font-weight:750}
+
+          /* Launchpad Apps Grid */
+          .kz-os-appspane{display:grid;gap:20px;min-width:0}
+          #kzOsSearch{
+            width:100%;max-width:440px;height:42px;margin:0 auto;display:block;
+            padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.72);
+            background:rgba(255,255,255,.58);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+            color:#0f172a;font-family:inherit;font-size:14px;outline:0;
+            box-shadow:0 6px 22px -14px rgba(15,23,42,.22);
+          }
+          body.kz-os-wp-slate #kzOsSearch{background:rgba(15,23,42,.52);border-color:rgba(255,255,255,.16);color:#f8fafc}
+          #kzOsSearch:focus{border-color:#0284c7;box-shadow:0 0 0 3px rgba(2,132,199,.18)}
+          #kzOsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:20px 14px;justify-items:center;padding:8px 4px}
+          .kz-app-tile{
+            position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;
+            width:98px;border:0;background:transparent;cursor:pointer;padding:4px;border-radius:18px;
+            color:#0f172a;transition:transform .16s cubic-bezier(.16,1,.3,1);
+          }
+          body.kz-os-wp-slate .kz-app-tile{color:#f1f5f9}
+          .kz-app-tile:hover{transform:translateY(-4px) scale(1.03)}
+          .kz-app-ico{
+            width:66px;height:66px;border-radius:19px;display:grid;place-items:center;color:#fff;font-size:28px;
+            box-shadow:0 12px 24px -10px rgba(15,23,42,.36),inset 0 1px 0 rgba(255,255,255,.32);
+          }
+          .kz-app-ico svg{width:30px;height:30px;display:block}
+          .kz-app-lbl{font-size:12.5px;font-weight:700;text-align:center;line-height:1.2;text-shadow:0 1px 2px rgba(255,255,255,.45)}
+          body.kz-os-wp-slate .kz-app-lbl{text-shadow:0 1px 3px rgba(0,0,0,.5)}
+          .kz-app-bdg{position:absolute;top:0;right:12px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+
+          /* Floating Bottom Dock */
+          #kzOsDock{
+            position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2147480500;
+            display:none;align-items:center;gap:8px;padding:8px 10px;border-radius:24px;
+            background:rgba(255,255,255,.64);backdrop-filter:blur(24px) saturate(180%);
+            -webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.78);
+            box-shadow:0 16px 40px -16px rgba(15,23,42,.36);
+          }
+          body.kz-os-active #kzOsDock{display:flex}
+          body.kz-os-wp-slate #kzOsDock{background:rgba(15,23,42,.62);border-color:rgba(255,255,255,.16)}
+          .kz-dk-btn{
+            position:relative;width:46px;height:46px;border:0;border-radius:14px;display:grid;place-items:center;
+            cursor:pointer;color:#fff;font-size:20px;transition:transform .16s cubic-bezier(.16,1,.3,1);
+          }
+          .kz-dk-btn svg{width:22px;height:22px}
+          .kz-dk-btn:hover{transform:translateY(-4px) scale(1.06)}
+          .kz-dk-btn.active::after{content:"";position:absolute;bottom:-5px;width:5px;height:5px;border-radius:50%;background:#0f172a}
+          body.kz-os-wp-slate .kz-dk-btn.active::after{background:#fff}
+
+          /* Purchase Management Split Master-Detail */
+          .kz-po-split{display:grid;grid-template-columns:340px minmax(0,1fr);gap:14px;align-items:start}
+          .kz-po-listpane{display:grid;gap:10px;padding:14px;border:1px solid #e2e8f0;border-radius:16px;background:#f8fafc}
+          .kz-po-tabs{display:flex;gap:4px;flex-wrap:wrap;padding:3px;background:#e9eef5;border-radius:999px}
+          .kz-po-tab{height:28px;padding:0 11px;border:0;border-radius:999px;background:transparent;color:#475569;font-family:inherit;font-size:12px;font-weight:650;cursor:pointer}
+          .kz-po-tab.active{background:#fff;color:#0369a1;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+          .kz-po-row{width:100%;text-align:left;padding:11px 12px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;cursor:pointer;display:grid;gap:4px}
+          .kz-po-row.active{background:#e0f2fe;border-color:#7dd3fc}
+          .kz-po-rt{display:flex;justify-content:space-between;font-size:13px;font-weight:750;color:#0f172a}
+          .kz-po-rs{font-size:11.5px;color:#64748b;display:flex;justify-content:space-between}
+          .kz-po-det{padding:18px;border:1px solid #e2e8f0;border-radius:16px;background:#fff;display:grid;gap:14px}
+          .kz-po-dhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+          .kz-po-st{padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:750;background:#e0f2fe;color:#0369a1}
+          .kz-po-st.received{background:#dcfce7;color:#15803d}
+          .kz-po-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+          .kz-po-kpi{padding:12px;border:1px solid #e5ebf2;border-radius:12px;background:#f8fafc}
+          .kz-po-kpi small{display:block;font-size:11px;color:#64748b;font-weight:600}
+          .kz-po-kpi b{display:block;font-size:18px;font-weight:800;color:#0f172a;margin-top:3px;font-variant-numeric:tabular-nums}
+          .kz-po-acts{display:flex;flex-wrap:wrap;gap:8px}
+          .kz-po-btn{height:34px;padding:0 13px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+          .kz-po-btn.pri{background:#0284c7;border-color:#0284c7;color:#fff}
+          .kz-po-btn.ok{background:#0d3b2e;border-color:#0d3b2e;color:#fff}
+
+          /* App Market */
+          .kz-mkt-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+          .kz-mkt-cats{display:flex;flex-wrap:wrap;gap:6px}
+          .kz-mkt-cat{height:32px;padding:0 13px;border:0;border-radius:999px;background:#f1f5f9;color:#475569;font-family:inherit;font-size:12.5px;font-weight:650;cursor:pointer}
+          .kz-mkt-cat.active{background:#e0f2fe;color:#0369a1}
+          #kzMktSearch{height:36px;min-width:220px;padding:0 14px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:13px}
+          .kz-mkt-bundles{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+          .kz-bnd-card{padding:16px;border:1px solid #e2e8f0;border-radius:16px;background:#f8fafc;display:grid;gap:10px}
+          .kz-bnd-tags{display:flex;flex-wrap:wrap;gap:5px}
+          .kz-bnd-tags span{padding:3px 9px;border-radius:999px;background:#fff;border:1px solid #e2e8f0;font-size:11px;font-weight:600;color:#475569}
+          .kz-mkt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+          .kz-mkt-card{padding:16px;border:1px solid #e2e8f0;border-radius:16px;background:#fff;display:grid;gap:12px;transition:border-color .15s,box-shadow .15s}
+          .kz-mkt-card:hover{border-color:#7dd3fc;box-shadow:0 8px 22px -16px rgba(2,132,199,.32)}
+          .kz-mkt-top{display:flex;gap:12px;align-items:center}
+          .kz-mkt-ico{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:21px}
+          .kz-mkt-ico svg{width:22px;height:22px}
+          .kz-mkt-bot{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid #edf1f6;font-size:12px}
+          .kz-mkt-get{height:30px;padding:0 13px;border-radius:9px;border:0;background:#0284c7;color:#fff;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+          .kz-mkt-inst{height:30px;padding:0 11px;border-radius:9px;border:1px solid #bbf7d0;background:#f0fdf4;color:#15803d;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+          .kz-mkt-uninst{height:30px;padding:0 10px;border-radius:9px;border:0;background:transparent;color:#dc2626;font-family:inherit;font-size:12px;font-weight:650;cursor:pointer}
+
+          /* Notes */
+          #kzNotesGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+          .kz-note-card{padding:15px;border-radius:16px;border:1px solid #e2e8f0;background:#fef9c3;display:grid;gap:8px;color:#1f2937}
+          .kz-note-card.c1{background:#e0f2fe}.kz-note-card.c2{background:#dcfce7}.kz-note-card.c3{background:#fce7f3}
+          .kz-note-card h4{margin:0;font-size:14.5px;font-weight:800}
+          .kz-note-card p{margin:0;font-size:13px;white-space:pre-wrap;line-height:1.45}
+
+          /* Wallpaper picker in Settings */
+          .kz-wp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+          .kz-wp-btn{padding:14px 12px;border-radius:14px;border:2px solid #e2e8f0;background:#fff;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;text-align:center}
+          .kz-wp-btn.active{border-color:#0284c7;box-shadow:0 0 0 3px rgba(2,132,199,.15)}
+
+          /* POS Receipt Barcode */
+          .kz-rcpt-barcode{display:flex;flex-direction:column;align-items:center;margin:10px 0 4px}
+          .kz-rcpt-barcode svg{width:190px;height:44px;display:block}
+          .kz-rcpt-barcode span{font-size:11px;letter-spacing:.14em;color:#334155;margin-top:2px;font-weight:700}
+
+          @media(max-width:980px){
+            #kzOsHome{grid-template-columns:1fr}
+            .kz-po-split{grid-template-columns:1fr}
+            .kz-po-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+          }
+          @media(max-width:720px){
+            #kzOsTopbar{padding:0 10px;gap:6px}
+            .kz-os-tl,.kz-os-tr{gap:4px}
+            .kz-os-brand{font-size:13.5px;gap:6px;padding:4px 2px}
+            .kz-os-brand img{width:23px;height:23px}
+            .kz-os-ibtn{width:30px;height:30px;font-size:15px}
+            .kz-os-pbtn{height:29px;padding:0 9px;font-size:11.5px}
+            body.kz-os-inapp #portalView .erp-shell{grid-template-columns:1fr!important}
+            body.kz-os-inapp #portalView .module-nav{flex-direction:row;overflow-x:auto;padding-bottom:2px}
+            .kz-os-center,.kz-os-pbtn.hide-sm{display:none!important}
+            #kzOsGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
+            .kz-app-ico{width:58px;height:58px;border-radius:17px}
+            #kzOsDock{gap:5px;padding:6px 8px;border-radius:20px}
+            .kz-dk-btn{width:42px;height:42px}
+          }
+          </style>
+          <script id="klynzo-erp-os">
+          (() => {
+            const PO_KEY = 'klynzo-erp-purchase-orders-v1';
+            const EXP_KEY = 'klynzo-erp-expenses-v1';
+            const NOTES_KEY = 'klynzo-erp-notes-v1';
+            const INST_KEY = 'klynzo-erp-installed-apps-v1';
+            const SET_KEY = 'klynzo-erp-settings-v1';
+            const POS_KEY = 'klynzo-erp-pos-sales-v1';
+            const HRM_KEY = 'klynzo-erp-hrm-v1';
+            const portal = document.getElementById('portalView');
+            const nav = document.getElementById('moduleNav');
+            const content = document.querySelector('.erp-content');
+            if (!portal || !nav || !content || document.getElementById('kzOsTopbar')) return;
+
+            const $ = id => document.getElementById(id);
+            const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            const taka = n => '৳' + Math.round(Number(n) || 0).toLocaleString('en-BD');
+            const readJSON = (k, d) => { try { const x = JSON.parse(localStorage.getItem(k) || 'null'); return x ?? d; } catch (e) { return d; } };
+            const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+            const getProducts = () => (typeof products !== 'undefined' && Array.isArray(products)) ? products : [];
+            const getOrders = () => (typeof orders !== 'undefined' && Array.isArray(orders)) ? orders : [];
+            const getSettings = () => ({ biz: 'Klynzo', phone: '01700-000000', address: 'Dhaka, Bangladesh', footer: 'Thank you for shopping with Klynzo!', wp: 'aurora', ...readJSON(SET_KEY, {}) });
+
+            const ICONS = {
+              overview: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>',
+              pos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>',
+              sales: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>',
+              purchase: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>',
+              products: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>',
+              inventory: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
+              store: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>',
+              hrm: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+              accounting: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h2M14 14h2M8 18h2M14 18h2"/></svg>',
+              orders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>',
+              customers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>',
+              notes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+              market: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+              settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 0 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 0 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 0 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 0 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>',
+            };
+
+            const APPS = [
+              { id:'overview',   name:'Dashboard',  cat:'Core',         bg:'linear-gradient(145deg,#38bdf8,#2563eb)', core:true },
+              { id:'pos',        name:'POS',        cat:'Operations',   bg:'linear-gradient(145deg,#2dd4bf,#0d9488)' },
+              { id:'sales',      name:'Sales',      cat:'Operations',   bg:'linear-gradient(145deg,#22d3ee,#0284c7)' },
+              { id:'purchase',   name:'Purchase',   cat:'Operations',   bg:'linear-gradient(145deg,#4ade80,#16a34a)' },
+              { id:'products',   name:'Products',   cat:'Operations',   bg:'linear-gradient(145deg,#818cf8,#4f46e5)', core:true },
+              { id:'inventory',  name:'Inventory',  cat:'Operations',   bg:'linear-gradient(145deg,#fbbf24,#d97706)' },
+              { id:'store',      name:'Store',      cat:'Platform',     bg:'linear-gradient(145deg,#fb7185,#e11d48)' },
+              { id:'hrm',        name:'HRM',        cat:'Productivity', bg:'linear-gradient(145deg,#fb923c,#ea580c)' },
+              { id:'accounting', name:'Accounting', cat:'Finance',      bg:'linear-gradient(145deg,#34d399,#059669)' },
+              { id:'orders',     name:'Orders',     cat:'Operations',   bg:'linear-gradient(145deg,#60a5fa,#1d4ed8)', core:true },
+              { id:'customers',  name:'Customers',  cat:'Operations',   bg:'linear-gradient(145deg,#a78bfa,#7c3aed)' },
+              { id:'notes',      name:'Notes',      cat:'Productivity', bg:'linear-gradient(145deg,#facc15,#ca8a04)' },
+              { id:'market',     name:'Market',     cat:'Platform',     bg:'linear-gradient(145deg,#3b82f6,#1d4ed8)', core:true },
+              { id:'settings',   name:'Settings',   cat:'Core',         bg:'linear-gradient(145deg,#94a3b8,#475569)', core:true },
+            ];
+            const getInstalled = () => {
+              const saved = readJSON(INST_KEY, null);
+              return Array.isArray(saved) && saved.length ? new Set(saved) : new Set(APPS.map(a => a.id));
+            };
+            const saveInstalled = set => saveJSON(INST_KEY, [...set]);
+
+            // Add sidebar links for new apps
+            const addNavBtn = (id, sym, lbl) => {
+              if (nav.querySelector('[data-module="' + id + '"]')) return;
+              const b = document.createElement('button');
+              b.className = 'module-link'; b.type = 'button'; b.dataset.module = id; b.title = lbl;
+              b.innerHTML = '<span>' + sym + '</span>' + lbl;
+              nav.appendChild(b);
+            };
+            addNavBtn('purchase', '🛒', 'Purchase');
+            addNavBtn('accounting', '⊞', 'Accounting');
+            addNavBtn('notes', '✎', 'Notes');
+            addNavBtn('market', '▦', 'Market');
+            addNavBtn('settings', '⚙', 'Settings');
+
+            // 1. OS Topbar
+            const topbar = document.createElement('div');
+            topbar.id = 'kzOsTopbar';
+            topbar.innerHTML =
+              '<div class="kz-os-tl">' +
+                '<button id="kzOsBack" type="button" aria-label="Back to Launchpad" title="Launchpad">‹</button>' +
+                '<button id="kzOsHomeBtn" class="kz-os-brand" type="button"><img src="assets/icons/klynzo-192.svg" alt=""><span>Klynzo <span style="color:#64748b;font-weight:500">ERP</span></span></button>' +
+                '<span id="kzOsTopTitle"></span>' +
+              '</div>' +
+              '<div class="kz-os-center" id="kzOsBiz">Klynzo</div>' +
+              '<div class="kz-os-tr">' +
+                '<button class="kz-os-ibtn" id="kzOsDockHome" type="button" title="Launchpad">⌂</button>' +
+                '<button class="kz-os-ibtn" id="kzOsOpenMkt" type="button" title="App Market">▦</button>' +
+                '<button class="kz-os-ibtn" id="kzOsAlerts" type="button" title="Low stock alerts">🔔<span class="kz-os-badge" id="kzOsAlertBdg"></span></button>' +
+                '<button class="kz-os-ibtn" id="kzOsAiBtn" type="button" title="ERP Business AI" style="color:#4f46e5">✦</button>' +
+                '<a class="kz-os-pbtn hide-sm" href="/">Storefront</a>' +
+                '<button class="kz-os-pbtn" id="kzOsLogout" type="button">Log out</button>' +
+              '</div>';
+            document.body.appendChild(topbar);
+
+            // 2. Launchpad Home inside #portalView
+            const osHome = document.createElement('section');
+            osHome.id = 'kzOsHome';
+            osHome.innerHTML =
+              '<div class="kz-os-widgets">' +
+                '<div class="kz-os-wrow">' +
+                  '<div class="kz-wcard kz-clock-box"><svg id="kzOsClock" viewBox="0 0 120 120" width="110" height="110" aria-label="Live clock">' +
+                    '<circle cx="60" cy="60" r="54" fill="rgba(255,255,255,.55)" stroke="rgba(15,23,42,.12)" stroke-width="2"/>' +
+                    '<text x="60" y="21" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">12</text>' +
+                    '<text x="101" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">3</text>' +
+                    '<text x="60" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">6</text>' +
+                    '<text x="19" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">9</text>' +
+                    '<line id="kzClkH" x1="60" y1="60" x2="60" y2="32" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round"/>' +
+                    '<line id="kzClkM" x1="60" y1="60" x2="60" y2="23" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>' +
+                    '<line id="kzClkS" x1="60" y1="66" x2="60" y2="18" stroke="#ea580c" stroke-width="1.5" stroke-linecap="round"/>' +
+                    '<circle cx="60" cy="60" r="3.5" fill="#ea580c"/>' +
+                  '</svg></div>' +
+                  '<div class="kz-wcard kz-wcard-blue"><small>Today Sales</small><b id="kzWRev">৳0</b><small id="kzWCnt">0 orders</small></div>' +
+                '</div>' +
+                '<div class="kz-wcard"><div class="kz-cal-grid"><div><div class="kz-cal-dow" id="kzCalDow"></div><div class="kz-cal-big" id="kzCalDay"></div><div style="font-size:11px;opacity:.65;margin-top:4px" id="kzCalYr"></div></div><div><div class="kz-cal-mo" id="kzCalMo"></div><div class="kz-cal-days" id="kzCalDays"></div></div></div></div>' +
+                '<div class="kz-wcard"><div class="kz-greet-date" id="kzGreetDate"></div><div class="kz-greet-hi" id="kzGreetHi">Welcome back</div><div class="kz-greet-chips"><div class="kz-gchip"><small>Workplace</small><b id="kzGreetBiz">Klynzo</b></div><div class="kz-gchip"><small>Low Stock</small><b id="kzGreetAlerts">0 alerts</b></div></div></div>' +
+              '</div>' +
+              '<div class="kz-os-appspane">' +
+                '<input id="kzOsSearch" type="search" placeholder="Search modules…">' +
+                '<div id="kzOsGrid"></div>' +
+              '</div>';
+            portal.insertBefore(osHome, portal.firstChild);
+
+            // 3. Bottom Floating Dock
+            const dock = document.createElement('nav');
+            dock.id = 'kzOsDock';
+            dock.setAttribute('aria-label', 'ERP Dock');
+            const DOCK_ITEMS = [
+              ['launchpad', 'linear-gradient(145deg,#ffffff,#e2e8f0)', '#0f172a', ICONS.market, 'Launchpad'],
+              ['pos',       'linear-gradient(145deg,#2dd4bf,#0d9488)', '#fff',    ICONS.pos, 'POS'],
+              ['sales',     'linear-gradient(145deg,#22d3ee,#0284c7)', '#fff',    ICONS.sales, 'Sales'],
+              ['purchase',  'linear-gradient(145deg,#4ade80,#16a34a)', '#fff',    ICONS.purchase, 'Purchase'],
+              ['market',    'linear-gradient(145deg,#3b82f6,#1d4ed8)', '#fff',    ICONS.store, 'Market'],
+              ['settings',  'linear-gradient(145deg,#94a3b8,#475569)', '#fff',    ICONS.settings, 'Settings'],
+            ];
+            dock.innerHTML = DOCK_ITEMS.map(([id, bg, col, svg, title]) =>
+              '<button type="button" class="kz-dk-btn" data-dk="' + id + '" title="' + title + '" style="background:' + bg + ';color:' + col + '">' + svg + '</button>'
+            ).join('');
+            document.body.appendChild(dock);
+
+            // 4. Create 5 new views inside .erp-content: Purchase, Market, Accounting, Notes, Settings
+            const makeView = (id, inner) => {
+              const el = document.createElement('section');
+              el.id = id; el.className = 'panel module-view kz-erp-mod hide'; el.innerHTML = inner;
+              content.appendChild(el); return el;
+            };
+
+            const purchaseView = makeView('purchaseView',
+              '<div class="kz-mod-hd"><div><span class="eyebrow">PROCUREMENT</span><h2>Purchase Management</h2></div><button type="button" class="kz-po-btn pri" id="kzPoToggleNew">+ New PO</button></div>' +
+              '<form class="kz-mod-form hide" id="kzPoForm">' +
+                '<label>Supplier Name<input name="supplier" required placeholder="e.g. Dhaka Wholesalers"></label>' +
+                '<label>Item Name<input name="item" required placeholder="e.g. Wireless Earbuds"></label>' +
+                '<label>Qty<input name="qty" type="number" min="1" value="10" required></label>' +
+                '<label>Unit Price (৳)<input name="price" type="number" min="1" required placeholder="500"></label>' +
+                '<button type="submit">Create PO</button>' +
+              '</form>' +
+              '<div class="kz-po-split">' +
+                '<div class="kz-po-listpane">' +
+                  '<div class="kz-po-tabs" id="kzPoTabs"><button type="button" class="kz-po-tab active" data-pof="all">All</button><button type="button" class="kz-po-tab" data-pof="Pending">Pending</button><button type="button" class="kz-po-tab" data-pof="Received">Received</button></div>' +
+                  '<div id="kzPoList" style="display:grid;gap:7px"></div>' +
+                '</div>' +
+                '<div class="kz-po-det" id="kzPoDetail"></div>' +
+              '</div>'
+            );
+
+            const marketView = makeView('marketView',
+              '<div class="kz-mod-hd"><div><span class="eyebrow">APP MARKET</span><h2>Apps &amp; Modules</h2></div></div>' +
+              '<div class="kz-mkt-bar"><div class="kz-mkt-cats" id="kzMktCats"><button class="kz-mkt-cat active" data-mc="All" type="button">All</button><button class="kz-mkt-cat" data-mc="Core" type="button">Core</button><button class="kz-mkt-cat" data-mc="Operations" type="button">Operations</button><button class="kz-mkt-cat" data-mc="Finance" type="button">Finance</button><button class="kz-mkt-cat" data-mc="Productivity" type="button">Productivity</button></div><input id="kzMktSearch" type="search" placeholder="Search apps…"></div>' +
+              '<div style="font-size:13px;font-weight:800;color:#0f172a">Bundles</div>' +
+              '<div class="kz-mkt-bundles">' +
+                '<div class="kz-bnd-card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Complete Buy &amp; Sell</b><span style="padding:2px 8px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11px;font-weight:700">Save ৳900</span></div><div class="kz-bnd-tags"><span>Purchase</span><span>Sales</span><span>Accounting</span><span>Store</span></div><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">৳0 <s style="color:#94a3b8;font-size:12px;font-weight:500">৳900</s></b><span class="kz-mkt-inst">✓ Installed</span></div></div>' +
+                '<div class="kz-bnd-card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Team &amp; Operations</b><span style="padding:2px 8px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11px;font-weight:700">Save ৳500</span></div><div class="kz-bnd-tags"><span>HRM</span><span>POS</span><span>Notes</span><span>Inventory</span></div><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">৳0 <s style="color:#94a3b8;font-size:12px;font-weight:500">৳500</s></b><span class="kz-mkt-inst">✓ Installed</span></div></div>' +
+              '</div>' +
+              '<div style="font-size:13px;font-weight:800;color:#0f172a;margin-top:4px">All apps</div>' +
+              '<div class="kz-mkt-grid" id="kzMktGrid"></div>'
+            );
+
+            const accountingView = makeView('accountingView',
+              '<div class="kz-mod-hd"><div><span class="eyebrow">FINANCE</span><h2>Accounting — Income &amp; Expenses</h2></div></div>' +
+              '<div class="kz-mod-kpis" id="kzAccKpis"></div>' +
+              '<form class="kz-mod-form" id="kzAccForm">' +
+                '<label>Expense Title<input name="title" required placeholder="e.g. Store Rent / Ads"></label>' +
+                '<label>Category<select name="cat"><option>Rent</option><option>Marketing</option><option>Shipping</option><option>Utilities</option><option>Other</option></select></label>' +
+                '<label>Amount (৳)<input name="amount" type="number" min="1" required placeholder="2500"></label>' +
+                '<button type="submit">+ Add Expense</button>' +
+              '</form>' +
+              '<div class="table-wrap"><table><thead><tr><th>Title</th><th>Category</th><th>Date</th><th>Amount</th><th>Action</th></tr></thead><tbody id="kzAccRows"></tbody></table></div>'
+            );
+
+            const notesView = makeView('notesView',
+              '<div class="kz-mod-hd"><div><span class="eyebrow">PRODUCTIVITY</span><h2>Quick Notes</h2></div></div>' +
+              '<form class="kz-mod-form" id="kzNoteForm">' +
+                '<label>Title<input name="title" required placeholder="Restock reminder"></label>' +
+                '<label>Note<input name="body" required placeholder="Order 50 units next week…"></label>' +
+                '<label>Color<select name="color"><option value="">Butter</option><option value="c1">Sky</option><option value="c2">Mint</option><option value="c3">Rose</option></select></label>' +
+                '<button type="submit">+ Save Note</button>' +
+              '</form>' +
+              '<div id="kzNotesGrid"></div>'
+            );
+
+            const settingsView = makeView('settingsView',
+              '<div class="kz-mod-hd"><div><span class="eyebrow">PREFERENCES</span><h2>Workspace &amp; Receipt Settings</h2></div></div>' +
+              '<form class="kz-mod-form" id="kzSetForm" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">' +
+                '<label>Business Name<input name="biz" id="kzSetBiz"></label>' +
+                '<label>Phone<input name="phone" id="kzSetPhone"></label>' +
+                '<label>Address<input name="address" id="kzSetAddr"></label>' +
+                '<label>Receipt Footer<input name="footer" id="kzSetFoot"></label>' +
+                '<button type="submit">Save Settings</button>' +
+              '</form>' +
+              '<div style="display:grid;gap:8px"><b style="font-size:13.5px;color:#0f172a">Launchpad Wallpaper</b><div class="kz-wp-grid" id="kzWpGrid">' +
+                '<button type="button" class="kz-wp-btn" data-wp="aurora">Aurora Glass</button>' +
+                '<button type="button" class="kz-wp-btn" data-wp="emerald">Klynzo Emerald</button>' +
+                '<button type="button" class="kz-wp-btn" data-wp="slate">Midnight Slate</button>' +
+              '</div></div>'
+            );
+
+            // ─── LIVE CLOCK, CALENDAR & WIDGETS ─────────────────
+            const tickClock = () => {
+              const d = new Date(), s = d.getSeconds(), m = d.getMinutes(), h = d.getHours() % 12;
+              const rot = (id, deg) => { const el = $(id); if (el) el.setAttribute('transform', 'rotate(' + deg + ' 60 60)'); };
+              rot('kzClkS', s * 6);
+              rot('kzClkM', m * 6 + s * 0.1);
+              rot('kzClkH', h * 30 + m * 0.5);
+            };
+            tickClock();
+            setInterval(tickClock, 1000);
+
+            const renderWidgets = () => {
+              const now = new Date();
+              $('kzCalDow').textContent = now.toLocaleDateString('en-US', { weekday: 'long' });
+              $('kzCalDay').textContent = now.getDate();
+              $('kzCalMo').textContent = now.toLocaleDateString('en-US', { month: 'long' });
+              $('kzCalYr').textContent = now.getFullYear();
+              const y = now.getFullYear(), mo = now.getMonth(), first = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate();
+              let calHtml = ['S','M','T','W','T','F','S'].map(x => '<i class="hd">' + x + '</i>').join('');
+              for (let i = 0; i < first; i++) calHtml += '<i></i>';
+              for (let d = 1; d <= days; d++) calHtml += '<i class="' + (d === now.getDate() ? 'today' : '') + '">' + d + '</i>';
+              $('kzCalDays').innerHTML = calHtml;
+
+              const hr = now.getHours();
+              const hi = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : hr < 21 ? 'Good evening' : 'Good night';
+              const email = document.getElementById('identity')?.textContent?.split('·')[0]?.trim() || 'Admin';
+              $('kzGreetDate').textContent = now.toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
+              $('kzGreetHi').textContent = hi + ', ' + email.split('@')[0];
+              const set = getSettings();
+              $('kzOsBiz').textContent = set.biz;
+              $('kzGreetBiz').textContent = set.biz;
+
+              const low = getProducts().filter(x => x.active !== false && x.stock != null && Number(x.stock) <= 5).length;
+              $('kzGreetAlerts').textContent = low + (low === 1 ? ' alert' : ' alerts');
+              const bdg = $('kzOsAlertBdg');
+              bdg.textContent = low > 9 ? '9+' : String(low);
+              bdg.classList.toggle('show', low > 0);
+
+              const today = now.toISOString().slice(0, 10);
+              const posToday = readJSON(POS_KEY, []).filter(x => String(x.date || '').slice(0, 10) === today);
+              const rev = posToday.reduce((s, x) => s + (Number(x.total) || 0), 0);
+              $('kzWRev').textContent = taka(rev);
+              $('kzWCnt').textContent = posToday.length + ' POS sales';
+            };
+
+            const renderLaunchpad = () => {
+              const q = ($('kzOsSearch').value || '').trim().toLowerCase();
+              const inst = getInstalled();
+              const low = getProducts().filter(x => x.active !== false && x.stock != null && Number(x.stock) <= 5).length;
+              const list = APPS.filter(a => inst.has(a.id) && (!q || a.name.toLowerCase().includes(q) || a.cat.toLowerCase().includes(q)));
+              $('kzOsGrid').innerHTML = list.map(a =>
+                '<button type="button" class="kz-app-tile" data-openapp="' + a.id + '">' +
+                  '<div class="kz-app-ico" style="background:' + a.bg + '">' + (ICONS[a.id] || ICONS.market) + '</div>' +
+                  (a.id === 'inventory' && low > 0 ? '<span class="kz-app-bdg">' + low + '</span>' : '') +
+                  '<span class="kz-app-lbl">' + esc(a.name) + '</span>' +
+                '</button>'
+              ).join('');
+            };
+
+            // ─── PURCHASE MANAGEMENT ────────────────────────────
+            const loadPOs = () => {
+              const x = readJSON(PO_KEY, null);
+              if (Array.isArray(x)) return x;
+              const seed = [{ id: 'PO-2026-0001', supplier: 'Dhaka Wholesale Hub', date: new Date().toISOString().slice(0, 10), status: 'Pending', paid: 0, items: [{ name: 'Wireless Earbuds', qty: 10, price: 450 }] }];
+              saveJSON(PO_KEY, seed); return seed;
+            };
+            let poFilter = 'all', poSel = 0;
+            const renderPurchase = () => {
+              const all = loadPOs();
+              const list = all.filter(o => poFilter === 'all' || o.status === poFilter);
+              if (poSel >= list.length) poSel = 0;
+              $('kzPoList').innerHTML = list.length ? list.map((o, i) => {
+                const tot = o.items.reduce((s, it) => s + it.qty * it.price, 0);
+                return '<button type="button" class="kz-po-row' + (i === poSel ? ' active' : '') + '" data-poi="' + i + '">' +
+                  '<div class="kz-po-rt"><span>' + esc(o.id) + '</span><span>' + taka(tot) + '</span></div>' +
+                  '<div class="kz-po-rs"><span>' + esc(o.supplier) + '</span><span>' + esc(o.status) + '</span></div></button>';
+              }).join('') : '<div style="padding:18px;text-align:center;color:#64748b;font-size:13px">No purchase orders.</div>';
+              const cur = list[poSel];
+              if (!cur) { $('kzPoDetail').innerHTML = '<div style="color:#64748b;padding:24px;text-align:center">Select or create a purchase order.</div>'; return; }
+              const tot = cur.items.reduce((s, it) => s + it.qty * it.price, 0);
+              const due = Math.max(0, tot - (Number(cur.paid) || 0));
+              const recPct = cur.status === 'Received' ? 100 : 0;
+              const realIdx = all.findIndex(x => x.id === cur.id);
+              $('kzPoDetail').innerHTML =
+                '<div class="kz-po-dhead"><div><b style="font-size:19px">' + esc(cur.id) + '</b> <span class="kz-po-st' + (cur.status==='Received'?' received':'') + '">' + esc(cur.status) + '</span><div style="font-size:12.5px;color:#64748b;margin-top:2px">Supplier: <b>' + esc(cur.supplier) + '</b> · ' + esc(cur.date) + '</div></div>' +
+                '<div class="kz-po-acts">' +
+                  (due > 0 ? '<button type="button" class="kz-po-btn pri" data-popay="' + realIdx + '">Mark Paid</button>' : '') +
+                  (cur.status !== 'Received' ? '<button type="button" class="kz-po-btn ok" data-porec="' + realIdx + '">Mark Received</button>' : '') +
+                  '<button type="button" class="kz-del-btn" data-podel="' + realIdx + '">Delete</button>' +
+                '</div></div>' +
+                '<div class="kz-po-kpis">' +
+                  '<div class="kz-po-kpi"><small>Total Amount</small><b>' + taka(tot) + '</b></div>' +
+                  '<div class="kz-po-kpi"><small>Paid / Due</small><b>' + taka(cur.paid) + '</b><div style="font-size:11px;color:#b45309">Due ' + taka(due) + '</div></div>' +
+                  '<div class="kz-po-kpi"><small>Items</small><b>' + cur.items.reduce((s,x)=>s+x.qty,0) + '</b></div>' +
+                  '<div class="kz-po-kpi"><small>Received</small><b>' + recPct + '%</b></div>' +
+                '</div>' +
+                '<div class="table-wrap"><table><thead><tr><th>Item</th><th>Ordered</th><th>Unit Price</th><th>Line Total</th></tr></thead><tbody>' +
+                  cur.items.map(it => '<tr><td><b>' + esc(it.name) + '</b></td><td>' + it.qty + '</td><td>' + taka(it.price) + '</td><td><b>' + taka(it.qty * it.price) + '</b></td></tr>').join('') +
+                '</tbody></table></div>';
+            };
+
+            // ─── APP MARKET ─────────────────────────────────────
+            let mktCat = 'All';
+            const renderMarket = () => {
+              const q = ($('kzMktSearch').value || '').trim().toLowerCase();
+              const inst = getInstalled();
+              const list = APPS.filter(a => (mktCat === 'All' || a.cat === mktCat) && (!q || a.name.toLowerCase().includes(q) || a.cat.toLowerCase().includes(q)));
+              $('kzMktGrid').innerHTML = list.map(a => {
+                const has = inst.has(a.id);
+                return '<div class="kz-mkt-card">' +
+                  '<div class="kz-mkt-top"><div class="kz-mkt-ico" style="background:' + a.bg + '">' + (ICONS[a.id] || ICONS.market) + '</div><div style="min-width:0"><b style="font-size:15px;display:block">' + esc(a.name) + '</b><span style="font-size:12px;color:#64748b">' + esc(a.cat) + ' · ' + (has ? 'active' : 'available') + '</span></div></div>' +
+                  '<div class="kz-mkt-bot"><span style="color:#059669;font-weight:800">' + (a.core ? 'CORE' : 'FREE') + '</span>' +
+                    (has ? (a.core ? '<button type="button" class="kz-mkt-inst" data-openapp="' + a.id + '">Open</button>' : '<div style="display:flex;gap:6px"><button type="button" class="kz-mkt-inst" data-openapp="' + a.id + '">Open</button><button type="button" class="kz-mkt-uninst" data-uninst="' + a.id + '">Uninstall</button></div>')
+                         : '<button type="button" class="kz-mkt-get" data-inst="' + a.id + '">↓ Get</button>') +
+                  '</div></div>';
+              }).join('');
+            };
+
+            // ─── ACCOUNTING ─────────────────────────────────────
+            const renderAccounting = () => {
+              const posRev = readJSON(POS_KEY, []).reduce((s, x) => s + (Number(x.total) || 0), 0);
+              const ordRev = getOrders().reduce((s, o) => s + (Number(o.total_amount ?? o.total ?? o.amount ?? 0) || 0), 0);
+              const income = posRev + ordRev;
+              const payroll = readJSON(HRM_KEY, []).reduce((s, x) => s + (Number(x.salary) || 0), 0);
+              const poExp = loadPOs().reduce((s, o) => s + (Number(o.paid) || 0), 0);
+              const exps = readJSON(EXP_KEY, []);
+              const misc = exps.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+              const totalExp = payroll + poExp + misc;
+              const net = income - totalExp;
+              $('kzAccKpis').innerHTML =
+                '<div class="kz-mkpi"><small>Total Income</small><b style="color:#047857">' + taka(income) + '</b></div>' +
+                '<div class="kz-mkpi"><small>PO &amp; Payroll</small><b>' + taka(payroll + poExp) + '</b></div>' +
+                '<div class="kz-mkpi"><small>Other Expenses</small><b style="color:#b45309">' + taka(misc) + '</b></div>' +
+                '<div class="kz-mkpi"><small>Net Profit</small><b style="color:' + (net >= 0 ? '#0d3b2e' : '#b91c1c') + '">' + taka(net) + '</b></div>';
+              $('kzAccRows').innerHTML = exps.length ? exps.map((e, i) =>
+                '<tr><td><b>' + esc(e.title) + '</b></td><td>' + esc(e.cat) + '</td><td>' + esc(e.date) + '</td><td><b>' + taka(e.amount) + '</b></td><td><button type="button" class="kz-del-btn" data-edel="' + i + '">Delete</button></td></tr>'
+              ).join('') : '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:20px">No custom expenses yet.</td></tr>';
+            };
+
+            // ─── NOTES ──────────────────────────────────────────
+            const renderNotes = () => {
+              const notes = readJSON(NOTES_KEY, []);
+              $('kzNotesGrid').innerHTML = notes.length ? notes.map((n, i) =>
+                '<div class="kz-note-card ' + esc(n.color || '') + '"><div style="display:flex;justify-content:space-between;align-items:center"><h4>' + esc(n.title) + '</h4><button type="button" class="kz-del-btn" data-ndel="' + i + '" style="height:24px;padding:0 7px">×</button></div><p>' + esc(n.body) + '</p></div>'
+              ).join('') : '<div style="grid-column:1/-1;text-align:center;color:#64748b;padding:24px;border:1px dashed #cbd5e1;border-radius:14px">No notes yet.</div>';
+            };
+
+            // ─── SETTINGS ───────────────────────────────────────
+            const applyWp = wp => {
+              document.body.classList.remove('kz-os-wp-aurora','kz-os-wp-emerald','kz-os-wp-slate');
+              document.body.classList.add('kz-os-wp-' + (wp || 'aurora'));
+              document.querySelectorAll('.kz-wp-btn').forEach(b => b.classList.toggle('active', b.dataset.wp === (wp || 'aurora')));
+            };
+            const renderSettings = () => {
+              const s = getSettings();
+              $('kzSetBiz').value = s.biz; $('kzSetPhone').value = s.phone;
+              $('kzSetAddr').value = s.address; $('kzSetFoot').value = s.footer;
+              applyWp(s.wp);
+            };
+
+            // ─── OS NAVIGATION ──────────────────────────────────
+            const EXTRA = {
+              purchase:   [purchaseView,   'Purchase management', renderPurchase],
+              market:     [marketView,     'Market',              renderMarket],
+              accounting: [accountingView, 'Accounting',          renderAccounting],
+              notes:      [notesView,      'Notes',               renderNotes],
+              settings:   [settingsView,   'Settings',            renderSettings],
+            };
+            const hideExtra = () => Object.values(EXTRA).forEach(([v]) => v.classList.add('hide'));
+            const setModeOS = (mode, activeId) => {
+              document.body.classList.add('kz-os-active');
+              document.body.classList.toggle('kz-os-launchpad', mode === 'launchpad');
+              document.body.classList.toggle('kz-os-inapp', mode === 'app');
+              document.querySelectorAll('.kz-dk-btn').forEach(b => b.classList.toggle('active', b.dataset.dk === (mode === 'launchpad' ? 'launchpad' : activeId)));
+            };
+            const goLaunchpad = () => {
+              hideExtra();
+              setModeOS('launchpad', 'launchpad');
+              $('kzOsTopTitle').textContent = '';
+              renderWidgets();
+              renderLaunchpad();
+            };
+            const openApp = id => {
+              if (id === 'launchpad') return goLaunchpad();
+              setModeOS('app', id);
+              const meta = APPS.find(a => a.id === id);
+              $('kzOsTopTitle').textContent = meta ? meta.name : id;
+              if (EXTRA[id]) {
+                document.querySelectorAll('.module-link').forEach(b => b.classList.toggle('active', b.dataset.module === id));
+                ['workspacePanel','overviewView','inventoryView','customersView','adsView','posView','hrmView','salesView','storeView'].forEach(vid => {
+                  const x = document.getElementById(vid); if (x) x.classList.add('hide');
+                });
+                hideExtra();
+                EXTRA[id][0].classList.remove('hide');
+                EXTRA[id][2]();
+              } else {
+                hideExtra();
+                const btn = nav.querySelector('[data-module="' + id + '"]');
+                if (btn) btn.click();
+              }
+            };
+
+            // Intercept sidebar clicks for extra views
+            nav.addEventListener('click', e => {
+              const b = e.target.closest('[data-module]');
+              if (!b) return;
+              const id = b.dataset.module;
+              if (EXTRA[id]) {
+                e.stopImmediatePropagation();
+                openApp(id);
+              } else {
+                hideExtra();
+                setModeOS('app', id);
+                const meta = APPS.find(a => a.id === id);
+                $('kzOsTopTitle').textContent = meta ? meta.name : id;
+              }
+            }, true);
+
+            // Click delegation
+            osHome.addEventListener('click', e => { const t = e.target.closest('[data-openapp]'); if (t) openApp(t.dataset.openapp); });
+            $('kzOsSearch').addEventListener('input', renderLaunchpad);
+            dock.addEventListener('click', e => { const b = e.target.closest('[data-dk]'); if (b) openApp(b.dataset.dk); });
+            $('kzOsBack').addEventListener('click', goLaunchpad);
+            $('kzOsHomeBtn').addEventListener('click', goLaunchpad);
+            $('kzOsDockHome').addEventListener('click', goLaunchpad);
+            $('kzOsOpenMkt').addEventListener('click', () => openApp('market'));
+            $('kzOsAlerts').addEventListener('click', () => openApp('inventory'));
+            $('kzOsAiBtn').addEventListener('click', () => document.getElementById('klynzo-business-ai-launch')?.click());
+            $('kzOsLogout').addEventListener('click', () => document.getElementById('logoutBtn')?.click());
+
+            // Purchase events
+            $('kzPoToggleNew').addEventListener('click', () => $('kzPoForm').classList.toggle('hide'));
+            $('kzPoForm').addEventListener('submit', e => {
+              e.preventDefault();
+              const fd = new FormData(e.target);
+              const all = loadPOs();
+              const id = 'PO-' + new Date().getFullYear() + '-' + String(all.length + 1).padStart(4, '0');
+              all.unshift({ id, supplier: String(fd.get('supplier')).trim(), date: new Date().toISOString().slice(0,10), status: 'Pending', paid: 0, items: [{ name: String(fd.get('item')).trim(), qty: Number(fd.get('qty')) || 1, price: Number(fd.get('price')) || 0 }] });
+              saveJSON(PO_KEY, all); e.target.reset(); $('kzPoForm').classList.add('hide'); poFilter = 'all'; poSel = 0; renderPurchase();
+            });
+            $('kzPoTabs').addEventListener('click', e => { const b = e.target.closest('[data-pof]'); if (!b) return; poFilter = b.dataset.pof; poSel = 0; $('kzPoTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b)); renderPurchase(); });
+            $('kzPoList').addEventListener('click', e => { const b = e.target.closest('[data-poi]'); if (!b) return; poSel = Number(b.dataset.poi); renderPurchase(); });
+            $('kzPoDetail').addEventListener('click', e => {
+              const all = loadPOs();
+              const pay = e.target.closest('[data-popay]');
+              if (pay) { const o = all[Number(pay.dataset.popay)]; if (o) { o.paid = o.items.reduce((s,it)=>s+it.qty*it.price,0); saveJSON(PO_KEY, all); renderPurchase(); } return; }
+              const rec = e.target.closest('[data-porec]');
+              if (rec) { const o = all[Number(rec.dataset.porec)]; if (o) { o.status = 'Received'; saveJSON(PO_KEY, all); renderPurchase(); } return; }
+              const del = e.target.closest('[data-podel]');
+              if (del) { all.splice(Number(del.dataset.podel), 1); saveJSON(PO_KEY, all); poSel = 0; renderPurchase(); }
+            });
+
+            // Market events
+            $('kzMktCats').addEventListener('click', e => { const b = e.target.closest('[data-mc]'); if (!b) return; mktCat = b.dataset.mc; $('kzMktCats').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b)); renderMarket(); });
+            $('kzMktSearch').addEventListener('input', renderMarket);
+            marketView.addEventListener('click', e => {
+              const op = e.target.closest('[data-openapp]'); if (op) return openApp(op.dataset.openapp);
+              const ins = e.target.closest('[data-inst]');
+              if (ins) { const s = getInstalled(); s.add(ins.dataset.inst); saveInstalled(s); renderMarket(); return; }
+              const un = e.target.closest('[data-uninst]');
+              if (un) { const s = getInstalled(); s.delete(un.dataset.uninst); saveInstalled(s); renderMarket(); }
+            });
+
+            // Accounting events
+            $('kzAccForm').addEventListener('submit', e => {
+              e.preventDefault(); const fd = new FormData(e.target); const exps = readJSON(EXP_KEY, []);
+              exps.unshift({ title: String(fd.get('title')).trim(), cat: String(fd.get('cat')), amount: Number(fd.get('amount')) || 0, date: new Date().toISOString().slice(0,10) });
+              saveJSON(EXP_KEY, exps); e.target.reset(); renderAccounting();
+            });
+            $('kzAccRows').addEventListener('click', e => {
+              const d = e.target.closest('[data-edel]'); if (!d) return;
+              const exps = readJSON(EXP_KEY, []); exps.splice(Number(d.dataset.edel), 1); saveJSON(EXP_KEY, exps); renderAccounting();
+            });
+
+            // Notes events
+            $('kzNoteForm').addEventListener('submit', e => {
+              e.preventDefault(); const fd = new FormData(e.target); const notes = readJSON(NOTES_KEY, []);
+              notes.unshift({ title: String(fd.get('title')).trim(), body: String(fd.get('body')).trim(), color: String(fd.get('color') || '') });
+              saveJSON(NOTES_KEY, notes); e.target.reset(); renderNotes();
+            });
+            $('kzNotesGrid').addEventListener('click', e => {
+              const d = e.target.closest('[data-ndel]'); if (!d) return;
+              const notes = readJSON(NOTES_KEY, []); notes.splice(Number(d.dataset.ndel), 1); saveJSON(NOTES_KEY, notes); renderNotes();
+            });
+
+            // Settings events
+            $('kzSetForm').addEventListener('submit', e => {
+              e.preventDefault(); const cur = getSettings();
+              saveJSON(SET_KEY, { ...cur, biz: $('kzSetBiz').value.trim() || 'Klynzo', phone: $('kzSetPhone').value.trim(), address: $('kzSetAddr').value.trim(), footer: $('kzSetFoot').value.trim() });
+              renderWidgets();
+            });
+            $('kzWpGrid').addEventListener('click', e => {
+              const b = e.target.closest('[data-wp]'); if (!b) return;
+              saveJSON(SET_KEY, { ...getSettings(), wp: b.dataset.wp }); applyWp(b.dataset.wp);
+            });
+
+            // Enhance POS Receipt with scannable-style inline SVG barcode & business settings
+            const injectBarcode = () => {
+              const body = document.getElementById('kzRcptBody');
+              if (!body || body.querySelector('.kz-rcpt-barcode')) return;
+              const meta = body.querySelector('.kz-rcpt-meta')?.textContent || '';
+              const m = meta.match(/KZ-[A-Z0-9]+/);
+              const code = m ? m[0] : 'KZ-SALE';
+              let bars = '', x = 0;
+              for (let i = 0; i < code.length; i++) {
+                const c = code.charCodeAt(i);
+                for (let k = 0; k < 5; k++) {
+                  const w = ((c >> k) & 1) ? 3 : 1.5;
+                  if (k % 2 === 0) bars += '<rect x="' + x + '" y="0" width="' + w + '" height="40" fill="#111827"/>';
+                  x += w + 1.5;
+                }
+              }
+              const ft = body.querySelector('.kz-rcpt-ft');
+              const bc = document.createElement('div');
+              bc.className = 'kz-rcpt-barcode';
+              bc.innerHTML = '<svg viewBox="0 0 ' + Math.max(80, x) + ' 40" preserveAspectRatio="none">' + bars + '</svg><span>' + esc(code) + '</span>';
+              if (ft) body.insertBefore(bc, ft); else body.appendChild(bc);
+            };
+            const rcptModal = document.getElementById('kzPosModal');
+            if (rcptModal) new MutationObserver(injectBarcode).observe(rcptModal, { attributes: true, childList: true, subtree: true });
+
+            // Activate OS mode automatically when #portalView becomes visible
+            const syncPortalState = () => {
+              const vis = !portal.classList.contains('hide');
+              if (vis) {
+                if (!document.body.classList.contains('kz-os-active')) {
+                  applyWp(getSettings().wp);
+                  goLaunchpad();
+                } else {
+                  renderWidgets();
+                }
+              } else {
+                document.body.classList.remove('kz-os-active','kz-os-launchpad','kz-os-inapp','kz-os-wp-aurora','kz-os-wp-emerald','kz-os-wp-slate');
+              }
+            };
+            new MutationObserver(syncPortalState).observe(portal, { attributes: true, attributeFilter: ['class'] });
+            syncPortalState();
+          })();
+          </script>
+          """
+          if 'id="klynzo-erp-os"' not in html:
+              if "</body>" not in html:
+                  raise SystemExit("Could not find </body> for ERP OS")
+              html = html.replace("</body>", os_block + "</body>", 1)
+          p.write_text(html, encoding="utf-8")
+          PY
       - name: Put App Install inside About
         shell: bash
         run: |
