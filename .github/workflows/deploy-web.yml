@@ -120,7 +120,8 @@ jobs:
           style = r"""
           <style id="erp-visual-polish">
           #portalView{--erp-accent:#4f46e5}
-          body{background:radial-gradient(900px 420px at 100% -5%,#e7e5ff,transparent 70%),radial-gradient(700px 380px at -10% 10%,#dff3ff,transparent 70%),#f6f7fb!important}
+          html{min-height:100%}
+          body{min-height:100dvh;background:radial-gradient(960px 460px at 90% -8%,rgba(15,92,70,.10),transparent 66%),radial-gradient(740px 400px at -6% 108%,rgba(200,162,88,.14),transparent 62%),#f5f4ee!important;background-attachment:fixed!important}
           #portalView .intro{padding:24px 26px!important;margin-bottom:18px;border-radius:22px;background:linear-gradient(115deg,#111a3a,#312e81 55%,#0874df);color:#fff;box-shadow:0 18px 40px -22px #1e1b6b}
           #portalView .intro h1,#portalView .intro .eyebrow,#portalView .intro p{color:#fff}#portalView .intro p,#portalView .intro .eyebrow{opacity:.82}
           #portalView .identity{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.25)!important;color:#fff;overflow-wrap:anywhere}
@@ -135,12 +136,202 @@ jobs:
           #portalView .module-link.active{background:linear-gradient(100deg,#4f46e5,#0874df)!important;color:#fff;box-shadow:0 8px 18px -10px #4f46e5!important}
           #portalView .sidebar-label,#portalView .sidebar-foot{color:#8f9bc4}
           #portalView .erp-content>.panel{box-shadow:0 18px 40px -30px #1e2a5a}
-          #loginView{border:0;border-top:5px solid #4f46e5;box-shadow:0 30px 60px -34px #1e2a5a;padding:28px}
+          /* Klynzo Editorial Luxury ERP Login (fixes chipped top border & palette mismatch) */
+          #loginView{
+            max-width:920px!important;
+            margin:clamp(22px,6vh,58px) auto!important;
+            padding:0!important;
+            border:1px solid rgba(18,22,20,.08)!important;
+            border-radius:28px!important;
+            background:#fff!important;
+            box-shadow:0 1px 2px rgba(18,22,20,.04),0 30px 70px -28px rgba(13,59,46,.24)!important;
+            overflow:hidden;
+            display:grid;
+            grid-template-columns:1.05fr 1fr;
+          }
+          #loginView.hide{display:none!important}
+          .kz-erp-brand{
+            position:relative;
+            isolation:isolate;
+            overflow:hidden;
+            display:flex;
+            flex-direction:column;
+            justify-content:space-between;
+            padding:38px 36px;
+            color:#f7f6f2;
+            background:linear-gradient(148deg,#061d17 0%,#0d3b2e 54%,#155b45 100%);
+          }
+          .kz-erp-brand::before{
+            content:"";
+            position:absolute;
+            top:-110px;
+            right:-90px;
+            width:290px;
+            height:290px;
+            border-radius:50%;
+            background:radial-gradient(circle,rgba(200,162,88,.30),transparent 66%);
+            z-index:-1;
+            pointer-events:none;
+          }
+          .kz-erp-brand::after{
+            content:"";
+            position:absolute;
+            left:-70px;
+            bottom:-90px;
+            width:250px;
+            height:250px;
+            border-radius:50%;
+            border:1px solid rgba(255,255,255,.10);
+            box-shadow:0 0 0 42px rgba(255,255,255,.03);
+            z-index:-1;
+            pointer-events:none;
+          }
+          .kz-erp-mark{display:flex;align-items:center;gap:11px;font-size:21px;font-weight:800;letter-spacing:-.04em}
+          .kz-erp-mark img{width:40px;height:40px;border-radius:12px;box-shadow:0 10px 22px -8px rgba(0,0,0,.4)}
+          .kz-erp-mark span{color:#d4b16a;font-weight:600;font-size:15px;letter-spacing:.02em}
+          .kz-erp-hero{margin:34px 0 28px}
+          .kz-erp-hero h3{margin:0 0 10px;font-size:clamp(24px,2.8vw,31px);line-height:1.12;letter-spacing:-.04em;font-weight:800;color:#fff}
+          .kz-erp-hero p{margin:0;font-size:14px;line-height:1.58;color:rgba(247,246,242,.78)}
+          .kz-erp-perks{display:grid;gap:11px;margin:0;padding:0;list-style:none}
+          .kz-erp-perks li{display:flex;align-items:center;gap:10px;font-size:13.5px;color:rgba(247,246,242,.90)}
+          .kz-erp-perks i{width:22px;height:22px;flex:none;display:grid;place-items:center;border-radius:999px;background:rgba(52,211,153,.18);color:#6ee7b7;font-style:normal;font-size:12px;font-weight:800}
+          .kz-erp-formpane{padding:38px 36px 34px;display:flex;flex-direction:column;justify-content:center}
+          #loginView .eyebrow{color:#0f5c46!important;font-weight:750;letter-spacing:.12em;font-size:11px;margin-bottom:6px}
+          #loginView h2{margin:0 0 6px!important;font-size:27px;font-weight:800;letter-spacing:-.04em;color:#111513}
+          #loginView .kz-erp-formpane>p{color:#5a635d!important;font-size:13.5px;line-height:1.5;margin:0 0 20px!important}
+          #loginView .form{gap:13px!important}
+          #loginView .field{font-size:12.5px!important;font-weight:650;color:#2c3531!important;gap:6px!important}
+          #loginView .field input{
+            height:46px;
+            padding:0 14px!important;
+            border:1.5px solid rgba(18,22,20,.10)!important;
+            border-radius:13px!important;
+            background:#f5f4ee!important;
+            color:#111513!important;
+            font-size:14.5px;
+            transition:background .16s ease,border-color .16s ease,box-shadow .16s ease;
+          }
+          #loginView .field input:focus{
+            background:#fff!important;
+            border-color:#0f5c46!important;
+            outline:0!important;
+            box-shadow:0 0 0 3px rgba(15,92,70,.14)!important;
+          }
+          .kz-pw-wrap{position:relative;display:block}
+          .kz-pw-wrap input{padding-right:44px!important;width:100%;box-sizing:border-box}
+          .kz-pw-eye{
+            position:absolute;
+            right:6px;
+            top:50%;
+            transform:translateY(-50%);
+            width:34px;
+            height:34px;
+            border:0;
+            border-radius:9px;
+            background:transparent;
+            color:#5a635d;
+            display:grid;
+            place-items:center;
+            cursor:pointer;
+            transition:background .14s ease,color .14s ease;
+          }
+          .kz-pw-eye:hover{background:rgba(18,22,20,.06);color:#111513}
+          #loginView .note{min-height:0!important;font-size:13px;border-radius:11px}
+          #loginView .note:not(:empty){padding:9px 12px;background:#eef5f2;color:#0d3b2e;border:1px solid rgba(15,92,70,.14)}
+          #loginView .note.error{background:#fef2f2!important;color:#b91c1c!important;border-color:#fecaca!important}
+          #authSubmit{
+            min-height:46px!important;
+            border:0!important;
+            border-radius:13px!important;
+            background:linear-gradient(125deg,#0b2e24,#135843)!important;
+            color:#fff!important;
+            font-weight:750!important;
+            font-size:14.5px!important;
+            letter-spacing:-.01em;
+            box-shadow:0 12px 26px -12px rgba(13,59,46,.72)!important;
+            transition:transform .16s ease,filter .16s ease!important;
+            cursor:pointer;
+          }
+          #authSubmit:hover{filter:brightness(1.06);transform:translateY(-1px)}
+          #authSubmit:disabled{opacity:.6;transform:none;cursor:not-allowed}
+          #authToggle{
+            min-height:44px!important;
+            margin-top:12px!important;
+            border:1.5px solid rgba(18,22,20,.10)!important;
+            border-radius:13px!important;
+            background:#fff!important;
+            color:#111513!important;
+            font-weight:650!important;
+            font-size:13.5px!important;
+            cursor:pointer;
+            transition:background .15s ease,border-color .15s ease!important;
+          }
+          #authToggle:hover{background:#f5f4ee!important;border-color:rgba(15,92,70,.28)!important}
+          #loginView .kz-erp-formpane>p.sub{margin:16px 0 0!important;font-size:12.5px!important;color:#6c7570!important;text-align:center;line-height:1.45}
+          @media(max-width:859px){
+            #loginView{grid-template-columns:1fr;max-width:440px!important;margin:18px auto 28px!important;border-radius:24px!important}
+            .kz-erp-brand{padding:24px 24px 22px}
+            .kz-erp-hero{margin:18px 0 0}
+            .kz-erp-hero h3{font-size:21px;margin-bottom:4px}
+            .kz-erp-perks{display:none}
+            .kz-erp-formpane{padding:26px 22px 24px}
+          }
           </style>
+          """
+          login_js = r"""
+          <script id="erp-login-ui-enhance">
+          (() => {
+            const view = document.getElementById('loginView');
+            if (!view || view.dataset.kzEnhanced) return;
+            view.dataset.kzEnhanced = '1';
+            // Wrap existing form content cleanly without altering any IDs or listeners
+            const formPane = document.createElement('div');
+            formPane.className = 'kz-erp-formpane';
+            while (view.firstChild) formPane.appendChild(view.firstChild);
+            const brand = document.createElement('div');
+            brand.className = 'kz-erp-brand';
+            brand.innerHTML =
+              '<div class="kz-erp-mark"><img src="assets/icons/klynzo-192.svg" alt="Klynzo"><div>Klynzo <span>ERP</span></div></div>' +
+              '<div class="kz-erp-hero"><h3>Run your store from one calm workspace.</h3><p>Products, inventory, orders, and executive Business AI built for Klynzo sellers.</p></div>' +
+              '<ul class="kz-erp-perks"><li><i>✓</i>Real-time product &amp; stock control</li><li><i>✓</i>Instant order &amp; delivery tracking</li><li><i>✓</i>Admin-only ERP Business AI insights</li></ul>';
+            view.append(brand, formPane);
+            // Helpful placeholders
+            const email = view.querySelector('input[type="email"]');
+            if (email && !email.placeholder) email.placeholder = 'seller@klynzo.com';
+            const nameInput = view.querySelector('input[name="name"]');
+            if (nameInput && !nameInput.placeholder) nameInput.placeholder = 'Your business or store name';
+            // Show/hide password toggle
+            const pw = view.querySelector('input[type="password"]');
+            if (pw) {
+              if (!pw.placeholder) pw.placeholder = '••••••••';
+              const wrap = document.createElement('span');
+              wrap.className = 'kz-pw-wrap';
+              pw.parentNode.insertBefore(wrap, pw);
+              wrap.appendChild(pw);
+              const eye = document.createElement('button');
+              eye.type = 'button';
+              eye.className = 'kz-pw-eye';
+              eye.setAttribute('aria-label', 'Show password');
+              const eyeSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+              const offSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-6.5 0-10-7-10-7a18 18 0 0 1 5.1-5.9"/><path d="M9.9 5.2A9.7 9.7 0 0 1 12 5c6.5 0 10 7 10 7a18.2 18.2 0 0 1-2.2 3.2"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+              eye.innerHTML = eyeSvg;
+              eye.addEventListener('click', () => {
+                const show = pw.type === 'password';
+                pw.type = show ? 'text' : 'password';
+                eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+                eye.innerHTML = show ? offSvg : eyeSvg;
+              });
+              wrap.appendChild(eye);
+            }
+          })();
+          </script>
           """
           # English digits across the ERP
           html = html.replace('toLocaleString("bn-BD")', 'toLocaleString("en-BD")')
-          p.write_text(html.replace("</head>", style + "</head>", 1), encoding="utf-8")
+          html = html.replace("</head>", style + "</head>", 1)
+          if 'id="erp-login-ui-enhance"' not in html:
+              html = html.replace("</body>", login_js + "</body>", 1)
+          p.write_text(html, encoding="utf-8")
           PY
       - name: Fix ERP product list layout
         shell: bash
@@ -1655,15 +1846,219 @@ jobs:
             .split{border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
             .prof{margin:16px 24px 0;border-radius:24px;padding:28px 30px}
           }
+          /* Editorial Luxury Storefront Login (#/login) — fixes flush-against-header bug */
+          .hrow .price{font-size:15px;gap:5px;flex-wrap:nowrap;white-space:nowrap}
+          .page:has(#af){
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            padding:clamp(24px,5vh,52px) 14px calc(120px + var(--bot))!important;
+          }
+          .page:has(#af)>.sec{
+            width:100%;
+            max-width:440px;
+            margin:0 auto!important;
+            padding:32px 26px 26px!important;
+            border-radius:28px!important;
+            border:1px solid var(--line)!important;
+            background:var(--surface)!important;
+            box-shadow:0 1px 2px rgba(18,22,20,.04),0 28px 66px -28px rgba(13,59,46,.24)!important;
+            animation:kzFadeUp .45s cubic-bezier(.16,1,.3,1) both;
+          }
+          .page:has(#af)>.sec>div:first-child{
+            margin-bottom:6px!important;
+            letter-spacing:-.045em;
+          }
+          .kz-login-sub{
+            text-align:center;
+            color:var(--muted);
+            font-size:13.5px;
+            line-height:1.45;
+            margin:0 0 22px;
+          }
+          #af{display:grid;gap:13px}
+          #af .field{
+            margin:0!important;
+            font-size:12.5px;
+            font-weight:650;
+            color:var(--ink);
+            display:grid;
+            gap:6px;
+          }
+          #af .field input{
+            height:46px;
+            margin:0!important;
+            padding:0 14px;
+            font-size:14.5px;
+            font-weight:500;
+            border-radius:14px;
+            background:var(--chip);
+            border:1.5px solid var(--line);
+            color:var(--ink);
+          }
+          #af .field input:focus{
+            background:var(--surface);
+            border-color:var(--accent);
+            box-shadow:var(--ring);
+            outline:0;
+          }
+          .kz-pw-wrap{position:relative;display:block}
+          .kz-pw-wrap input{padding-right:44px!important;width:100%;box-sizing:border-box}
+          .kz-pw-eye{
+            position:absolute;
+            right:6px;
+            top:50%;
+            transform:translateY(-50%);
+            width:34px;
+            height:34px;
+            border:0;
+            border-radius:10px;
+            background:transparent;
+            color:var(--muted);
+            display:grid;
+            place-items:center;
+            cursor:pointer;
+            transition:background .14s ease,color .14s ease;
+          }
+          .kz-pw-eye:hover{background:rgba(18,22,20,.06);color:var(--ink)}
+          :root[data-theme=dark] .kz-pw-eye:hover{background:rgba(255,255,255,.08)}
+          #aerr{margin:0!important;min-height:0!important;font-size:13px;border-radius:12px}
+          #aerr:not(:empty){
+            padding:9px 12px;
+            background:rgba(201,54,59,.08);
+            color:var(--danger);
+            border:1px solid rgba(201,54,59,.2);
+          }
+          #asub{
+            height:48px;
+            margin-top:2px;
+            border-radius:14px;
+            font-size:15px;
+            font-weight:750;
+          }
+          .kz-login-div{
+            display:flex!important;
+            align-items:center;
+            gap:12px;
+            margin:16px 0 12px!important;
+            color:var(--muted);
+            font-size:12.5px;
+            font-weight:600;
+          }
+          .kz-login-div::before,.kz-login-div::after{
+            content:"";
+            flex:1;
+            height:1px;
+            background:var(--line);
+          }
+          [data-act="google"]{
+            height:46px;
+            display:flex!important;
+            align-items:center;
+            justify-content:center;
+            gap:10px;
+            border-radius:14px;
+            font-size:14px;
+            font-weight:650;
+            background:var(--surface);
+            border:1.5px solid var(--line);
+            color:var(--ink);
+            box-shadow:0 2px 10px -6px rgba(18,22,20,.14);
+          }
+          [data-act="google"]:hover{
+            background:var(--chip);
+            border-color:color-mix(in srgb,var(--accent) 26%,var(--line));
+          }
+          [data-act="toggleauth"]{
+            margin:16px auto 0!important;
+            padding:8px 16px!important;
+            background:transparent!important;
+            border:0!important;
+            color:var(--accent)!important;
+            font-size:13.5px!important;
+            font-weight:700!important;
+            box-shadow:none!important;
+          }
+          [data-act="toggleauth"]:hover{
+            background:rgba(15,92,70,.08)!important;
+            transform:none!important;
+          }
+          :root[data-theme=dark] [data-act="toggleauth"]:hover{
+            background:rgba(52,211,153,.12)!important;
+          }
+
           @media(prefers-reduced-motion:reduce){
-            .banner,.trust,.page:has(.banner) .sec,.card,.cat,.cat i,.kzai-inline,.pic,.pic::after,.pic img,.cd::before,.slide .cta,.slide .cta::after,.dots i,.wish,.qa,.btn{transition:none!important;animation:none!important}
+            .banner,.trust,.page:has(.banner) .sec,.card,.cat,.cat i,.kzai-inline,.pic,.pic::after,.pic img,.cd::before,.slide .cta,.slide .cta::after,.dots i,.wish,.qa,.btn,.page:has(#af)>.sec{transition:none!important;animation:none!important}
           }
           </style>
+          """
+          login_enhance = r"""
+          <script id="klynzo-login-ui-enhance">
+          (() => {
+            const gSvg = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46c-.28 1.5-1.12 2.77-2.39 3.62v3.01h3.87c2.26-2.08 3.56-5.15 3.56-8.84Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.87-3.01c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 0 1 4.89 12c0-.79.14-1.56.38-2.28v-3.1H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.38l4-3.1Z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.62l4 3.1c.95-2.85 3.6-4.95 6.73-4.95Z"/></svg>';
+            const eyeSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+            const offSvg = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-6.5 0-10-7-10-7a18 18 0 0 1 5.1-5.9"/><path d="M9.9 5.2A9.7 9.7 0 0 1 12 5c6.5 0 10 7 10 7a18.2 18.2 0 0 1-2.2 3.2"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+            const enhance = () => {
+              const form = document.getElementById('af');
+              if (!form || form.dataset.kzEnhanced) return;
+              form.dataset.kzEnhanced = '1';
+              const card = form.closest('.sec');
+              const isSignup = Boolean(form.querySelector('input[name="name"]'));
+              if (card && !card.querySelector('.kz-login-sub')) {
+                const sub = document.createElement('p');
+                sub.className = 'kz-login-sub';
+                sub.textContent = isSignup
+                  ? 'Create your Klynzo account to track orders & save favorites.'
+                  : 'Welcome back — sign in to continue shopping on Klynzo.';
+                form.parentNode.insertBefore(sub, form);
+              }
+              const nameEl = form.querySelector('input[name="name"]');
+              if (nameEl && !nameEl.placeholder) nameEl.placeholder = 'Your full name';
+              const emailEl = form.querySelector('input[name="email"]');
+              if (emailEl && !emailEl.placeholder) emailEl.placeholder = 'you@example.com';
+              const pw = form.querySelector('input[name="password"]');
+              if (pw && !pw.closest('.kz-pw-wrap')) {
+                if (!pw.placeholder) pw.placeholder = '••••••••';
+                const wrap = document.createElement('span');
+                wrap.className = 'kz-pw-wrap';
+                pw.parentNode.insertBefore(wrap, pw);
+                wrap.appendChild(pw);
+                const eye = document.createElement('button');
+                eye.type = 'button';
+                eye.className = 'kz-pw-eye';
+                eye.setAttribute('aria-label', 'Show password');
+                eye.innerHTML = eyeSvg;
+                eye.addEventListener('click', () => {
+                  const show = pw.type === 'password';
+                  pw.type = show ? 'text' : 'password';
+                  eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+                  eye.innerHTML = show ? offSvg : eyeSvg;
+                });
+                wrap.appendChild(eye);
+              }
+              const gBtn = card?.querySelector('[data-act="google"]');
+              if (gBtn) {
+                const prev = gBtn.previousElementSibling;
+                if (prev && prev.tagName === 'DIV' && !prev.classList.contains('kz-login-div')) {
+                  prev.classList.add('kz-login-div');
+                }
+                if (!gBtn.querySelector('svg')) {
+                  gBtn.insertAdjacentHTML('afterbegin', gSvg);
+                }
+              }
+            };
+            new MutationObserver(enhance).observe(document.documentElement, {childList:true,subtree:true});
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enhance);
+            else enhance();
+          })();
+          </script>
           """
           if 'id="klynzo-editorial-luxury-ui"' not in html:
               if "</head>" not in html:
                   raise SystemExit("index.html has no closing head tag")
               html = html.replace("</head>", head_assets + "</head>", 1)
+          if 'id="klynzo-login-ui-enhance"' not in html and "</body>" in html:
+              html = html.replace("</body>", login_enhance + "</body>", 1)
           p.write_text(html, encoding="utf-8")
           PY
       - uses: actions/setup-node@v4
