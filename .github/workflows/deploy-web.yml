@@ -776,6 +776,11 @@ jobs:
           .klynzo-ai-vlang.active{background:#10b981;color:#042016}
           .klynzo-ai-vopt{height:34px;padding:0 12px;border:1px solid rgba(255,255,255,.10);border-radius:999px;background:rgba(255,255,255,.04);color:#c3d3cb;font-family:inherit;font-size:12px;font-weight:650;line-height:1;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .15s,border-color .15s,color .15s}
           .klynzo-ai-vopt.active{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.48);color:#6ee7b7}
+          #klynzo-ai-voice-pick-row{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;width:100%;max-width:340px}
+          #klynzo-ai-voice-select{flex:1;min-width:0;height:34px;padding:0 12px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:#151d1a;color:#dce8e2;font-family:inherit;font-size:12px;font-weight:600;outline:0;cursor:pointer}
+          #klynzo-ai-voice-select:focus{border-color:#34d399;box-shadow:0 0 0 2px rgba(52,211,153,.18)}
+          #klynzo-ai-voice-test{height:34px;padding:0 12px;flex:none;border:1px solid rgba(52,211,153,.35);border-radius:999px;background:rgba(52,211,153,.12);color:#6ee7b7;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .15s}
+          #klynzo-ai-voice-test:hover{background:rgba(52,211,153,.22)}
           #klynzo-ai-voice-transcript{max-width:440px;width:100%;max-height:140px;min-height:46px;margin:14px 0 12px;padding:0 8px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:14.5px;color:#d6e2dc}
           #klynzo-ai-voice-products{display:flex;gap:9px;width:100%;max-width:440px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:8px;scrollbar-width:none}
           #klynzo-ai-voice-products:empty{display:none}
@@ -846,6 +851,10 @@ jobs:
                 <button id="klynzo-ai-auto-listen" class="klynzo-ai-vopt" type="button" aria-pressed="true" title="Automatically listen again after AI finishes speaking">⟳ Auto-listen</button>
                 <button id="klynzo-ai-speech-rate" class="klynzo-ai-vopt" type="button" title="Change reply speaking speed">1× speed</button>
               </div>
+              <div id="klynzo-ai-voice-pick-row">
+                <select id="klynzo-ai-voice-select" aria-label="Choose AI voice"><option value="">Voice: Auto (Best natural)</option></select>
+                <button id="klynzo-ai-voice-test" type="button" title="Preview selected voice">▶ Test</button>
+              </div>
               <div id="klynzo-ai-voice-transcript">Tap the mic or orb and start talking. Klynzo AI will reply aloud.</div>
               <div id="klynzo-ai-voice-products"></div>
               <div id="klynzo-ai-voice-controls">
@@ -863,14 +872,15 @@ jobs:
           (() => {
             const $=id=>document.getElementById(id),launch=$('klynzo-ai-launch'),panel=$('klynzo-ai-panel'),form=$('klynzo-ai-form'),input=$('klynzo-ai-input'),messages=$('klynzo-ai-messages'),send=$('klynzo-ai-send'),voice=$('klynzo-ai-voice'),voiceView=$('klynzo-ai-voiceview'),voiceMic=$('klynzo-ai-voice-mic'),voiceStatus=$('klynzo-ai-voice-status'),voiceTranscript=$('klynzo-ai-voice-transcript'),voiceProducts=$('klynzo-ai-voice-products'),voiceWave=$('klynzo-ai-wave'),bottom=$('klynzo-ai-bottom'),welcome=$('klynzo-ai-welcome');
             if(!launch||!panel||!form)return;
-            const STORE='klynzo-ai-chat-v1',VOICE_KEY='klynzo-ai-voice-lang',AUTO_KEY='klynzo-ai-auto-listen',RATE_KEY='klynzo-ai-speech-rate',MAX_AGE=7*864e5;
-            const newBtn=$('klynzo-ai-new'),voiceOrb=$('klynzo-ai-orb'),voiceLangBar=$('klynzo-ai-voice-lang'),autoBtn=$('klynzo-ai-auto-listen'),rateBtn=$('klynzo-ai-speech-rate');
+            const STORE='klynzo-ai-chat-v1',VOICE_KEY='klynzo-ai-voice-lang',VOICE_URI_KEY='klynzo-ai-voice-uri',AUTO_KEY='klynzo-ai-auto-listen',RATE_KEY='klynzo-ai-speech-rate',MAX_AGE=7*864e5;
+            const newBtn=$('klynzo-ai-new'),voiceOrb=$('klynzo-ai-orb'),voiceLangBar=$('klynzo-ai-voice-lang'),autoBtn=$('klynzo-ai-auto-listen'),rateBtn=$('klynzo-ai-speech-rate'),voiceSelect=$('klynzo-ai-voice-select'),voiceTest=$('klynzo-ai-voice-test');
             const reduceMotion=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
             const RATES=[0.85,1,1.2];
             let history=[],log=[],gen=0,typingTimer=null,lastUserMsg='';
-            let recognition=null,voiceMode=false,listening=false,speaking=false,thinking=false,seconds=0,speechGen=0,speakDelayTimer=null,autoListenTimer=null,cachedVoices=[],voiceLang='bn-BD',autoListen=true,speechRate=1;
+            let recognition=null,voiceMode=false,listening=false,speaking=false,thinking=false,seconds=0,speechGen=0,speakDelayTimer=null,autoListenTimer=null,cachedVoices=[],voiceLang='bn-BD',selectedVoiceURI='',autoListen=true,speechRate=1;
             try{
               const vl=localStorage.getItem(VOICE_KEY);if(vl==='en-US'||vl==='bn-BD')voiceLang=vl;
+              const vu=localStorage.getItem(VOICE_URI_KEY);if(vu)selectedVoiceURI=vu;
               const al=localStorage.getItem(AUTO_KEY);if(al==='0')autoListen=false;
               const sr=parseFloat(localStorage.getItem(RATE_KEY)||'1');if(RATES.includes(sr))speechRate=sr;
             }catch(e){}
@@ -883,14 +893,46 @@ jobs:
             const setVoiceVisual=state=>{
               [voiceOrb,voiceWave].forEach(node=>{if(!node)return;node.classList.remove('listening','thinking','speaking');if(state)node.classList.add(state)});
             };
-            const refreshVoices=()=>{if('speechSynthesis' in window){try{cachedVoices=window.speechSynthesis.getVoices()||[]}catch(e){cachedVoices=[]}}};
+            const voiceQuality=/google|natural|neural|microsoft|samantha|aria|sonia|online|enhanced/i;
+            const populateVoiceSelect=()=>{
+              if(!voiceSelect)return;
+              const ranked=cachedVoices.filter(v=>/^(bn|en)/i.test(String(v.lang||''))).sort((a,b)=>{
+                const ab=/^bn/i.test(a.lang)?0:1,bb=/^bn/i.test(b.lang)?0:1;
+                if(ab!==bb)return ab-bb;
+                const aq=voiceQuality.test(a.name)?0:1,bq=voiceQuality.test(b.name)?0:1;
+                if(aq!==bq)return aq-bq;
+                return String(a.name||'').localeCompare(String(b.name||''));
+              });
+              voiceSelect.innerHTML='';
+              const def=document.createElement('option');def.value='';def.textContent='Voice: Auto (Best natural)';voiceSelect.appendChild(def);
+              ranked.slice(0,30).forEach(v=>{
+                const o=document.createElement('option');
+                o.value=v.voiceURI||v.name;
+                const tag=/^bn/i.test(v.lang)?'BN':String(v.lang||'').slice(0,5);
+                o.textContent=(v.name||'Voice').replace(/^(Microsoft|Google)\s+/,'')+' ('+tag+')';
+                voiceSelect.appendChild(o);
+              });
+              if(selectedVoiceURI&&[...voiceSelect.options].some(o=>o.value===selectedVoiceURI))voiceSelect.value=selectedVoiceURI;
+            };
+            const refreshVoices=()=>{if('speechSynthesis' in window){try{cachedVoices=window.speechSynthesis.getVoices()||[];populateVoiceSelect()}catch(e){cachedVoices=[]}}};
             if('speechSynthesis' in window){refreshVoices();try{window.speechSynthesis.addEventListener('voiceschanged',refreshVoices)}catch(e){window.speechSynthesis.onvoiceschanged=refreshVoices}}
+            if(voiceSelect)voiceSelect.addEventListener('change',()=>{
+              selectedVoiceURI=voiceSelect.value||'';
+              try{localStorage.setItem(VOICE_URI_KEY,selectedVoiceURI)}catch(e){}
+              speakAnswer(voiceLang==='bn-BD'?'হ্যালো, আমি ক্লিনজো এআই।':'Hi, I am Klynzo AI. How can I help you today?',false);
+            });
+            if(voiceTest)voiceTest.addEventListener('click',()=>{
+              speakAnswer(voiceLang==='bn-BD'?'হ্যালো, আমি ক্লিনজো এআই।':'Hi, I am Klynzo AI. How can I help you today?',false);
+            });
             const pickVoice=lang=>{
               const prefix=String(lang||'en').slice(0,2).toLowerCase();
+              if(selectedVoiceURI){
+                const chosen=cachedVoices.find(v=>(v.voiceURI||v.name)===selectedVoiceURI);
+                if(chosen&&String(chosen.lang||'').toLowerCase().startsWith(prefix))return chosen;
+              }
               const pool=cachedVoices.filter(v=>String(v.lang||'').toLowerCase().startsWith(prefix));
               if(!pool.length)return null;
-              const pref=/google|natural|neural|microsoft|samantha|aria|sonia/i;
-              return pool.find(v=>pref.test(v.name)&&String(v.lang||'').toLowerCase()===String(lang||'').toLowerCase())||pool.find(v=>pref.test(v.name))||pool.find(v=>String(v.lang||'').toLowerCase()===String(lang||'').toLowerCase())||pool[0];
+              return pool.find(v=>voiceQuality.test(v.name)&&String(v.lang||'').toLowerCase()===String(lang||'').toLowerCase())||pool.find(v=>voiceQuality.test(v.name))||pool.find(v=>String(v.lang||'').toLowerCase()===String(lang||'').toLowerCase())||pool[0];
             };
             const cleanForSpeech=text=>{
               const isBn=/[\u0980-\u09FF]/.test(String(text||''));
@@ -961,7 +1003,7 @@ jobs:
                 if(mySpeech!==speechGen)return;
                 if(idx>=chunks.length)return finishSpeak();
                 const u=new SpeechSynthesisUtterance(chunks[idx++]);
-                u.lang=lang;u.rate=speechRate;u.pitch=1;
+                u.lang=lang;u.rate=speechRate;u.pitch=lang.startsWith('bn')?1:1.02;u.volume=1;
                 if(voiceChoice)u.voice=voiceChoice;
                 u.onend=()=>{if(mySpeech!==speechGen)return;speakNext()};
                 u.onerror=()=>{if(mySpeech!==speechGen)return;speaking=false;setVoiceVisual('');if(voiceMode&&!listening)voiceStatus.textContent='Tap mic to speak'};
