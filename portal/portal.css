@@ -449,13 +449,23 @@ html.dark .kz-btn.dark{background:#2563eb}
   .kz-float-badge{position:static;margin:10px auto 0;max-width:100%}
 }
 @media(max-width:600px){
+  .kz-hero{padding:24px 0 36px}
+  .kz-hero-grid{gap:22px}
+  .kz-hero h1{font-size:34px;line-height:1.12;margin-bottom:14px}
+  .kz-hero-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+  .kz-hero-acts > :first-child{grid-column:1 / -1}
+  .kz-hero-acts .kz-btn{width:100%;justify-content:center;padding:0 12px;height:42px;font-size:13.5px}
+  .kz-car-stage{height:236px;padding:16px}
+  .kz-sec{padding:44px 0}
+  .kz-footer{padding-bottom:96px}
+  .kz-bdock{bottom:10px;padding:5px;gap:4px;max-width:calc(100vw - 20px)}
+  .kz-bd-btn{padding:0 10px;height:36px;font-size:12px}
   .kz-phones,.kz-grid4,.kz-mod6,.kz-grid3,.kz-mega-grid,.kz-sol3{grid-template-columns:1fr}
   .kz-cloud6{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .kz-b2b-cta-box{padding:28px 20px}
   .kz-l-body{grid-template-columns:1fr}
   .kz-dl-btn span{display:none}
   .kz-orbit{width:270px;height:270px}
-  .kz-bd-btn{padding:0 11px;font-size:12.5px}
   .kz-car-search{flex-direction:column}
   .kz-car-search input{padding:10px 12px}
 }

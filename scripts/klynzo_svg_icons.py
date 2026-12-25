@@ -62,7 +62,51 @@ body.kz-os-dark #kzOsLangSel{
   background-color:#111c33;border-color:#26354d;color:#f1f5f9;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
 }
-@media(max-width:760px){#kzOsLangSel{display:none}}
+
+/* ── MOBILE ERP WEB POLISH (<= 900px & <= 768px) ── */
+@media(max-width:900px){
+  /* Eliminate double nav bar inside v2 modules that already have their own horizontal pill nav */
+  body.kz-ent-mode #kzEntApp:has(.kz-sl-nav,.kz-pf-nav) #kzSubRail{display:none!important}
+  body.kz-ent-mode #kzEntApp{padding:8px 8px 28px!important;gap:8px!important}
+  body.kz-ent-mode #kzEntMain{padding:0!important}
+  .kz-dv-tabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .kz-dv-tabs::-webkit-scrollbar{display:none}
+  .kz-dv-tab{flex:none;white-space:nowrap;padding:8px 12px!important;font-size:12.5px!important}
+  .kz-dv-wrap{padding:12px!important;gap:11px!important}
+  .kz-pf-hd,.kz-sl-bar{padding:12px!important}
+  .kz-pf-hd h2{font-size:16px!important}
+}
+@media(max-width:768px){
+  /* Clean single-row mobile topbar: zero collisions, zero clipped icons */
+  #kzOsTopbar{padding:0 10px!important;gap:6px!important}
+  #kzOsTopbar .kz-os-tl{flex:1;min-width:0;gap:6px!important}
+  #kzOsTopbar .kz-os-tr{flex:none;gap:4px!important;margin-left:auto}
+  #kzOsTopbar #kzOsBiz,#kzOsTopbar #kzOsCmdBtn,#kzOsTopbar #kzOsDockHome,#kzOsTopbar #kzOsOpenMkt,#kzOsTopbar #kzOsLockBtn,#kzOsTopbar #kzOsLogout,#kzOsTopbar #kzOsLangSel,#kzOsTopbar .kz-os-pbtn{display:none!important}
+  /* Always keep Notifications (9+), AI Sparkle, Theme Palette & Profile Avatar visible and centered */
+  #kzOsTopbar #kzOsAlerts,#kzOsTopbar #kzOsAiBtn,#kzOsTopbar #kzOsThemeBtn{display:inline-flex!important}
+  #kzOsTopbar #kzOsAvatar{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:32px!important;height:32px!important;border-radius:999px!important;padding:0!important;line-height:1!important}
+  #kzOsTopbar .kz-os-ibtn{width:34px!important;height:34px!important;border-radius:10px!important}
+  #kzOsTopbar .kz-os-ibtn svg{width:19px;height:19px}
+  #kzOsTopTitle{max-width:190px!important;font-size:14.5px!important}
+  body.kz-os-inapp #kzOsHomeBtn{display:none!important}
+  /* Hide duplicate floating Business AI pill on mobile (AI Sparkle is in the topbar -> never covers bottom dock!) */
+  #klynzo-business-ai-launch{display:none!important}
+  /* Give Home widgets breathing room above floating bottom dock */
+  #kzOsHome{padding:12px 12px 104px!important}
+  #kzOsDock{bottom:10px!important;padding:6px 10px!important;gap:8px!important}
+  /* Compact 2-column POS product grid on phones */
+  .kz-epos-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  .kz-epos-card{padding:9px!important}
+  .kz-epos-thumb{height:76px!important;font-size:20px!important}
+  /* Crisp HRM KPI cards on phones */
+  .kz-hr-kgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;padding:10px!important}
+  .kz-hr-k{padding:10px!important;gap:8px!important;border-radius:12px!important}
+  .kz-hr-kico{width:32px!important;height:32px!important;border-radius:9px!important;font-size:15px!important}
+  .kz-hr-k small{font-size:11px!important;line-height:1.25}
+  .kz-hr-k b{font-size:16px!important;white-space:nowrap}
+  .kz-dv-grid{grid-template-columns:1fr!important}
+  .kz-dv-pbtn{padding:10px 12px!important}
+}
 </style>
 <script id="klynzo-svg-icons">
 (() => {
