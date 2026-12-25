@@ -2881,6 +2881,14 @@ jobs:
           WEB_DIR="$(dirname "$SELLER")"
           python3 scripts/erp_admin_control.py "$SELLER"
           cp "$SELLER" "$WEB_DIR/erp.html"
+      - name: Add Separate ERP Google Auth & Supabase Login Entry
+        shell: bash
+        run: |
+          set -euo pipefail
+          SELLER="$(find web -type f -name seller.html -print -quit)"
+          WEB_DIR="$(dirname "$SELLER")"
+          python3 scripts/erp_auth_google.py "$SELLER"
+          cp "$SELLER" "$WEB_DIR/erp.html"
       - name: Put App Install inside About
         shell: bash
         run: |
@@ -4957,6 +4965,9 @@ jobs:
           grep -q 'id="klynzo-erp-b2b-control"' web-erp/index.html
           grep -q 'id="klynzo-pos-scanner"' web-erp/index.html
           grep -q 'id="klynzo-erp-admin-control"' web-erp/index.html
+          grep -q 'id="klynzo-erp-google-auth"' web-erp/index.html
+          grep -q 'klynzo-erp-auth-v1' web-erp/index.html
+          grep -q 'klynzo-b2b-auth-v1' web-b2b/app.js
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Deploy klynzo.pages.dev (Portal), b2b.klynzo.pages.dev (B2B Market), and erp.klynzo.pages.dev (ERP OS)

@@ -350,7 +350,10 @@ body.kz-os-dark .kz-b2b-pinp{background:#1e293b;border-color:#334155;color:#f8fa
           updatedAt: new Date().toISOString(),
         };
         saveJSON(CFG_KEY, next);
-        b2bMsg = 'Live B2B Market configuration published!';
+        if (window.__kzErpClient) {
+          window.__kzErpClient.from('klynzo_erp_config').upsert({ key: 'b2b_market_cfg', value: next, updated_at: new Date().toISOString() }).then(() => {}).catch(() => {});
+        }
+        b2bMsg = 'Live B2B Market configuration published to b2b.klynzo.pages.dev & Supabase!';
         E.rerender(); return true;
       }
       if (e.target.id === 'kzB2bBuyForm') {

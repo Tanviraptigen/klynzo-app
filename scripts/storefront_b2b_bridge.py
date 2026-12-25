@@ -152,6 +152,70 @@ bridge_block = r"""<style id="klynzo-sf-b2b-bridge-style">
   window.addEventListener('storage', ev => { if (ev.key === CFG_KEY) applyB2bConfig(); });
   applyB2bConfig();
   setTimeout(applyB2bConfig, 600);
+
+  // Pull live B2B Market config published by erp.klynzo.pages.dev from Supabase klynzo_erp_config
+  const syncFromSupabase = async () => {
+    const sb = window.__kzB2bClient;
+    if (!sb) return;
+    try {
+      const { data } = await sb.from('klynzo_erp_config').select('value').eq('key', 'b2b_market_cfg').maybeSingle();
+      if (data && data.value && typeof data.value === 'object') {
+        saveJSON(CFG_KEY, data.value);
+        applyB2bConfig();
+      }
+    } catch (e) {}
+  };
+
+  // Record separate B2B Market login entries into Supabase (portal_type = 'b2b')
+  const logB2bLogin = async (session) => {
+    const sb = window.__kzB2bClient;
+    if (!sb || !session || !session.user) return;
+    const gk = 'kz-b2b-logged-' + session.user.id + '-' + (session.access_token || '').slice(-12);
+    if (sessionStorage.getItem(gk)) return;
+    sessionStorage.setItem(gk, '1');
+    const provider = session.user.app_metadata?.provider
+      || (Array.isArray(session.user.identities) && session.user.identities[0]?.provider)
+      || 'email';
+    try {
+      await sb.rpc('record_portal_login', {
+        p_portal_type: 'b2b',
+        p_provider: String(provider),
+        p_origin_host: location.host || 'b2b.klynzo.pages.dev',
+        p_user_agent: navigator.userAgent || '',
+      });
+    } catch (e) {}
+  };
+
+  // Show clear Separate B2B Login badge + link to separate ERP login on the B2B login view
+  const enhanceB2bLoginCard = () => {
+    const gbtn = document.querySelector('[data-act="google"]');
+    if (!gbtn || document.getElementById('kzB2bSepLoginNote')) return;
+    const box = gbtn.closest('form, .card, .auth, .login, section, div');
+    if (!box) return;
+    const badge = document.createElement('div');
+    badge.id = 'kzB2bSepLoginNote';
+    badge.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.28);color:#047857;font:800 11px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.05em;margin-bottom:10px';
+    badge.textContent = '🛍 B2B MARKET LOGIN · SEPARATE FROM ERP';
+    box.insertBefore(badge, box.firstChild);
+
+    const foot = document.createElement('div');
+    foot.style.cssText = 'margin-top:12px;padding-top:10px;border-top:1px solid rgba(148,163,184,.25);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#64748b';
+    foot.innerHTML = '<span>ERP / Seller ওয়ার্কস্পেস লগইন আলাদা:</span><a href="' + erpHref + '" target="_blank" rel="noopener" style="color:#2563eb;font-weight:800;text-decoration:none">🏢 ERP Login (Google) ↗</a>';
+    box.appendChild(foot);
+  };
+
+  const hookB2bSb = () => {
+    const sb = window.__kzB2bClient;
+    if (!sb) { setTimeout(hookB2bSb, 350); return; }
+    syncFromSupabase();
+    sb.auth.onAuthStateChange((ev, session) => {
+      if (session && (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION')) logB2bLogin(session);
+    });
+    sb.auth.getSession().then(({ data }) => { if (data?.session) logB2bLogin(data.session); });
+  };
+  hookB2bSb();
+  enhanceB2bLoginCard();
+  new MutationObserver(enhanceB2bLoginCard).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 """
@@ -161,3 +225,12 @@ if 'id="klynzo-sf-b2b-bridge"' not in html:
         raise SystemExit("Could not find </body> for Storefront B2B Bridge")
     html = html.replace("</body>", bridge_block + "</body>", 1)
 p.write_text(html, encoding="utf-8")
+
+# Also isolate sibling app.js Supabase storageKey ('klynzo-b2b-auth-v1') & expose window.__kzB2bClient
+app_js = p.parent / "app.js"
+if app_js.exists():
+    js = app_js.read_text(encoding="utf-8")
+    old_sb = 'const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:"pkce",detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}});'
+    new_sb = 'const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:"klynzo-b2b-auth-v1",flowType:"pkce",detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}});window.__kzB2bClient=sb;'
+    if old_sb in js:
+        app_js.write_text(js.replace(old_sb, new_sb, 1), encoding="utf-8")

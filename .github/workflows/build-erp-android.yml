@@ -68,6 +68,7 @@ jobs:
               "Add ERP B2B Market Control & Standalone ERP PWA",
               "Add POS Barcode Scanner (Camera & USB HID)",
               "Add Dedicated ERP Admin Control Module",
+              "Add Separate ERP Google Auth & Supabase Login Entry",
           }
           for step in steps:
               if step.get("name") in erp_steps:
@@ -80,6 +81,7 @@ jobs:
           grep -q 'id="klynzo-erp-b2b-control"' "$APP_DIR/www/index.html"
           grep -q 'id="klynzo-pos-scanner"' "$APP_DIR/www/index.html"
           grep -q 'id="klynzo-erp-admin-control"' "$APP_DIR/www/index.html"
+          grep -q 'id="klynzo-erp-google-auth"' "$APP_DIR/www/index.html"
           grep -q 'id="klynzo-erp-ai-pro"' "$APP_DIR/www/index.html"
 
           # Configure completely separate Android packageId (dev.pages.klynzo.erp) & name (Klynzo ERP)

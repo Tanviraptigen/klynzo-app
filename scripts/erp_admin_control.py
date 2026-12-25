@@ -247,6 +247,44 @@ body.kz-os-dark .kz-e-tbl tbody tr:hover{background:rgba(59,130,246,.12)!importa
 
   let admMsg = '', usrSel = 0, audQ = '', audCat = 'All', pinUnlocked = false, pinErr = '';
 
+  const loadSupabaseAccountsIntoAdmin = async () => {
+    const wrap = $('kzAdmSbTableWrap');
+    if (!wrap) return;
+    const sb = window.__kzErpClient;
+    if (!sb) { wrap.innerHTML = '<span>Supabase client unavailable in offline preview.</span>'; return; }
+    try {
+      const [{ data: profs, error: pe }, { data: entries }] = await Promise.all([
+        sb.from('erp_profiles').select('*').order('updated_at', { ascending: false }).limit(50),
+        sb.from('portal_login_entries').select('*').order('created_at', { ascending: false }).limit(20),
+      ]);
+      if (pe) throw pe;
+      const rows = Array.isArray(profs) ? profs : [];
+      const logs = Array.isArray(entries) ? entries : [];
+      wrap.innerHTML =
+        (rows.length ? '<table class="kz-e-tbl"><thead><tr><th>Account</th><th>Provider</th><th>ERP Role</th><th>ERP Logins</th><th>B2B Logins</th><th>1-Click Approval</th></tr></thead><tbody>' +
+          rows.map(r =>
+            '<tr><td><b>' + esc(r.full_name || r.email) + '</b><div style="font-size:11px;color:#64748b">' + esc(r.email) + '</div></td>' +
+            '<td><span class="kz-e-pill">' + esc(String(r.provider || 'email').toUpperCase()) + '</span></td>' +
+            '<td><span class="kz-e-pill ' + (r.erp_role==='admin'||r.erp_role==='seller'?'ok':'warn') + '">' + esc(r.erp_role || 'pending') + '</span></td>' +
+            '<td><b>' + Number(r.erp_login_count || 0) + '</b></td>' +
+            '<td><b>' + Number(r.b2b_login_count || 0) + '</b></td>' +
+            '<td style="white-space:nowrap"><div style="display:flex;gap:5px">' +
+              '<button type="button" class="kz-e-btn ok" style="height:26px;font-size:11px;padding:0 8px" data-sbapprove="' + esc(r.user_id) + ':seller">✓ Seller</button>' +
+              '<button type="button" class="kz-e-btn pri" style="height:26px;font-size:11px;padding:0 8px" data-sbapprove="' + esc(r.user_id) + ':admin">★ Admin</button>' +
+              '<button type="button" class="kz-e-btn del" style="height:26px;font-size:11px;padding:0 8px" data-sbapprove="' + esc(r.user_id) + ':pending">Pause</button>' +
+            '</div></td></tr>'
+          ).join('') + '</tbody></table>' : '<div style="padding:10px">No Supabase accounts synced yet.</div>') +
+        (logs.length ? '<div style="margin-top:14px"><b style="font-size:13px;display:block;margin-bottom:6px">🕒 Recent Separate Login Entries (ERP vs B2B)</b><table class="kz-e-tbl"><thead><tr><th>Portal</th><th>Email</th><th>Provider</th><th>Domain</th><th>Time</th></tr></thead><tbody>' +
+          logs.slice(0, 8).map(l =>
+            '<tr><td><span class="kz-e-pill ' + (l.portal_type==='erp'?'ok':'') + '">' + esc(String(l.portal_type || '').toUpperCase()) + '</span></td>' +
+            '<td><b>' + esc(l.email) + '</b></td><td>' + esc(l.provider) + '</td><td><code>' + esc(l.origin_host || '—') + '</code></td>' +
+            '<td style="font-size:11.5px">' + esc(String(l.created_at || '').slice(0, 19).replace('T', ' ')) + '</td></tr>'
+          ).join('') + '</tbody></table></div>' : '');
+    } catch (err) {
+      wrap.innerHTML = '<div style="padding:8px;color:#64748b">Sign in as ERP Admin on <code>erp.klynzo.pages.dev</code> to inspect &amp; approve live Supabase accounts (' + esc(err.message || 'auth required') + ').</div>';
+    }
+  };
+
   const adminIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>';
   const scanIconSvg  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>';
   const lockIconSvg  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
@@ -363,7 +401,13 @@ body.kz-os-dark .kz-e-tbl tbody tr:hover{background:rgba(59,130,246,.12)!importa
                 '<button type="submit" class="kz-e-btn pri">✓ Save Role &amp; Permissions</button>' +
               '</div>' +
             '</form>' : '') +
+          '</div>' +
+          '<div class="kz-e-card" style="overflow-x:auto">' +
+            '<div class="kz-e-hd"><div><b style="font-size:15px">☁️ Supabase Live ERP &amp; B2B Accounts (Google &amp; Email Entries)</b><div style="font-size:12px;color:#64748b">Live rows from <code>public.erp_profiles</code> &amp; <code>public.portal_login_entries</code> · 1-click approve Google ERP logins</div></div>' +
+              '<button type="button" class="kz-e-btn pri" id="kzAdmSbRefresh">🔄 Sync Supabase</button></div>' +
+            '<div id="kzAdmSbTableWrap" style="font-size:12.5px;color:#64748b">Loading live Supabase accounts…</div>' +
           '</div>';
+        setTimeout(() => loadSupabaseAccountsIntoAdmin(), 30);
 
       } else if (sub === 'pos_ctrl') {
         const prods = getProducts();
@@ -477,6 +521,25 @@ body.kz-os-dark .kz-e-tbl tbody tr:hover{background:rgba(59,130,246,.12)!importa
         return true;
       }
       if (e.target.closest('#kzAdmGoB2bMod')) { E.open('b2b', 'control'); return true; }
+      if (e.target.closest('#kzAdmSbRefresh')) { loadSupabaseAccountsIntoAdmin(); return true; }
+      const apBtn = e.target.closest('[data-sbapprove]');
+      if (apBtn) {
+        const [uid, newRole] = apBtn.dataset.sbapprove.split(':');
+        const sb = window.__kzErpClient;
+        if (sb && uid && newRole) {
+          apBtn.disabled = true;
+          sb.rpc('approve_erp_user', { p_user_id: uid, p_role: newRole }).then(({ data, error }) => {
+            if (error || (data && data.ok === false)) {
+              admMsg = 'Supabase approval failed: ' + (error?.message || data?.error || 'Admin role required');
+            } else {
+              logAudit('RBAC', 'Approved Supabase user -> ' + newRole, 'user_id=' + uid);
+              admMsg = 'Updated Supabase ERP role to "' + newRole + '"!';
+            }
+            E.rerender();
+          });
+        }
+        return true;
+      }
       const uBtn = e.target.closest('[data-admusr]');
       if (uBtn) { usrSel = Number(uBtn.dataset.admusr); E.rerender(); return true; }
       const sBtn = e.target.closest('[data-admsusp]');
