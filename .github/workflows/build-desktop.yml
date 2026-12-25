@@ -9,6 +9,7 @@ on:
       - "Klynzo-Web-*.zip"
       - ".github/workflows/build-desktop.yml"
       - ".github/workflows/deploy-web.yml"
+      - "scripts/**"
 
 permissions:
   contents: read
