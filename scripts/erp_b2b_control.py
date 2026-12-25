@@ -9,9 +9,9 @@ from pathlib import Path
 p = Path(sys.argv[1])
 html = p.read_text(encoding="utf-8")
 
-# Ensure standalone ERP PWA manifest + clean /erp brand link + /b2b storefront link
+# Ensure standalone ERP PWA manifest + clean /erp brand link + b2b.klynzo.pages.dev storefront link
 html = html.replace('href="/seller.html"', 'href="/erp"')
-html = html.replace('href="/">Open storefront', 'href="/b2b">Open B2B Market')
+html = html.replace('href="/">Open storefront', 'href="https://b2b.klynzo.pages.dev" target="_blank" rel="noopener">Open B2B Market')
 if 'href="/erp-manifest.json"' not in html and 'href="erp-manifest.json"' not in html and "</head>" in html:
     html = html.replace(
         "</head>",
@@ -112,11 +112,15 @@ body.kz-os-dark .kz-b2b-pinp{background:#1e293b;border-color:#334155;color:#f8fa
 
       if (sub === 'control') {
         const isMaint = cfg.mode === 'maintenance';
+        const b2bLiveHref = (() => {
+          const base = location.hostname.endsWith('.pages.dev') ? 'https://b2b.klynzo.pages.dev/' : '/b2b';
+          try { return base + '#kzcfg=' + btoa(unescape(encodeURIComponent(JSON.stringify(cfg)))); } catch (e) { return base; }
+        })();
         main.innerHTML =
           '<div class="kz-e-hd"><div class="kz-e-title"><h2>B2B Marketplace &amp; Storefront Control</h2><span>Control live web storefront banners, wholesale mode &amp; RFQ intake from ERP</span></div>' +
             '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
               '<span class="kz-b2b-livebadge' + (isMaint ? ' maint' : '') + '">' + (isMaint ? 'Maintenance Mode' : (cfg.mode === 'b2b' ? 'B2B Wholesale Mode' : 'Live Hybrid Market')) + '</span>' +
-              '<a href="/b2b" target="_blank" rel="noopener" class="kz-e-btn" style="text-decoration:none">Open Live B2B Market ↗</a>' +
+              '<a href="' + esc(b2bLiveHref) + '" target="_blank" rel="noopener" class="kz-e-btn" style="text-decoration:none">Open Live B2B Market ↗</a>' +
             '</div></div>' + banner +
           '<form id="kzB2bCfgForm" style="display:grid;gap:14px">' +
             '<div class="kz-e-2col">' +

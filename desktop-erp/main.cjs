@@ -23,7 +23,7 @@ function createWindow() {
     if (url.startsWith("https://") || url.startsWith("http://")) {
       shell.openExternal(url);
     } else if (url.endsWith("/index.html") || url.endsWith("/b2b") || url.endsWith("/b2b.html") || url === "file:///") {
-      shell.openExternal("https://klynzo.pages.dev/b2b");
+      shell.openExternal("https://b2b.klynzo.pages.dev");
     }
     return { action: "deny" };
   });

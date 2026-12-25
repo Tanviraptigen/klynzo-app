@@ -54,6 +54,8 @@ jobs:
               "Upgrade ERP Suite Modules (Marketing to Settings)",
               "Upgrade ERP Business AI to Autonomous Copilot v2",
               "Add ERP B2B Market Control & Standalone ERP PWA",
+              "Add POS Barcode Scanner (Camera & USB HID)",
+              "Add Dedicated ERP Admin Control Module",
           }
           for step in steps:
               if step.get("name") in erp_steps:
@@ -63,6 +65,8 @@ jobs:
           cp -R web/. desktop-erp/renderer/
           grep -q 'id="klynzo-erp-enterprise"' desktop-erp/renderer/seller.html
           grep -q 'id="klynzo-erp-b2b-control"' desktop-erp/renderer/seller.html
+          grep -q 'id="klynzo-pos-scanner"' desktop-erp/renderer/seller.html
+          grep -q 'id="klynzo-erp-admin-control"' desktop-erp/renderer/seller.html
           grep -q 'id="klynzo-erp-ai-pro"' desktop-erp/renderer/seller.html
       - uses: actions/upload-artifact@v4
         with:

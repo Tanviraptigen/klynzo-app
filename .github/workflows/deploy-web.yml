@@ -2865,6 +2865,22 @@ jobs:
           }
           JSON
           cp "$SELLER" "$WEB_DIR/erp.html"
+      - name: Add POS Barcode Scanner (Camera & USB HID)
+        shell: bash
+        run: |
+          set -euo pipefail
+          SELLER="$(find web -type f -name seller.html -print -quit)"
+          WEB_DIR="$(dirname "$SELLER")"
+          python3 scripts/erp_pos_scanner.py "$SELLER"
+          cp "$SELLER" "$WEB_DIR/erp.html"
+      - name: Add Dedicated ERP Admin Control Module
+        shell: bash
+        run: |
+          set -euo pipefail
+          SELLER="$(find web -type f -name seller.html -print -quit)"
+          WEB_DIR="$(dirname "$SELLER")"
+          python3 scripts/erp_admin_control.py "$SELLER"
+          cp "$SELLER" "$WEB_DIR/erp.html"
       - name: Put App Install inside About
         shell: bash
         run: |
@@ -4863,7 +4879,7 @@ jobs:
               html = html.replace("</body>", ux_features + "</body>", 1)
           p.write_text(html, encoding="utf-8")
           PY
-      - name: Publish Klynzo Ecosystem Portal at / and B2B Market at /b2b
+      - name: Publish Portal (klynzo), B2B Market (b2b.klynzo), and ERP (erp.klynzo)
         shell: bash
         run: |
           set -euo pipefail
@@ -4890,21 +4906,66 @@ jobs:
           sw = wd / "sw.js"
           if sw.exists():
               s = sw.read_text(encoding="utf-8")
-              s = s.replace("klynzo-shell-v17-ai2", "klynzo-shell-v21-portal")
+              s = s.replace("klynzo-shell-v17-ai2", "klynzo-shell-v22-subdomains")
               if "./b2b.html" not in s:
                   s = s.replace('"./index.html"', '"./index.html","./b2b.html","./erp.html","./portal.css","./portal.js"', 1)
               sw.write_text(s, encoding="utf-8")
           PY
+
+          # Build dedicated b2b.klynzo.pages.dev bundle (B2B Market at /)
+          rm -rf web-b2b web-erp
+          cp -R "$WEB_DIR" web-b2b
+          cp "$WEB_DIR/b2b.html" web-b2b/index.html
+          python3 - <<'PY'
+          import json, pathlib
+          mf = pathlib.Path("web-b2b/manifest.webmanifest")
+          if mf.exists():
+              m = json.loads(mf.read_text(encoding="utf-8"))
+              m["id"] = "/"
+              m["start_url"] = "/"
+              for sc in m.get("shortcuts", []):
+                  if isinstance(sc, dict) and isinstance(sc.get("url"), str):
+                      sc["url"] = sc["url"].replace("/b2b", "/")
+              mf.write_text(json.dumps(m, ensure_ascii=False, indent=2), encoding="utf-8")
+          sw = pathlib.Path("web-b2b/sw.js")
+          if sw.exists():
+              sw.write_text(sw.read_text(encoding="utf-8").replace("klynzo-shell-v22-subdomains", "klynzo-b2b-v22"), encoding="utf-8")
+          PY
+
+          # Build dedicated erp.klynzo.pages.dev bundle (Standalone ERP OS at /)
+          cp -R "$WEB_DIR" web-erp
+          cp "$WEB_DIR/erp.html" web-erp/index.html
+          python3 - <<'PY'
+          import json, pathlib
+          mf = pathlib.Path("web-erp/erp-manifest.json")
+          if mf.exists():
+              m = json.loads(mf.read_text(encoding="utf-8"))
+              m["start_url"] = "/"
+              mf.write_text(json.dumps(m, ensure_ascii=False, indent=2), encoding="utf-8")
+          sw = pathlib.Path("web-erp/sw.js")
+          if sw.exists():
+              sw.write_text(sw.read_text(encoding="utf-8").replace("klynzo-shell-v22-subdomains", "klynzo-erp-v22"), encoding="utf-8")
+          PY
+
+          # Verify strict separation across all 3 bundles
           grep -q 'id="kzViewRoot"' "$WEB_DIR/index.html"
           ! grep -q 'manifest.webmanifest' "$WEB_DIR/index.html"
           ! grep -q 'id="klynzo-business-ai-widget"' "$WEB_DIR/index.html"
-          grep -q 'id="klynzo-ai-widget"' "$WEB_DIR/b2b.html"
-          grep -q 'id="klynzo-sf-b2b-bridge"' "$WEB_DIR/b2b.html"
-          ! grep -q 'id="klynzo-business-ai-widget"' "$WEB_DIR/b2b.html"
-          grep -q 'id="klynzo-erp-b2b-control"' "$WEB_DIR/erp.html"
+          grep -q 'id="klynzo-ai-widget"' web-b2b/index.html
+          grep -q 'id="klynzo-sf-b2b-bridge"' web-b2b/index.html
+          ! grep -q 'id="klynzo-business-ai-widget"' web-b2b/index.html
+          grep -q 'id="klynzo-erp-b2b-control"' web-erp/index.html
+          grep -q 'id="klynzo-pos-scanner"' web-erp/index.html
+          grep -q 'id="klynzo-erp-admin-control"' web-erp/index.html
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npx wrangler pages deploy web --project-name=klynzo --branch=main
+      - name: Deploy klynzo.pages.dev (Portal), b2b.klynzo.pages.dev (B2B Market), and erp.klynzo.pages.dev (ERP OS)
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx wrangler pages deploy web --project-name=klynzo --branch=main
+          npx wrangler pages deploy web-b2b --project-name=klynzo --branch=b2b
+          npx wrangler pages deploy web-erp --project-name=klynzo --branch=erp
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

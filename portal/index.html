@@ -9,11 +9,14 @@
   <link rel="icon" type="image/svg+xml" href="assets/icons/klynzo-192.svg">
   <link rel="stylesheet" href="portal.css">
   <script>
-    // If a custom subdomain b2b.* or erp.* is mapped in the future, route cleanly
+    // On Cloudflare Pages, erp.klynzo.pages.dev and b2b.klynzo.pages.dev are dedicated branch deployments.
+    // On future custom domains mapped to a single Pages project, auto-route cleanly.
     (function(){
       var h = location.hostname.toLowerCase();
-      if (h.startsWith('erp.') && location.pathname === '/') location.replace('/erp');
-      if (h.startsWith('b2b.') && location.pathname === '/') location.replace('/b2b');
+      if (!h.endsWith('.pages.dev')) {
+        if (h.startsWith('erp.') && location.pathname === '/') location.replace('/erp');
+        if (h.startsWith('b2b.') && location.pathname === '/') location.replace('/b2b');
+      }
     })();
   </script>
 </head>

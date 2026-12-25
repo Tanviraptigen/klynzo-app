@@ -1010,6 +1010,10 @@
     else if (view === 'solutions') root.innerHTML = renderSolutionsPage();
     else if (view === 'pricing') root.innerHTML = renderPricingPage();
     else if (view === 'careers') root.innerHTML = renderCareersPage();
+    if (location.hostname.endsWith('.pages.dev')) {
+      document.querySelectorAll('a[href="/erp"]').forEach(a => a.setAttribute('href', 'https://erp.klynzo.pages.dev'));
+      document.querySelectorAll('a[href="/b2b"]').forEach(a => a.setAttribute('href', 'https://b2b.klynzo.pages.dev'));
+    }
   };
 
   const goView = v => {
