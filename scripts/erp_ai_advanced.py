@@ -531,6 +531,8 @@ body.kz-os-dark #kzAiVoiceTranscript{background:rgba(15,23,42,.85);color:#e2e8f0
     // 8. Module Navigation Commands (Open / Show / Khulo / Dekhao)
     if (/\b(open|go to|show|switch to|khulo|dekhao|launch)\b/i.test(low) && q.length < 65) {
       const NAV_MAP = [
+        [/\bb2b\b|wholesale|moq|market\s*control/i, 'b2b', 'control', 'B2B Market Control'],
+        [/rfq|bulk\s*quote|dealer/i, 'b2b', 'rfq', 'B2B Market → RFQs & Quotes'],
         [/\bpos\b|terminal|billing|counter/i, 'sales', 'pos', 'POS Terminal'],
         [/p&l|profit\s*&?\s*loss|statement/i, 'accounting', 'pnl', 'Accounting → P&L Statement'],
         [/expense|khoroch/i, 'accounting', 'expenses', 'Accounting → Expenses Ledger'],

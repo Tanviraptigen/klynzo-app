@@ -1,0 +1,172 @@
+name: Build Klynzo ERP Android (Standalone APK + AAB)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/**"
+      - "Klynzo-Web-Cloudflare_*.zip"
+      - "Klynzo-Native-App-v*.zip"
+      - ".github/workflows/deploy-web.yml"
+      - ".github/workflows/build-erp-android.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract native template & inject standalone Klynzo ERP
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP_FILE=$(find . -maxdepth 1 -name 'Klynzo-Native-App-v*.zip' -print -quit)
+          WEB_ZIP=$(find . -maxdepth 2 -type f -name 'Klynzo-Web-Cloudflare_*.zip' | sort -V | tail -n 1)
+          if [ -z "$ZIP_FILE" ] || [ -z "$WEB_ZIP" ]; then
+            echo "Required ZIP archive missing!"
+            exit 1
+          fi
+
+          rm -rf extracted-erp web-erp
+          unzip -q "$ZIP_FILE" -d extracted-erp
+          unzip -q "$WEB_ZIP" -d web-erp
+
+          APP_DIR=$(find extracted-erp -maxdepth 5 -name package.json -not -path '*/node_modules/*' -printf '%h\n' | head -n 1)
+          INDEX=$(find web-erp -type f -name index.html -print -quit)
+          WEB_DIR=$(dirname "$INDEX")
+          mkdir -p web
+          cp -R "$WEB_DIR"/. web/
+
+          # Build upgraded Klynzo ERP seller.html using deploy-web.yml steps
+          python3 - <<'PY'
+          import json, subprocess, yaml
+          from pathlib import Path
+
+          steps = yaml.safe_load(open(".github/workflows/deploy-web.yml", encoding="utf-8"))["jobs"]["deploy"]["steps"]
+          erp_steps = {
+              "Upgrade seller ERP workspace UI only",
+              "ERP visual polish",
+              "Fix ERP product list layout",
+              "Add ERP Business AI",
+              "Add ERP POS system",
+              "Add ERP HRM, Sales and Store modules",
+              "Upgrade Klynzo ERP to OS Workspace",
+              "Add ERP Theme Studio & Advanced Module Features",
+              "Upgrade ERP to Clean Widget Desktop, Touchpad Drawer & Preferences",
+              "Add POS Printer Manager & Fingerprint Biometrics",
+              "Upgrade ERP to Enterprise Glass Modules",
+              "Upgrade ERP Operations Modules (Dashboard to Shipment)",
+              "Upgrade ERP Suite Modules (Marketing to Settings)",
+              "Upgrade ERP Business AI to Autonomous Copilot v2",
+              "Add ERP B2B Market Control & Standalone ERP PWA",
+          }
+          for step in steps:
+              if step.get("name") in erp_steps:
+                  subprocess.run(["bash", "-c", step["run"]], check=True)
+          PY
+
+          # Copy built ERP into Capacitor www/ and make seller.html the default entry index.html!
+          cp -R web/. "$APP_DIR/www/"
+          cp web/seller.html "$APP_DIR/www/index.html"
+          grep -q 'id="klynzo-erp-b2b-control"' "$APP_DIR/www/index.html"
+          grep -q 'id="klynzo-erp-ai-pro"' "$APP_DIR/www/index.html"
+
+          # Configure completely separate Android packageId (dev.pages.klynzo.erp) & name (Klynzo ERP)
+          python3 - "$APP_DIR" <<'PY'
+          import json, sys
+          from pathlib import Path
+
+          root = Path(sys.argv[1])
+          cap = root / "capacitor.config.json"
+          cfg = json.loads(cap.read_text(encoding="utf-8"))
+          cfg["appId"] = "dev.pages.klynzo.erp"
+          cfg["appName"] = "Klynzo ERP"
+          cfg["backgroundColor"] = "#0b1220"
+          cap.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+
+          patch_js = root / "scripts" / "patch-android.mjs"
+          if patch_js.exists():
+              txt = patch_js.read_text(encoding="utf-8")
+              txt = txt.replace('dev.pages.klynzo.twa', 'dev.pages.klynzo.erp')
+              patch_js.write_text(txt, encoding="utf-8")
+          PY
+
+          echo "APP_DIR=$GITHUB_WORKSPACE/$APP_DIR" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: |
+          cd "$APP_DIR"
+          npm install
+
+      - name: Initialize Android project (Klynzo ERP)
+        run: |
+          cd "$APP_DIR"
+          npm run android:init
+
+      - name: Prepare signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KZ_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.KZ_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KZ_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KZ_KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            echo "KZ_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            echo "KZ_STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "KZ_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+            echo "KZ_KEY_ALIAS=${KEY_ALIAS:-my-key-alias}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Sync Capacitor
+        run: |
+          cd "$APP_DIR"
+          npx cap sync android
+
+      - name: Build Klynzo ERP APK and AAB
+        run: |
+          cd "$APP_DIR/android"
+          chmod +x gradlew
+          ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon
+
+      - name: Collect outputs
+        run: |
+          mkdir -p "$APP_DIR/out"
+          cp "$APP_DIR"/android/app/build/outputs/apk/debug/*.apk "$APP_DIR/out/" || true
+          cp "$APP_DIR"/android/app/build/outputs/apk/release/*.apk "$APP_DIR/out/" || true
+          cp "$APP_DIR"/android/app/build/outputs/bundle/release/*.aab "$APP_DIR/out/" || true
+          ls -lh "$APP_DIR/out"
+
+      - name: Upload Klynzo ERP Android builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: Klynzo-ERP-Android-APK-AAB
+          path: ${{ env.APP_DIR }}/out/*
+          if-no-files-found: error
+
+      - name: Publish Klynzo ERP Android downloads to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK_FILE=$(find "${APP_DIR}/out" -maxdepth 1 -name '*release*.apk' -print -quit)
+          [ -z "$APK_FILE" ] && APK_FILE=$(find "${APP_DIR}/out" -maxdepth 1 -name '*.apk' -print -quit)
+          AAB_FILE=$(find "${APP_DIR}/out" -maxdepth 1 -name '*.aab' -print -quit)
+          test -n "$APK_FILE" && cp "$APK_FILE" "${APP_DIR}/out/Klynzo-ERP-Android.apk"
+          test -n "$AAB_FILE" && cp "$AAB_FILE" "${APP_DIR}/out/Klynzo-ERP-Android.aab"
+          gh release upload v1.0.0 "${APP_DIR}/out/Klynzo-ERP-Android.apk" "${APP_DIR}/out/Klynzo-ERP-Android.aab" --clobber

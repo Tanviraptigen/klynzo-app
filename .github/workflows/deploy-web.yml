@@ -2840,6 +2840,30 @@ jobs:
             exit 1
           fi
           python3 scripts/erp_ai_advanced.py "$SELLER"
+      - name: Add ERP B2B Market Control & Standalone ERP PWA
+        shell: bash
+        run: |
+          set -euo pipefail
+          SELLER="$(find web -type f -name seller.html -print -quit)"
+          if [ -z "$SELLER" ]; then
+            echo "seller.html not found in web archive."
+            exit 1
+          fi
+          python3 scripts/erp_b2b_control.py "$SELLER"
+          WEB_DIR="$(dirname "$SELLER")"
+          cat > "$WEB_DIR/erp-manifest.json" <<'JSON'
+          {
+            "name": "Klynzo ERP — Business & B2B Control OS",
+            "short_name": "Klynzo ERP",
+            "start_url": "/erp.html",
+            "scope": "/",
+            "display": "standalone",
+            "background_color": "#0b1220",
+            "theme_color": "#0f172a",
+            "description": "Standalone Klynzo Enterprise ERP & B2B Market Control Center"
+          }
+          JSON
+          cp "$SELLER" "$WEB_DIR/erp.html"
       - name: Put App Install inside About
         shell: bash
         run: |
@@ -3491,6 +3515,16 @@ jobs:
             exit 1
           fi
           python3 scripts/storefront_ai_advanced.py "$INDEX"
+      - name: Add Storefront B2B Market Control Bridge
+        shell: bash
+        run: |
+          set -euo pipefail
+          INDEX="$(find web -type f -name index.html -print -quit)"
+          if [ -z "$INDEX" ]; then
+            echo "Website index.html not found."
+            exit 1
+          fi
+          python3 scripts/storefront_b2b_bridge.py "$INDEX"
       - name: Storefront editorial luxury UI
         shell: bash
         run: |

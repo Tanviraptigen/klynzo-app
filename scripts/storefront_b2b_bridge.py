@@ -1,0 +1,146 @@
+"""Storefront B2B Control Bridge (index.html only):
+- Reads live B2B Market Control config published by Klynzo ERP (klynzo-b2b-market-cfg-v1)
+- Renders live B2B Announcement Topbar, Hero Banner updates, Maintenance Mode overlay (when toggled in ERP)
+- Adds a sleek 'B2B Wholesale Quote (RFQ)' modal whose requests flow directly into ERP -> B2B Market Control -> RFQs!
+Strictly Storefront-only. Never injects Business AI into index.html.
+"""
+import sys
+from pathlib import Path
+
+p = Path(sys.argv[1])
+html = p.read_text(encoding="utf-8")
+
+bridge_block = r"""<style id="klynzo-sf-b2b-bridge-style">
+#kzB2bAnnBar{
+  display:none;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
+  padding:8px 16px;background:linear-gradient(110deg,#064e3b,#0f766e 55%,#1d4ed8);
+  color:#ecfdf5;font:700 12.5px/1.3 "Plus Jakarta Sans",Inter,system-ui,sans-serif;
+  position:relative;z-index:1200;text-align:center;
+}
+#kzB2bAnnBar.show{display:flex}
+#kzB2bRfqOpen{
+  height:26px;padding:0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.32);
+  background:rgba(255,255,255,.16);color:#fff;font:800 11.5px/1 inherit;cursor:pointer;
+}
+#kzB2bRfqOpen:hover{background:#fff;color:#064e3b}
+#kzB2bMaint{
+  position:fixed;inset:0;z-index:2147483000;display:none;place-items:center;padding:24px;
+  background:rgba(6,20,16,.94);backdrop-filter:blur(16px);color:#ecfdf5;text-align:center;
+  font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;
+}
+#kzB2bMaint.show{display:grid}
+#kzB2bRfqModal{
+  position:fixed;inset:0;z-index:2147482500;display:none;place-items:center;padding:16px;
+  background:rgba(2,12,9,.64);backdrop-filter:blur(8px);
+}
+#kzB2bRfqModal.open{display:grid}
+.kz-rfqm-card{
+  width:min(460px,94vw);padding:20px;border-radius:20px;background:#fff;color:#0f172a;
+  box-shadow:0 24px 60px -18px rgba(0,0,0,.45);display:grid;gap:12px;
+  font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;
+}
+.kz-rfqm-card h3{margin:0;font-size:18px;font-weight:850}
+.kz-rfqm-card label{display:grid;gap:4px;font-size:12px;font-weight:700;color:#475569}
+.kz-rfqm-card input,.kz-rfqm-card textarea{
+  padding:9px 11px;border-radius:10px;border:1px solid #cbd5e1;font:600 13px/1.3 inherit;color:#0f172a;
+}
+.kz-rfqm-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.kz-rfqm-btn{height:36px;padding:0 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#334155;font:700 13px/1 inherit;cursor:pointer}
+.kz-rfqm-btn.pri{background:linear-gradient(120deg,#065f46,#0f766e);color:#fff;border-color:transparent}
+</style>
+<script id="klynzo-sf-b2b-bridge">
+(() => {
+  if (document.getElementById('kzB2bAnnBar')) return;
+  const CFG_KEY = 'klynzo-b2b-market-cfg-v1';
+  const RFQ_KEY = 'klynzo-b2b-rfqs-v1';
+  const readJSON = (k, d) => { try { const x = JSON.parse(localStorage.getItem(k) || 'null'); return x ?? d; } catch (e) { return d; } };
+  const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+  const bar = document.createElement('div');
+  bar.id = 'kzB2bAnnBar';
+  bar.innerHTML = '<span id="kzB2bAnnTxt"></span><button type="button" id="kzB2bRfqOpen">🏢 Request B2B Bulk Quote</button>';
+  document.body.insertBefore(bar, document.body.firstChild);
+
+  const maint = document.createElement('div');
+  maint.id = 'kzB2bMaint';
+  maint.innerHTML = '<div style="max-width:440px;display:grid;gap:12px"><div style="font-size:44px">🏢</div><h2 style="margin:0;font-size:24px">Klynzo Market Maintenance</h2><p style="margin:0;opacity:.8;font-size:14px">Storefront is temporarily paused from Klynzo ERP Control Center. We will be back shortly.</p><div><a href="/erp.html" style="display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:10px;background:#10b981;color:#022c22;font-weight:800;text-decoration:none">Open Klynzo ERP →</a></div></div>';
+  document.body.appendChild(maint);
+
+  const modal = document.createElement('div');
+  modal.id = 'kzB2bRfqModal';
+  modal.innerHTML =
+    '<form class="kz-rfqm-card" id="kzSfRfqForm">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center"><h3>🏢 Request B2B Bulk Quote</h3><button type="button" id="kzSfRfqClose" style="border:0;background:none;font-size:22px;cursor:pointer;color:#64748b">×</button></div>' +
+      '<div id="kzSfRfqMsg" style="display:none;padding:9px 11px;border-radius:10px;background:#dcfce7;color:#15803d;font-size:12.5px;font-weight:750"></div>' +
+      '<label>Company / Shop Name<input name="buyer" required placeholder="e.g. Dhaka Retail Mart"></label>' +
+      '<label>Phone / WhatsApp<input name="phone" required placeholder="017xxxxxxxx"></label>' +
+      '<label>Product Name<input name="item" required placeholder="e.g. Silk Panjabi / Thermal Printer"></label>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
+        '<label>Bulk Qty (pcs)<input name="qty" type="number" min="5" value="25" required></label>' +
+        '<label>Target Unit Price (৳)<input name="targetPrice" type="number" min="1" value="1500" required></label>' +
+      '</div>' +
+      '<label>Delivery / Notes<textarea name="note" rows="2" placeholder="Location, sizes, preferred delivery date…"></textarea></label>' +
+      '<div class="kz-rfqm-acts"><button type="button" class="kz-rfqm-btn" id="kzSfRfqCancel">Cancel</button><button type="submit" class="kz-rfqm-btn pri">Send to Klynzo B2B Desk →</button></div>' +
+    '</form>';
+  document.body.appendChild(modal);
+
+  const applyB2bConfig = () => {
+    const cfg = readJSON(CFG_KEY, null);
+    if (!cfg) return;
+    const txt = document.getElementById('kzB2bAnnTxt');
+    const rbtn = document.getElementById('kzB2bRfqOpen');
+    if (txt) txt.textContent = cfg.announceText || '🏢 B2B Wholesale Active';
+    if (rbtn) rbtn.style.display = cfg.rfqBtnOn === false ? 'none' : '';
+    bar.classList.toggle('show', !!cfg.announceOn);
+    maint.classList.toggle('show', cfg.mode === 'maintenance');
+
+    // Sync Hero Flash Sale Banner text if present
+    if (cfg.heroTitle) {
+      const h = document.querySelector('.hero h1, .hero h2, .flash-hero h1, .banner h1, .banner h2');
+      if (h) h.textContent = cfg.heroTitle;
+    }
+    if (cfg.heroSub) {
+      const sp = document.querySelector('.hero p, .flash-hero p, .banner p');
+      if (sp) sp.textContent = cfg.heroSub;
+    }
+  };
+
+  document.getElementById('kzB2bRfqOpen')?.addEventListener('click', () => { modal.classList.add('open'); });
+  ['kzSfRfqClose', 'kzSfRfqCancel'].forEach(id => document.getElementById(id)?.addEventListener('click', () => modal.classList.remove('open')));
+  modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+  document.getElementById('kzSfRfqForm')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const list = readJSON(RFQ_KEY, []);
+    const id = 'RFQ-2026-' + String(list.length + 1).padStart(2, '0');
+    list.unshift({
+      id,
+      buyer: String(fd.get('buyer') || '').trim(),
+      phone: String(fd.get('phone') || '').trim(),
+      item: String(fd.get('item') || '').trim(),
+      qty: Number(fd.get('qty') || 10),
+      targetPrice: Number(fd.get('targetPrice') || 0),
+      offerPrice: Number(fd.get('targetPrice') || 0),
+      status: 'Open',
+      date: new Date().toISOString().slice(0, 10),
+      note: String(fd.get('note') || '').trim(),
+    });
+    saveJSON(RFQ_KEY, list);
+    const msg = document.getElementById('kzSfRfqMsg');
+    if (msg) { msg.style.display = 'block'; msg.textContent = '✓ Quote Request ' + id + ' sent to Klynzo ERP B2B Desk!'; }
+    e.target.reset();
+    setTimeout(() => modal.classList.remove('open'), 1300);
+  });
+
+  window.addEventListener('storage', ev => { if (ev.key === CFG_KEY) applyB2bConfig(); });
+  applyB2bConfig();
+  setTimeout(applyB2bConfig, 600);
+})();
+</script>
+"""
+
+if 'id="klynzo-sf-b2b-bridge"' not in html:
+    if "</body>" not in html:
+        raise SystemExit("Could not find </body> for Storefront B2B Bridge")
+    html = html.replace("</body>", bridge_block + "</body>", 1)
+p.write_text(html, encoding="utf-8")

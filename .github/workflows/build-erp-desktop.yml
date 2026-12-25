@@ -1,0 +1,128 @@
+name: Build Klynzo ERP Desktop (Standalone Windows + macOS + Linux)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "desktop-erp/**"
+      - "scripts/**"
+      - "Klynzo-Web-Cloudflare_*.zip"
+      - ".github/workflows/deploy-web.yml"
+      - ".github/workflows/build-erp-desktop.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract built web app for standalone ERP renderer
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="$(find . -maxdepth 2 -type f -name 'Klynzo-Web-Cloudflare_*.zip' | sort -V | tail -n 1)"
+          if [ -z "$ZIP" ]; then
+            echo "No Klynzo-Web-Cloudflare_*.zip found in repository."
+            exit 1
+          fi
+          rm -rf extracted desktop-erp/renderer web
+          unzip -q "$ZIP" -d extracted
+          INDEX="$(find extracted -type f -name index.html -print -quit)"
+          WEB_DIR="$(dirname "$INDEX")"
+          mkdir -p web
+          cp -R "$WEB_DIR"/. web/
+          python3 - <<'PY'
+          import subprocess, yaml
+          steps = yaml.safe_load(open(".github/workflows/deploy-web.yml", encoding="utf-8"))["jobs"]["deploy"]["steps"]
+          erp_steps = {
+              "Upgrade seller ERP workspace UI only",
+              "ERP visual polish",
+              "Fix ERP product list layout",
+              "Add ERP Business AI",
+              "Add ERP POS system",
+              "Add ERP HRM, Sales and Store modules",
+              "Upgrade Klynzo ERP to OS Workspace",
+              "Add ERP Theme Studio & Advanced Module Features",
+              "Upgrade ERP to Clean Widget Desktop, Touchpad Drawer & Preferences",
+              "Add POS Printer Manager & Fingerprint Biometrics",
+              "Upgrade ERP to Enterprise Glass Modules",
+              "Upgrade ERP Operations Modules (Dashboard to Shipment)",
+              "Upgrade ERP Suite Modules (Marketing to Settings)",
+              "Upgrade ERP Business AI to Autonomous Copilot v2",
+              "Add ERP B2B Market Control & Standalone ERP PWA",
+          }
+          for step in steps:
+              if step.get("name") in erp_steps:
+                  subprocess.run(["bash", "-c", step["run"]], check=True)
+          PY
+          mkdir -p desktop-erp/renderer
+          cp -R web/. desktop-erp/renderer/
+          grep -q 'id="klynzo-erp-enterprise"' desktop-erp/renderer/seller.html
+          grep -q 'id="klynzo-erp-b2b-control"' desktop-erp/renderer/seller.html
+          grep -q 'id="klynzo-erp-ai-pro"' desktop-erp/renderer/seller.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: klynzo-erp-desktop-source
+          path: desktop-erp/
+
+  build:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win nsis
+          - os: macos-latest
+            target: --mac dmg
+          - os: ubuntu-latest
+            target: --linux AppImage
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: klynzo-erp-desktop-source
+          path: desktop-erp/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install ERP desktop dependencies
+        working-directory: desktop-erp
+        run: npm install
+      - name: Build standalone Klynzo ERP installer
+        working-directory: desktop-erp
+        run: npx electron-builder ${{ matrix.target }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Klynzo-ERP-Desktop-${{ matrix.os }}
+          path: desktop-erp/release/*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-release:
+    needs: build
+    if: ${{ always() && needs.build.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Klynzo-ERP-Desktop-*
+          path: release-assets
+          merge-multiple: true
+      - name: Publish standalone ERP desktop installers to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Klynzo Desktop v1.0.0
+          draft: false
+          files: |
+            release-assets/*.exe
+            release-assets/*.dmg
+            release-assets/*.AppImage
