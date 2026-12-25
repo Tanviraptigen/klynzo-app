@@ -268,25 +268,31 @@
             <h2 style="font-size:clamp(24px,3.2vw,34px);line-height:1.25;margin:0 0 22px">${t('Klynzo ইআরপিতে ফ্রিতে আপনার ব্যবসা চালানো শুরু করুন।', 'Start running your business for free on Klynzo ERP.')}</h2>
             <a class="kz-btn pri" href="/erp">${t('ফ্রিতে শুরু করুন →', 'Start Free →')}</a>
           </div>
-          <div class="kz-laptop">
-            <div class="kz-laptop-scr">
-              <div class="kz-l-top"><span>● Klynzo ERP</span><span>Klynzo Workspace</span><span>🔔 বাংলা</span></div>
-              <div class="kz-l-body">
-                <div class="kz-l-wgrid">
-                  <div class="kz-lw"><b>2:34 PM</b><div style="opacity:.6">Dhaka · 28°C</div></div>
-                  <div class="kz-lw dark"><b>25 Dec</b><div style="opacity:.7">Friday 2026</div></div>
-                  <div class="kz-lw note"><b>Note</b><div>Restock 58mm rolls &amp; check Branch 2</div></div>
-                  <div class="kz-lw"><b style="color:#059669">100% Synced</b><div style="opacity:.65">● Online Live</div></div>
+          <div class="kz-mbp">
+            <div class="kz-laptop">
+              <span class="kz-mbp-cam" aria-hidden="true"></span>
+              <div class="kz-laptop-scr">
+                <div class="kz-l-top"><span>● Klynzo ERP</span><span>Klynzo Workspace</span><span>🔔 বাংলা</span></div>
+                <div class="kz-l-body">
+                  <div class="kz-l-wgrid">
+                    <div class="kz-lw"><b>2:34 PM</b><div style="opacity:.6">Dhaka · 28°C</div></div>
+                    <div class="kz-lw dark"><b>25 Dec</b><div style="opacity:.7">Friday 2026</div></div>
+                    <div class="kz-lw note"><b>Note</b><div>Restock 58mm rolls &amp; check Branch 2</div></div>
+                    <div class="kz-lw"><b style="color:#059669">100% Synced</b><div style="opacity:.65">● Online Live</div></div>
+                  </div>
+                  <div class="kz-l-clock"><small style="opacity:.8">শুক্রবার ২৫ ডিসেম্বর</small><b>২:৩৪</b><small style="opacity:.75">22 Isolated Glass Modules</small></div>
                 </div>
-                <div class="kz-l-clock"><small style="opacity:.8">শুক্রবার ২৫ ডিসেম্বর</small><b>২:৩৪</b><small style="opacity:.75">22 Isolated Glass Modules</small></div>
+                <div class="kz-l-dock">▦ 🏠 ⚙️ 👤</div>
               </div>
-              <div class="kz-l-dock">▦ 🏠 ⚙️ 👤</div>
+              <span class="kz-mbp-chin" aria-hidden="true">MacBook Pro</span>
             </div>
+            <div class="kz-mbp-hinge" aria-hidden="true"></div>
+            <div class="kz-mbp-base" aria-hidden="true"></div>
           </div>
         </div>
       </section>
 
-      <!-- 3. PHONE + VOICE AI SHOWCASE (IMG_4030) -->
+      <!-- 3. iPHONE 18 PRO MAX & iPHONE DUO SHOWCASE -->
       <section class="kz-sec">
         <div class="kz-wrap">
           <div class="kz-sec-hd">
@@ -296,56 +302,93 @@
             <div style="display:flex;gap:14px;align-items:flex-start"><span class="kz-mico" style="background:var(--brand-soft);color:var(--brand);width:44px;height:44px;border-radius:14px">${SVG.box}</span><div><b style="font-size:16px">${t('আপনার স্টোর আপনার পকেটে', 'Your store in your pocket')}</b><p style="margin:4px 0 0;font-size:14px;color:var(--muted)">${t('স্টকের মূল্য, কম স্টক, পারচেজ অর্ডার আর বি২বি কন্ট্রোল — যেখানেই থাকুন।', 'Stock value, low stock alerts, purchase orders & B2B control anywhere.')}</p></div></div>
             <div style="display:flex;gap:14px;align-items:flex-start"><span class="kz-mico" style="background:var(--brand-soft);color:var(--brand);width:44px;height:44px;border-radius:14px">${SVG.ai}</span><div><b style="font-size:16px">${t('Klynzo AI-এর সাথে কথা বলুন', 'Speak with Klynzo AI')}</b><p style="margin:4px 0 0;font-size:14px;color:var(--muted)">${t('বিক্রি, স্টক বা কর্মীদের নিয়ে বাংলা বা ইংরেজিতে মুখে জিজ্ঞেস করুন, উত্তর শুনে নিন।', 'Ask about sales, stock, or staff in Bangla or English and hear Gemini Neural answers.')}</p></div></div>
           </div>
-          <div style="text-align:center"><a class="kz-btn pri" href="/downloads">↓ ${t('অ্যান্ড্রয়েডের জন্য ডাউনলোড করুন', 'Download for Android')}</a></div>
+          <div style="text-align:center"><a class="kz-btn pri" href="/downloads">↓ ${t('অ্যান্ড্রয়েড ও iOS অ্যাপ ডাউনলোড করুন', 'Download Mobile App')}</a></div>
           <div class="kz-phones">
-            <div class="kz-phone">
-              <div class="kz-notch"></div>
-              <div style="font-size:11px;display:flex;justify-content:space-between;opacity:.85;margin-bottom:8px"><b>Klynzo</b><span>✦ 🔔</span></div>
-              <div class="kz-p-grid">${['HRM','Purchase','Sales','B2B','POS','Market','Finance','Chat','Notes'].map(m => `<div class="kz-p-tile"><span>●</span><span>${m}</span></div>`).join('')}</div>
-              <div style="font-size:10px;text-align:center;opacity:.55;margin-top:8px">Klynzo ERP Android</div>
-            </div>
-            <div class="kz-phone">
-              <div class="kz-notch"></div>
-              <div class="kz-p-orb"></div>
-              <div style="text-align:center"><b style="font-size:14px">Listening…</b><p style="font-size:11.5px;opacity:.72;margin:6px 0 0">"Ajker total sales ar low stock dekhao"</p></div>
-              <div style="font-size:10px;text-align:center;opacity:.5">Tap orb to interrupt</div>
-            </div>
-            <div class="kz-phone light-p">
-              <div class="kz-notch"></div>
-              <div style="background:linear-gradient(135deg,#0b6bcb,#2563eb);color:#fff;padding:12px;border-radius:14px"><small style="opacity:.8;font-size:10px">Stock Value</small><b style="display:block;font-size:19px">৳4,19,980</b></div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:11px">
-                <div style="padding:9px;border-radius:10px;background:#fff;border:1px solid #e2e8f0"><b>2</b><div style="color:#64748b">Low Stock</div></div>
-                <div style="padding:9px;border-radius:10px;background:#fff;border:1px solid #e2e8f0"><b>3</b><div style="color:#64748b">Open RFQs</div></div>
-                <div style="padding:9px;border-radius:10px;background:#fff;border:1px solid #e2e8f0"><b>1</b><div style="color:#64748b">Pending PO</div></div>
-                <div style="padding:9px;border-radius:10px;background:#fff;border:1px solid #e2e8f0"><b>Live</b><div style="color:#10b981">B2B Sync</div></div>
+            <div class="kz-iphone-wrap">
+              <div class="kz-phone ti-desert">
+                <div class="kz-phone-scr">
+                  <div>
+                    <div class="kz-ios-bar"><span>9:41</span><div class="kz-notch"></div><span class="ios-r">5G <span class="kz-ios-bat"><i></i></span></span></div>
+                    <div style="font-size:11px;display:flex;justify-content:space-between;opacity:.88;margin:8px 0 10px"><b>Klynzo ERP</b><span>✦ 🔔</span></div>
+                    <div class="kz-p-grid">${['HRM','Purchase','Sales','B2B','POS','Market','Finance','Chat','Notes'].map(m => `<div class="kz-p-tile"><span>●</span><span>${m}</span></div>`).join('')}</div>
+                  </div>
+                  <div><div style="font-size:10px;text-align:center;opacity:.55">Klynzo ERP Mobile</div><div class="kz-ios-home"></div></div>
+                </div>
               </div>
-              <div style="font-size:10px;text-align:center;color:#64748b;margin-top:8px">Klynzo Store</div>
+              <span class="kz-iphone-cap">iPhone 18 Pro Max · Desert Titanium</span>
             </div>
-            <div class="kz-phone">
-              <div class="kz-notch"></div>
-              <div class="kz-p-orb violet"></div>
-              <div style="text-align:center"><b style="font-size:14px">Speaking · Aoede</b><p style="font-size:11.5px;opacity:.75;margin:6px 0 0">"I created PO-2026-0005 for your low-stock items and updated inventory."</p></div>
-              <div style="font-size:10px;text-align:center;opacity:.5">Gemini Neural TTS</div>
+
+            <div class="kz-iphone-wrap">
+              <div class="kz-phone is-duo">
+                <div class="kz-phone-scr">
+                  <div class="kz-ios-bar"><span>9:41</span><div class="kz-notch"></div><span class="ios-r">5G <span class="kz-ios-bat"><i></i></span></span></div>
+                  <div>
+                    <div class="kz-p-orb"></div>
+                    <div style="text-align:center"><b style="font-size:14px">Listening…</b><p style="font-size:11.5px;opacity:.74;margin:6px 0 0">"Ajker total sales ar low stock dekhao"</p></div>
+                  </div>
+                  <div><div style="font-size:10px;text-align:center;opacity:.5">Tap orb to interrupt</div><div class="kz-ios-home"></div></div>
+                </div>
+              </div>
+              <span class="kz-iphone-cap">iPhone Duo · Black Titanium</span>
+            </div>
+
+            <div class="kz-iphone-wrap">
+              <div class="kz-phone ti-natural light-p">
+                <div class="kz-phone-scr">
+                  <div>
+                    <div class="kz-ios-bar"><span>9:41</span><div class="kz-notch"></div><span class="ios-r">5G <span class="kz-ios-bat"><i></i></span></span></div>
+                    <div style="background:linear-gradient(135deg,#0b6bcb,#2563eb);color:#fff;padding:12px;border-radius:14px;margin-top:6px"><small style="opacity:.82;font-size:10px">Stock Value</small><b style="display:block;font-size:19px">৳4,19,980</b></div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:11px">
+                      <div style="padding:9px;border-radius:10px;background:#fff;border:1px solid #e2e8f0"><b>2</b><div style="color:#64748b">Low Stock</div></div>
+                      <div style="padding:9px;border-radius:10px;background:#fff;border:1px solid #e2e8f0"><b>3</b><div style="color:#64748b">Open RFQs</div></div>
+                      <div style="padding:9px;border-radius:10px;background:#fff;border:1px solid #e2e8f0"><b>1</b><div style="color:#64748b">Pending PO</div></div>
+                      <div style="padding:9px;border-radius:10px;background:#fff;border:1px solid #e2e8f0"><b>Live</b><div style="color:#10b981">B2B Sync</div></div>
+                    </div>
+                  </div>
+                  <div><div style="font-size:10px;text-align:center;color:#64748b">Klynzo Store</div><div class="kz-ios-home"></div></div>
+                </div>
+              </div>
+              <span class="kz-iphone-cap">iPhone 18 Pro Max · Natural Titanium</span>
+            </div>
+
+            <div class="kz-iphone-wrap">
+              <div class="kz-phone ti-cosmic is-duo">
+                <div class="kz-phone-scr">
+                  <div class="kz-ios-bar"><span>9:41</span><div class="kz-notch"></div><span class="ios-r">5G <span class="kz-ios-bat"><i></i></span></span></div>
+                  <div>
+                    <div class="kz-p-orb violet"></div>
+                    <div style="text-align:center"><b style="font-size:14px">Speaking · Aoede</b><p style="font-size:11.5px;opacity:.76;margin:6px 0 0">"I created PO-2026-0005 for your low-stock items and updated inventory."</p></div>
+                  </div>
+                  <div><div style="font-size:10px;text-align:center;opacity:.5">Gemini Neural TTS</div><div class="kz-ios-home"></div></div>
+                </div>
+              </div>
+              <span class="kz-iphone-cap">iPhone Duo · Cosmic Blue</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 4. FLOATING TOUCHPAD LAPTOP (IMG_4031) -->
+      <!-- 4. FLOATING TOUCHPAD MACBOOK PRO -->
       <section class="kz-sec">
         <div class="kz-wrap">
           <div class="kz-touch-stage">
             <div class="kz-float-badge f1"><span class="kz-mico" style="background:#10b981">${SVG.cart}</span><div><b>Purchase order approved</b><div style="font-size:11px;color:var(--subtle)">PO-1042 · 24 items received</div></div></div>
             <div class="kz-float-badge f2"><span class="kz-mico" style="background:#06b6d4">${SVG.chat}</span><div><b>১২টি নতুন মেসেজ</b><div style="font-size:11px;color:var(--subtle)">HR team: Shift roster is ready</div></div></div>
             <div class="kz-float-badge f3"><small style="color:var(--subtle)">Sales this week</small><div style="display:flex;align-items:center;gap:8px"><b style="font-size:18px">1,284 orders</b><span style="background:#dcfce7;color:#15803d;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px">+18%</span></div></div>
-            <div class="kz-laptop">
-              <div class="kz-laptop-scr" style="background:radial-gradient(circle at 50% 40%,#1e3a8a,#0b1325)">
-                <div style="margin:0 auto;padding:6px 26px;border-radius:99px;background:rgba(255,255,255,.1);font-size:11.5px;opacity:.8">🔍 Search 22 modules…</div>
-                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:16px 28px;text-align:center;font-size:11px">
-                  ${[['Dashboard','#2563eb'],['HRM','#f97316'],['Purchase','#10b981'],['Sales','#06b6d4'],['B2B Market','#0f766e'],['Inventory','#ef4444'],['Finance','#6366f1'],['Chat','#0ea5e9'],['Excel','#16a34a'],['Shipment','#2563eb'],['Support','#ec4899'],['Settings','#64748b']].map(([n,c]) => `<div style="display:grid;gap:5px;justify-items:center"><div style="width:42px;height:42px;border-radius:12px;background:${c}"></div><span>${n}</span></div>`).join('')}
+            <div class="kz-mbp">
+              <div class="kz-laptop">
+                <span class="kz-mbp-cam" aria-hidden="true"></span>
+                <div class="kz-laptop-scr" style="background:radial-gradient(circle at 50% 40%,#1e3a8a,#0b1325)">
+                  <div style="margin:4px auto 0;padding:6px 26px;border-radius:99px;background:rgba(255,255,255,.1);font-size:11.5px;opacity:.8">🔍 Search 22 modules…</div>
+                  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:12px 24px;text-align:center;font-size:11px">
+                    ${[['Dashboard','#2563eb'],['HRM','#f97316'],['Purchase','#10b981'],['Sales','#06b6d4'],['B2B Market','#0f766e'],['Inventory','#ef4444'],['Finance','#6366f1'],['Chat','#0ea5e9'],['Excel','#16a34a'],['Shipment','#2563eb'],['Support','#ec4899'],['Settings','#64748b']].map(([n,c]) => `<div style="display:grid;gap:5px;justify-items:center"><div style="width:40px;height:40px;border-radius:11px;background:${c}"></div><span>${n}</span></div>`).join('')}
+                  </div>
+                  <div class="kz-l-dock">▦ 🏠 ⚙️ 👤</div>
                 </div>
-                <div class="kz-l-dock">▦ 🏠 ⚙️ 👤</div>
+                <span class="kz-mbp-chin" aria-hidden="true">MacBook Pro</span>
               </div>
+              <div class="kz-mbp-hinge" aria-hidden="true"></div>
+              <div class="kz-mbp-base" aria-hidden="true"></div>
             </div>
           </div>
         </div>
@@ -599,7 +642,15 @@
               ${['Windows','macOS','Linux','Android'].map(pl => `<button type="button" data-eplat="${pl}" style="border:0;padding:7px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;background:${erpPlat===pl?'var(--brand-soft)':'transparent'};color:${erpPlat===pl?'var(--brand)':'var(--muted)'}">${pl}</button>`).join('')}
             </div>
           </div>
-          <div class="kz-laptop"><div class="kz-laptop-scr" style="background:radial-gradient(circle at 50% 35%,#1e3a8a,#060c18)"><div class="kz-l-top"><span>Klynzo ERP OS</span><span>22 Isolated Modules</span><span>✦ AI</span></div><div style="text-align:center;padding:34px 10px"><b style="font-size:24px;display:block;margin-bottom:8px">Enterprise Glass Workspace</b><span style="opacity:.8;font-size:13px">Dedicated Desktop &amp; Android ERP App · Web /erp</span></div><div class="kz-l-dock">▦ 🛒 📦 💳 ✦</div></div></div>
+          <div class="kz-mbp">
+            <div class="kz-laptop">
+              <span class="kz-mbp-cam" aria-hidden="true"></span>
+              <div class="kz-laptop-scr" style="background:radial-gradient(circle at 50% 35%,#1e3a8a,#060c18)"><div class="kz-l-top"><span>Klynzo ERP OS</span><span>22 Isolated Modules</span><span>✦ AI</span></div><div style="text-align:center;padding:34px 10px"><b style="font-size:24px;display:block;margin-bottom:8px">Enterprise Glass Workspace</b><span style="opacity:.8;font-size:13px">Dedicated Desktop &amp; Android ERP App · Web /erp</span></div><div class="kz-l-dock">▦ 🛒 📦 💳 ✦</div></div>
+              <span class="kz-mbp-chin" aria-hidden="true">MacBook Pro</span>
+            </div>
+            <div class="kz-mbp-hinge" aria-hidden="true"></div>
+            <div class="kz-mbp-base" aria-hidden="true"></div>
+          </div>
         </div>
       </section>
 
