@@ -9,11 +9,12 @@ from pathlib import Path
 p = Path(sys.argv[1])
 html = p.read_text(encoding="utf-8")
 
-# Ensure standalone ERP PWA manifest + clean title
-if 'href="erp-manifest.json"' not in html and "</head>" in html:
+# Ensure standalone ERP PWA manifest + clean /erp brand link
+html = html.replace('href="/seller.html"', 'href="/erp"')
+if 'href="/erp-manifest.json"' not in html and 'href="erp-manifest.json"' not in html and "</head>" in html:
     html = html.replace(
         "</head>",
-        '<link rel="manifest" href="erp-manifest.json">\n<meta name="apple-mobile-web-app-title" content="Klynzo ERP">\n</head>',
+        '<link rel="manifest" href="/erp-manifest.json">\n<meta name="apple-mobile-web-app-title" content="Klynzo ERP">\n<script>if(location.protocol.startsWith("http")&&(location.pathname==="/erp.html"||location.pathname==="/seller.html")){try{history.replaceState(null,"","/erp"+location.search+location.hash)}catch(e){}}</script>\n</head>',
         1,
     )
 

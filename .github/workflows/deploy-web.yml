@@ -2855,7 +2855,7 @@ jobs:
           {
             "name": "Klynzo ERP — Business & B2B Control OS",
             "short_name": "Klynzo ERP",
-            "start_url": "/erp.html",
+            "start_url": "/erp",
             "scope": "/",
             "display": "standalone",
             "background_color": "#0b1220",

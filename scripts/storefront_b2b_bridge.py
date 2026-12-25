@@ -63,7 +63,7 @@ bridge_block = r"""<style id="klynzo-sf-b2b-bridge-style">
 
   const maint = document.createElement('div');
   maint.id = 'kzB2bMaint';
-  maint.innerHTML = '<div style="max-width:440px;display:grid;gap:12px"><div style="font-size:44px">🏢</div><h2 style="margin:0;font-size:24px">Klynzo Market Maintenance</h2><p style="margin:0;opacity:.8;font-size:14px">Storefront is temporarily paused from Klynzo ERP Control Center. We will be back shortly.</p><div><a href="/erp.html" style="display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:10px;background:#10b981;color:#022c22;font-weight:800;text-decoration:none">Open Klynzo ERP →</a></div></div>';
+  maint.innerHTML = '<div style="max-width:440px;display:grid;gap:12px"><div style="font-size:44px">🏢</div><h2 style="margin:0;font-size:24px">Klynzo Market Maintenance</h2><p style="margin:0;opacity:.8;font-size:14px">Storefront is temporarily paused from Klynzo ERP Control Center. We will be back shortly.</p><div><a href="/erp" style="display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:10px;background:#10b981;color:#022c22;font-weight:800;text-decoration:none">Open Klynzo ERP →</a></div></div>';
   document.body.appendChild(maint);
 
   const modal = document.createElement('div');
