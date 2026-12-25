@@ -2810,6 +2810,26 @@ jobs:
             exit 1
           fi
           python3 scripts/erp_enterprise.py "$SELLER"
+      - name: Upgrade ERP Operations Modules (Dashboard to Shipment)
+        shell: bash
+        run: |
+          set -euo pipefail
+          SELLER="$(find web -type f -name seller.html -print -quit)"
+          if [ -z "$SELLER" ]; then
+            echo "seller.html not found in web archive."
+            exit 1
+          fi
+          python3 scripts/erp_modules_ops.py "$SELLER"
+      - name: Upgrade ERP Suite Modules (Marketing to Settings)
+        shell: bash
+        run: |
+          set -euo pipefail
+          SELLER="$(find web -type f -name seller.html -print -quit)"
+          if [ -z "$SELLER" ]; then
+            echo "seller.html not found in web archive."
+            exit 1
+          fi
+          python3 scripts/erp_modules_suite.py "$SELLER"
       - name: Put App Install inside About
         shell: bash
         run: |

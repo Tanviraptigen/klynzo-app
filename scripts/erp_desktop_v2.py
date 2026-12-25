@@ -201,12 +201,15 @@ body.kz-os-dark .kz-ap-user{background:rgba(15,23,42,.45)}
     const dst = $('kzTouchpadGrid');
     if (!src || !dst) return;
     const q = ($('kzPadSearch')?.value || '').trim().toLowerCase();
+    const inst = readJSON('klynzo-erp-installed-apps-v2', null);
+    const instSet = Array.isArray(inst) ? new Set(inst) : null;
     dst.innerHTML = src.innerHTML;
-    if (q) {
-      dst.querySelectorAll('.kz-app-tile').forEach(t => {
-        t.style.display = t.textContent.toLowerCase().includes(q) ? '' : 'none';
-      });
-    }
+    dst.querySelectorAll('.kz-app-tile').forEach(t => {
+      const id = t.dataset.openapp;
+      const okInst = !instSet || !id || instSet.has(id);
+      const okQ = !q || t.textContent.toLowerCase().includes(q);
+      t.style.display = (okInst && okQ) ? '' : 'none';
+    });
   };
   const openTouchpad = () => { syncTouchpadGrid(); pad.classList.add('open'); setTimeout(() => $('kzPadSearch')?.focus(), 30); };
   const closeTouchpad = () => pad.classList.remove('open');
@@ -214,6 +217,7 @@ body.kz-os-dark .kz-ap-user{background:rgba(15,23,42,.45)}
 
   const origGrid = $('kzOsGrid');
   if (origGrid) new MutationObserver(syncTouchpadGrid).observe(origGrid, { childList: true });
+  window.addEventListener('klynzo-apps-updated', syncTouchpadGrid);
   $('kzPadSearch').addEventListener('input', syncTouchpadGrid);
   $('kzPadClose').addEventListener('click', closeTouchpad);
   pad.addEventListener('click', e => {

@@ -526,7 +526,8 @@ body.kz-paper-58mm .kz-rcpt-wrap{width:58mm!important}
         logs.unshift({ staff: nm, time: tstr, date: today });
         saveJSON(BIO_LOG_KEY, logs.slice(0, 20));
         renderHrmBio();
-        document.querySelector('#moduleNav [data-module="hrm"]')?.click();
+        if (document.body.classList.contains('kz-ent-mode')) window.KlynzoEnt?.rerender();
+        else document.querySelector('#moduleNav [data-module="hrm"]')?.click();
       });
     });
     if ($('kzHrmRows')) new MutationObserver(renderHrmBio).observe($('kzHrmRows'), { childList: true });
@@ -605,6 +606,15 @@ body.kz-paper-58mm .kz-rcpt-wrap{width:58mm!important}
   renderPrinters();
   renderBio();
   renderHrmBio();
+  window.KlynzoHW = {
+    pairPrinter: pr => pairPrinterHardware(pr),
+    testPrint: pr => triggerTestPrint(pr),
+    enrollFingerprint: async (label, role, staffName) => { await enrollFingerprint(label, role, staffName); window.KlynzoEnt?.rerender(); },
+    openLock: () => openBioModal('ERP Workspace Locked', 'Touch the fingerprint sensor or enter your PIN to unlock', false, null),
+    renderPrinters,
+    renderBio,
+    renderHrmBio,
+  };
 })();
 </script>
 """

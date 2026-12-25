@@ -253,6 +253,9 @@ body.kz-os-dark .kz-e-form input,body.kz-os-dark .kz-e-form select{background:#1
   #kzSubRail{position:static;flex-direction:row;overflow-x:auto;padding:6px}
   #kzEntApp:not(.rail-wide) .kz-sr-btn{width:42px;flex-shrink:0}
   .kz-rev-strip{grid-template-columns:1fr}
+  body.kz-ent-mode #kzOsTopbar .kz-os-brand span{display:none}
+  body.kz-ent-mode #kzOsTopTitle{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.kz-ent-mode #kzOsCmdBtn,body.kz-ent-mode #kzOsAiBtn,body.kz-ent-mode #kzOsHomeBtn,body.kz-ent-mode #kzOsLogout{display:none!important}
 }
 </style>
 <script id="klynzo-erp-enterprise">
@@ -307,6 +310,23 @@ body.kz-os-dark .kz-e-form input,body.kz-os-dark .kz-e-form select{background:#1
     ok:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.3 2.3 4.7-5"/></svg>',
     clk:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     x:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>',
+    box:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>',
+    bell:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+    tag:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><circle cx="7" cy="7" r="1.2"/></svg>',
+    code:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 5v14M8 5v14M11 5v14M15 5v14M18 5v14M20 5v14"/></svg>',
+    truck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
+    mega:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 13v-2Z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>',
+    board: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M9 3v18M15 3v18"/></svg>',
+    list:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+    grid:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>',
+    calc:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg>',
+    chat:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    help:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="m5.6 5.6 3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></svg>',
+    note:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    store: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>',
+    prt:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+    gear:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 0 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 0 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 0 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 0 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>',
+    pal:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="13.5" cy="6.5" r=".8"/><circle cx="17.5" cy="10.5" r=".8"/><circle cx="8.5" cy="7.5" r=".8"/><circle cx="6.5" cy="12.5" r=".8"/><path d="M12 2a10 10 0 0 0 0 20c1.4 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.4 0-1.1.9-2 2-2h2.4A4.6 4.6 0 0 0 22 10.7C22 5.9 17.5 2 12 2z"/></svg>',
   };
 
   // 1. Add ☰ Menu toggle to Topbar left (toggles sub-rail labels)
@@ -363,6 +383,7 @@ body.kz-os-dark .kz-e-form input,body.kz-os-dark .kz-e-form select{background:#1
         ['overview', 'Financial Summary',  IC.chart],
         ['expenses', 'Expenses Ledger',    IC.cash],
         ['payables', 'Payables & Due',     IC.inv],
+        ['pnl',      'P&L Statement',      IC.doc],
       ]
     },
   };
@@ -890,14 +911,35 @@ body.kz-os-dark .kz-e-form input,body.kz-os-dark .kz-e-form select{background:#1
     }
   };
 
+  const CUSTOM_MODS = {};
+  const dlCSV = (name, rows) => {
+    const csv = rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+    const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv); a.download = name; a.click();
+  };
+  const makeBarcodeSvg = (code, wPx) => {
+    let bars = '', x = 0;
+    const s = String(code || 'KZ-0001');
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      for (let k = 0; k < 5; k++) {
+        const w = ((c >> k) & 1) ? 3 : 1.5;
+        if (k % 2 === 0) bars += '<rect x="' + x + '" y="0" width="' + w + '" height="40" fill="#0f172a"/>';
+        x += w + 1.5;
+      }
+    }
+    return '<svg viewBox="0 0 ' + Math.max(84, x) + ' 40" preserveAspectRatio="none" style="width:' + (wPx || 180) + 'px;height:42px;display:block;margin:0 auto">' + bars + '</svg>';
+  };
+
   const renderEnt = () => {
-    const cfg = SUBNAVS[curMod];
+    const cfg = SUBNAVS[curMod] || CUSTOM_MODS[curMod];
     if (!cfg) return;
     $('kzOsTopTitle').textContent = cfg.title;
     $('kzSubRail').innerHTML = cfg.items.map(([id, lbl, svg]) =>
       '<button type="button" class="kz-sr-btn' + (curSub === id ? ' active' : '') + '" data-subnav="' + id + '" title="' + esc(lbl) + '">' + svg + '<span class="kz-sr-lbl">' + esc(lbl) + '</span></button>'
     ).join('');
-    if (curMod === 'sales') {
+    if (CUSTOM_MODS[curMod]) {
+      CUSTOM_MODS[curMod].render(curSub, $('kzEntMain'));
+    } else if (curMod === 'sales') {
       if (curSub === 'analytics') renderSalesAnalytics();
       else if (curSub === 'pos') renderSalesPOS();
       else if (curSub === 'invoices') renderSalesInvoices();
@@ -918,8 +960,10 @@ body.kz-os-dark .kz-e-form input,body.kz-os-dark .kz-e-form select{background:#1
   };
 
   const openEnterprise = (mod, sub) => {
+    const cfg = SUBNAVS[mod] || CUSTOM_MODS[mod];
+    if (!cfg) return;
     curMod = mod;
-    curSub = sub || SUBNAVS[mod].items[0][0];
+    curSub = sub || cfg.items[0][0];
     document.body.classList.add('kz-os-active', 'kz-os-inapp', 'kz-ent-mode');
     document.body.classList.remove('kz-os-launchpad');
     $('kzTouchpad')?.classList.remove('open');
@@ -930,7 +974,7 @@ body.kz-os-dark .kz-e-form input,body.kz-os-dark .kz-e-form select{background:#1
     curMod = ''; curSub = '';
   };
 
-  // Intercept app launches (from Touchpad, Dock, Command Palette) for flagship modules
+  // Intercept app launches (from Touchpad, Dock, Command Palette) for ALL registered enterprise modules
   document.addEventListener('click', e => {
     const appBtn = e.target.closest('[data-openapp], #kzOsDock [data-dk]');
     if (appBtn) {
@@ -940,6 +984,7 @@ body.kz-os-dark .kz-e-form input,body.kz-os-dark .kz-e-form select{background:#1
       if (id === 'purchase') { e.stopImmediatePropagation(); return openEnterprise('purchase', 'orders'); }
       if (id === 'hrm') { e.stopImmediatePropagation(); return openEnterprise('hrm', 'overview'); }
       if (id === 'accounting') { e.stopImmediatePropagation(); return openEnterprise('accounting', 'overview'); }
+      if (CUSTOM_MODS[id]) { e.stopImmediatePropagation(); return openEnterprise(id); }
       if (id && id !== 'launchpad') exitEnterprise();
     }
     if (e.target.closest('#kzOsBack, #kzOsHomeBtn, #kzOsDockHome')) {
@@ -956,6 +1001,7 @@ body.kz-os-dark .kz-e-form input,body.kz-os-dark .kz-e-form select{background:#1
   entApp.addEventListener('click', e => {
     const sn = e.target.closest('[data-subnav]');
     if (sn) { curSub = sn.dataset.subnav; renderEnt(); return; }
+    if (CUSTOM_MODS[curMod]?.onClick && CUSTOM_MODS[curMod].onClick(e, curSub) === true) return;
     const sr = e.target.closest('[data-srng]');
     if (sr) { salesRange = Number(sr.dataset.srng); renderSalesAnalytics(); return; }
 
@@ -963,7 +1009,7 @@ body.kz-os-dark .kz-e-form input,body.kz-os-dark .kz-e-form select{background:#1
     const pt = e.target.closest('[data-ptab]');
     if (pt) { posTabIdx = Number(pt.dataset.ptab); renderSalesPOS(); return; }
     if (e.target.closest('#kzEposNewTab')) { posTabs.push({ name: 'Sale ' + (posTabs.length + 1), customer: 'Walk-in customer', payment: 'Cash', discount: 0, items: [] }); posTabIdx = posTabs.length - 1; renderSalesPOS(); return; }
-    if (e.target.closest('#kzEposPrtSet')) { exitEnterprise(); document.querySelector('#moduleNav [data-module="settings"]')?.click(); return; }
+    if (e.target.closest('#kzEposPrtSet')) { if (CUSTOM_MODS.settings) return openEnterprise('settings', 'printers'); exitEnterprise(); document.querySelector('#moduleNav [data-module="settings"]')?.click(); return; }
     const pc = e.target.closest('[data-pcat]');
     if (pc) { posCat = pc.dataset.pcat; renderSalesPOS(); return; }
     const add = e.target.closest('[data-eadd]');
@@ -999,7 +1045,6 @@ body.kz-os-dark .kz-e-form input,body.kz-os-dark .kz-e-form select{background:#1
       const all = ensureSeedSales(); all.unshift(sale); saveJSON(POS_KEY, all);
       tab.items = []; tab.discount = 0;
       renderSalesPOS();
-      // Show receipt modal with barcode
       const m = $('kzPosModal'), b = $('kzRcptBody');
       if (m && b) {
         b.innerHTML = '<div class="kz-rcpt-hd"><h3>Klynzo</h3><p>POS Sale Complete</p></div>' +
@@ -1055,15 +1100,24 @@ body.kz-os-dark .kz-e-form input,body.kz-os-dark .kz-e-form select{background:#1
     if (ep) { const mp = readJSON(PAY_KEY, {}); mp[ep.dataset.epay] = !mp[ep.dataset.epay]; saveJSON(PAY_KEY, mp); renderHRM(); return; }
     const exdel = e.target.closest('[data-eexpdel]');
     if (exdel) { const ex = readJSON(EXP_KEY, []); ex.splice(Number(exdel.dataset.eexpdel), 1); saveJSON(EXP_KEY, ex); renderAccounting(); return; }
+    if (e.target.closest('#kzPnlCsv')) {
+      const rev = getAllSales().reduce((a, s) => a + s.total, 0);
+      const poCost = loadPOs().reduce((a, o) => a + o.items.reduce((s,it)=>s+it.qty*it.price,0), 0);
+      const expTot = readJSON(EXP_KEY, []).reduce((a, x) => a + (Number(x.amount)||0), 0);
+      dlCSV('klynzo-pnl-statement.csv', [['Line Item','Amount (BDT)'],['Gross Revenue',rev],['Purchase Cost',-poCost],['Gross Profit',rev-poCost],['Operating Expenses',-expTot],['Net Profit',rev-poCost-expTot]]);
+      return;
+    }
   });
 
   entApp.addEventListener('input', e => {
+    if (CUSTOM_MODS[curMod]?.onInput && CUSTOM_MODS[curMod].onInput(e, curSub) === true) return;
     if (e.target.id === 'kzEposQ') { posSearch = e.target.value; renderSalesPOS(); setTimeout(() => { const el = $('kzEposQ'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 0); }
     if (e.target.id === 'kzEposDisc') { posTabs[posTabIdx].discount = Number(e.target.value) || 0; renderSalesPOS(); }
     if (e.target.id === 'kzEpoSearch') { poQ = e.target.value; renderPurchaseOrders(); setTimeout(() => { const el = $('kzEpoSearch'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 0); }
     if (e.target.id === 'kzEpoItemQ') { poItemQ = e.target.value; renderPurchaseOrders(); setTimeout(() => { const el = $('kzEpoItemQ'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 0); }
   });
   entApp.addEventListener('change', e => {
+    if (CUSTOM_MODS[curMod]?.onChange && CUSTOM_MODS[curMod].onChange(e, curSub) === true) return;
     if (e.target.id === 'kzSaCh') { salesChFilter = e.target.value; renderSalesAnalytics(); }
     if (e.target.id === 'kzEposCust') { posTabs[posTabIdx].customer = e.target.value; }
     if (e.target.id === 'kzEposPayM') { posTabs[posTabIdx].payment = e.target.value; }
@@ -1071,6 +1125,7 @@ body.kz-os-dark .kz-e-form input,body.kz-os-dark .kz-e-form select{background:#1
   entApp.addEventListener('submit', e => {
     e.preventDefault();
     const fd = new FormData(e.target);
+    if (CUSTOM_MODS[curMod]?.onSubmit && CUSTOM_MODS[curMod].onSubmit(e, fd, curSub) === true) return;
     if (e.target.id === 'kzSretForm') {
       const rets = readJSON(RET_KEY, []); rets.unshift({ inv: fd.get('inv'), customer: fd.get('customer'), reason: fd.get('reason'), amount: Number(fd.get('amount'))||0, date: new Date().toISOString().slice(0,10) }); saveJSON(RET_KEY, rets); renderSalesReturns();
     } else if (e.target.id === 'kzCustForm') {
@@ -1089,6 +1144,15 @@ body.kz-os-dark .kz-e-form input,body.kz-os-dark .kz-e-form select{background:#1
       const ex = readJSON(EXP_KEY, []); ex.unshift({ title: fd.get('title'), cat: fd.get('cat'), amount: Number(fd.get('amount'))||0, date: new Date().toISOString().slice(0,10) }); saveJSON(EXP_KEY, ex); renderAccounting();
     }
   });
+
+  window.KlynzoEnt = {
+    register: (id, def) => { CUSTOM_MODS[id] = def; },
+    open: (id, sub) => openEnterprise(id, sub),
+    exit: exitEnterprise,
+    rerender: renderEnt,
+    setSub: s => { curSub = s; renderEnt(); },
+    h: { $, esc, taka, readJSON, saveJSON, getProducts, getOnlineOrders, getAllSales, loadPOs, dlCSV, makeBarcodeSvg, IC }
+  };
 })();
 </script>
 """
