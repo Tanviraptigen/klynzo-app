@@ -60,13 +60,14 @@ jobs:
           import subprocess, yaml
           steps = yaml.safe_load(open(".github/workflows/deploy-web.yml", encoding="utf-8"))["jobs"]["deploy"]["steps"]
           for step in steps:
-              if step.get("name") in ("Upgrade seller ERP workspace UI only", "ERP visual polish", "Fix ERP product list layout", "Add ERP Business AI", "Add ERP POS system", "Add ERP HRM, Sales and Store modules", "Upgrade Klynzo ERP to OS Workspace", "Add ERP Theme Studio & Advanced Module Features", "Upgrade ERP to Clean Widget Desktop, Touchpad Drawer & Preferences", "Add POS Printer Manager & Fingerprint Biometrics", "Upgrade ERP to Enterprise Glass Modules", "Upgrade ERP Operations Modules (Dashboard to Shipment)", "Upgrade ERP Suite Modules (Marketing to Settings)", "Put App Install inside About", "Storefront editorial luxury UI"):
+              if step.get("name") in ("Upgrade seller ERP workspace UI only", "ERP visual polish", "Fix ERP product list layout", "Add ERP Business AI", "Add ERP POS system", "Add ERP HRM, Sales and Store modules", "Upgrade Klynzo ERP to OS Workspace", "Add ERP Theme Studio & Advanced Module Features", "Upgrade ERP to Clean Widget Desktop, Touchpad Drawer & Preferences", "Add POS Printer Manager & Fingerprint Biometrics", "Upgrade ERP to Enterprise Glass Modules", "Upgrade ERP Operations Modules (Dashboard to Shipment)", "Upgrade ERP Suite Modules (Marketing to Settings)", "Upgrade ERP Business AI to Autonomous Copilot v2", "Put App Install inside About", "Upgrade Storefront Klynzo AI to Shopping AI Pro", "Storefront editorial luxury UI"):
                   subprocess.run(["bash", "-c", step["run"]], check=True)
           PY
           # A desktop app has no use for the "App Install" link
           echo '<style>[data-klynzo-app-install]{display:none!important}</style>' >> web/index.html
           cp -R web/. desktop/renderer/
           grep -q 'id="klynzo-ai-widget"' desktop/renderer/index.html
+          grep -q 'id="klynzo-sf-ai-pro"' desktop/renderer/index.html
           grep -q 'id="klynzo-editorial-luxury-ui"' desktop/renderer/index.html
           grep -q 'id="klynzo-business-ai-widget"' desktop/renderer/seller.html
           grep -q 'id="klynzo-erp-pos"' desktop/renderer/seller.html
@@ -78,6 +79,7 @@ jobs:
           grep -q 'id="klynzo-erp-enterprise"' desktop/renderer/seller.html
           grep -q 'id="klynzo-erp-ops-modules"' desktop/renderer/seller.html
           grep -q 'id="klynzo-erp-suite-modules"' desktop/renderer/seller.html
+          grep -q 'id="klynzo-erp-ai-pro"' desktop/renderer/seller.html
           ! grep -q 'id="klynzo-business-ai-widget"' desktop/renderer/index.html
       - uses: actions/upload-artifact@v4
         with:

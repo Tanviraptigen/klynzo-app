@@ -2830,6 +2830,16 @@ jobs:
             exit 1
           fi
           python3 scripts/erp_modules_suite.py "$SELLER"
+      - name: Upgrade ERP Business AI to Autonomous Copilot v2
+        shell: bash
+        run: |
+          set -euo pipefail
+          SELLER="$(find web -type f -name seller.html -print -quit)"
+          if [ -z "$SELLER" ]; then
+            echo "seller.html not found in web archive."
+            exit 1
+          fi
+          python3 scripts/erp_ai_advanced.py "$SELLER"
       - name: Put App Install inside About
         shell: bash
         run: |
@@ -3471,6 +3481,16 @@ jobs:
               html = html.replace("</body>", ai_widget + "</body>", 1)
           p.write_text(html, encoding="utf-8")
           PY
+      - name: Upgrade Storefront Klynzo AI to Shopping AI Pro
+        shell: bash
+        run: |
+          set -euo pipefail
+          INDEX="$(find web -type f -name index.html -print -quit)"
+          if [ -z "$INDEX" ]; then
+            echo "Website index.html not found."
+            exit 1
+          fi
+          python3 scripts/storefront_ai_advanced.py "$INDEX"
       - name: Storefront editorial luxury UI
         shell: bash
         run: |
