@@ -45,6 +45,14 @@ body.kz-os-dark .kz-pf-nitem.active{
   background:rgba(37,99,235,.22);border-color:rgba(59,130,246,.35);color:#fff;
   box-shadow:inset 3px 0 0 #3b82f6;
 }
+@media(max-width:860px){
+  .kz-pf-shell{grid-template-columns:1fr;gap:10px}
+  .kz-pf-nav{position:static;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:8px;scrollbar-width:none}
+  .kz-pf-nav::-webkit-scrollbar{display:none}
+  .kz-pf-grp{display:none!important}
+  .kz-pf-nitem{width:auto;flex:none;white-space:nowrap;padding:8px 12px;font-size:12.5px}
+  body.kz-os-dark .kz-pf-nitem.active{box-shadow:none}
+}
 
 .kz-pf-panel{
   background:#fff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;min-width:0;
@@ -308,6 +316,7 @@ body.kz-os-dark .kz-pf-linkbtn{color:#60a5fa}
     gen:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 12 0v1"/></svg>',
     acc:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
     ai:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.8L18.5 9.5l-4.7 1.7L12 16l-1.8-4.8L5.5 9.5l4.7-1.7z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/></svg>',
+    dev:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="5" rx="1"/><path d="M6 17H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>',
   };
 
   let pfTab = 'modules', modQ = '', billQ = '', invQ = '', invSt = 'All', pfMsg = '';
@@ -322,6 +331,7 @@ body.kz-os-dark .kz-pf-linkbtn{color:#60a5fa}
       '<div class="kz-pf-grp"><span>Information</span><span>⌄</span></div>' +
       '<button type="button" class="kz-pf-nitem' + (pfTab==='general'?' active':'') + '" data-pftab="general">' + SVG.gen + '<span>General</span></button>' +
       '<button type="button" class="kz-pf-nitem' + (pfTab==='account'?' active':'') + '" data-pftab="account">' + SVG.acc + '<span>Account</span></button>' +
+      '<button type="button" class="kz-pf-nitem' + (pfTab==='devices'?' active':'') + '" data-pftab="devices">' + SVG.dev + '<span>Devices (USB &amp; BT)</span></button>' +
       '<button type="button" class="kz-pf-nitem' + (pfTab==='ai_usage'?' active':'') + '" data-pftab="ai_usage">' + SVG.ai + '<span>AI usage</span></button>' +
     '</aside>';
 
@@ -524,7 +534,7 @@ body.kz-os-dark .kz-pf-linkbtn{color:#60a5fa}
           '</div>' +
         '</form>' +
         '<div class="kz-pf-sec">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px"><b style="font-size:15px">Logged-in devices (' + devices.length + ')</b><button type="button" class="kz-pf-linkbtn" id="kzPfSignOutOthers">⏻ Sign out other devices</button></div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px"><b style="font-size:15px">Logged-in devices (' + devices.length + ')</b><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="kz-e-btn pri" style="height:32px;font-size:12px" data-pftab="devices">🔌 POS Printer, Barcode &amp; Fingerprint →</button><button type="button" class="kz-pf-linkbtn" id="kzPfSignOutOthers">⏻ Sign out other devices</button></div></div>' +
           devices.map((d, i) =>
             '<div class="kz-pf-dev">' +
               '<div style="display:flex;align-items:center;gap:12px"><span style="font-size:20px;opacity:.75">📱</span><div><b style="font-size:13.5px">' + esc(d.label) + '</b>' + (d.current ? '<span class="kz-pf-thisdev">This device</span>' : '') + '<div style="font-size:12px;color:#64748b">' + esc(d.host) + ' · Signed in ' + esc(d.signedIn) + '</div></div></div>' +
@@ -532,6 +542,13 @@ body.kz-os-dark .kz-pf-linkbtn{color:#60a5fa}
             '</div>'
           ).join('') +
         '</div></div>';
+    }
+
+    if (pfTab === 'devices') {
+      return '<div class="kz-pf-panel">' +
+        '<div class="kz-pf-hd"><div><h2>Devices · POS Printer, Barcode &amp; Fingerprint</h2><div style="font-size:12.5px;color:#64748b;margin-top:2px">Connect &amp; test USB or Bluetooth POS Printers, Barcode Scanners, and Fingerprint Readers</div></div></div>' +
+        (window.KlynzoDevices ? window.KlynzoDevices.renderHub() : '<div class="kz-pf-sec">Hardware manager loading…</div>') +
+      '</div>';
     }
 
     // AI usage (IMG_4108)
@@ -573,13 +590,15 @@ body.kz-os-dark .kz-pf-linkbtn{color:#60a5fa}
       ['invoices', 'Invoices',          SVG.inv],
       ['general',  'General',           SVG.gen],
       ['account',  'Account',           SVG.acc],
+      ['devices',  'Devices',           SVG.dev],
       ['ai_usage', 'AI usage',          SVG.ai],
     ],
     render(sub, main) {
-      if (sub && ['modules','billing','invoices','general','account','ai_usage'].includes(sub)) pfTab = sub;
+      if (sub && ['modules','billing','invoices','general','account','devices','ai_usage'].includes(sub)) pfTab = sub;
       main.innerHTML = '<div class="kz-pf-shell">' + renderSidebar() + renderBody() + '</div>';
     },
     onClick(e) {
+      if (pfTab === 'devices' && window.KlynzoDevices && window.KlynzoDevices.handleClick(e, E.rerender)) return true;
       const tb = e.target.closest('[data-pftab]');
       if (tb) { pfTab = tb.dataset.pftab; pfMsg = ''; E.setSub(pfTab); return true; }
       if (e.target.closest('#kzPfAddModBtn')) { showAddMods = !showAddMods; E.rerender(); return true; }
@@ -694,6 +713,7 @@ body.kz-os-dark .kz-pf-linkbtn{color:#60a5fa}
       }
     },
     onSubmit(e, fd) {
+      if (pfTab === 'devices' && window.KlynzoDevices && window.KlynzoDevices.handleSubmit(e, fd, E.rerender)) return true;
       if (e.target.id === 'kzPfWpForm') {
         const wp = loadWorkplaces();
         wp.current = {

@@ -57,6 +57,7 @@ jobs:
               "Add POS Barcode Scanner (Camera & USB HID)",
               "Add Dedicated ERP Admin Control Module",
               "Add Separate ERP Google Auth & Supabase Login Entry",
+              "Add Unified USB & Bluetooth Devices Hub (POS Printer, Barcode, Fingerprint)",
               "Add Enterprise ERP Profile Module",
               "Upgrade Sales Management v2 (POS inside Sales)",
               "Upgrade HR Management (HRM) v2",
@@ -73,6 +74,7 @@ jobs:
           grep -q 'id="klynzo-pos-scanner"' desktop-erp/renderer/seller.html
           grep -q 'id="klynzo-erp-admin-control"' desktop-erp/renderer/seller.html
           grep -q 'id="klynzo-erp-google-auth"' desktop-erp/renderer/seller.html
+          grep -q 'id="klynzo-erp-devices-hub"' desktop-erp/renderer/seller.html
           grep -q 'id="klynzo-erp-profile"' desktop-erp/renderer/seller.html
           grep -q 'id="klynzo-erp-sales-v2"' desktop-erp/renderer/seller.html
           grep -q 'id="klynzo-erp-hrm-v2"' desktop-erp/renderer/seller.html

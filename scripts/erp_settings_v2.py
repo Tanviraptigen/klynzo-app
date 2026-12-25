@@ -250,6 +250,13 @@ body.kz-os-dark .kz-st-mcard{background:#0f172a;border-color:#243044}
     }
 
     if (stTab === 'device') {
+      if (window.KlynzoDevices) {
+        return '<div class="kz-sl-pane">' +
+          '<div class="kz-sl-bar"><div><b style="font-size:15.5px">Devices · POS Printer, Barcode &amp; Fingerprint</b><div style="font-size:12px;color:#64748b">USB &amp; Bluetooth hardware pairing synced with Profile &amp; POS</div></div>' +
+            '<button type="button" class="kz-e-btn" onclick="window.KlynzoEnt.open(\'profile\',\'devices\')">Open in Profile ↗</button></div>' +
+          window.KlynzoDevices.renderHub() +
+        '</div>';
+      }
       const ds = loadDevs().filter(d => d.kind === devTab);
       return '<div class="kz-sl-pane">' +
         '<div class="kz-sl-bar"><div class="kz-sl-pills">' + ['Fingerprint','Printer','Robot'].map(k => '<button type="button" class="kz-sl-pill' + (devTab===k?' active':'') + '" data-stdevt="' + k + '">' + k + '</button>').join('') + '</div>' +
@@ -296,6 +303,7 @@ body.kz-os-dark .kz-st-mcard{background:#0f172a;border-color:#243044}
       main.innerHTML = '<div class="kz-sl-shell">' + renderSidebar() + renderBody() + '</div>';
     },
     onClick(e) {
+      if (stTab === 'device' && window.KlynzoDevices && window.KlynzoDevices.handleClick(e, E.rerender)) return true;
       const tb = e.target.closest('[data-sttab]'); if (tb) { stTab = tb.dataset.sttab; stMsg = ''; E.setSub(stTab); return true; }
       if (e.target.closest('#kzStCheckUpd')) { updStatus = '✓ Checked just now — Klynzo ERP v2.5 (Latest Cloudflare Build) is active!'; stMsg = 'Klynzo ERP is up to date!'; E.rerender(); return true; }
       if (e.target.closest('#kzStGoAdmin')) { E.open('admin', 'overview'); return true; }
@@ -352,6 +360,7 @@ body.kz-os-dark .kz-st-mcard{background:#0f172a;border-color:#243044}
       if (e.target.id === 'kzStAudQ') { audQ = e.target.value; E.rerender(); return true; }
     },
     onSubmit(e, fd) {
+      if (stTab === 'device' && window.KlynzoDevices && window.KlynzoDevices.handleSubmit(e, fd, E.rerender)) return true;
       if (e.target.id === 'kzStAprForm') {
         const aprs = loadApprovers(); if (aprs[aprSel]) { aprs[aprSel].list.push({ name: String(fd.get('name')||'').trim(), role: 'Approver' }); saveJSON(APR_KEY, aprs); stMsg = 'Approver added to chain!'; E.rerender(); }
         return true;
