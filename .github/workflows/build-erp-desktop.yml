@@ -57,6 +57,7 @@ jobs:
               "Add POS Barcode Scanner (Camera & USB HID)",
               "Add Dedicated ERP Admin Control Module",
               "Add Separate ERP Google Auth & Supabase Login Entry",
+              "Add Enterprise ERP Profile Module",
           }
           for step in steps:
               if step.get("name") in erp_steps:
@@ -69,6 +70,7 @@ jobs:
           grep -q 'id="klynzo-pos-scanner"' desktop-erp/renderer/seller.html
           grep -q 'id="klynzo-erp-admin-control"' desktop-erp/renderer/seller.html
           grep -q 'id="klynzo-erp-google-auth"' desktop-erp/renderer/seller.html
+          grep -q 'id="klynzo-erp-profile"' desktop-erp/renderer/seller.html
           grep -q 'id="klynzo-erp-ai-pro"' desktop-erp/renderer/seller.html
       - uses: actions/upload-artifact@v4
         with:
