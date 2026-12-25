@@ -1480,7 +1480,7 @@ jobs:
           body.kz-os-inapp #portalView .stats{display:none!important}
           body.kz-os-inapp #portalView .erp-shell{grid-template-columns:68px minmax(0,1fr)!important;gap:14px!important}
           body.kz-os-inapp #portalView .erp-sidebar{
-            top:70px!important;min-height:0!important;padding:10px 8px!important;
+            top:70px!important;min-height:0!important;max-height:calc(100vh - 150px)!important;overflow-y:auto!important;scrollbar-width:none!important;padding:10px 8px!important;
             border-radius:20px!important;background:rgba(255,255,255,.78)!important;
             backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
             border:1px solid rgba(15,23,42,.08)!important;box-shadow:0 8px 24px -18px rgba(15,23,42,.22)!important;
@@ -1667,9 +1667,63 @@ jobs:
           .kz-rcpt-barcode svg{width:190px;height:44px;display:block}
           .kz-rcpt-barcode span{font-size:11px;letter-spacing:.14em;color:#334155;margin-top:2px;font-weight:700}
 
+          /* New OS Modules: Kanban, Marketing, Calculator, Excel, Team Chat, Support */
+          .kz-kb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+          .kz-kb-col{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:12px;display:grid;gap:10px;align-content:start}
+          .kz-kb-colhd{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:800;color:#0f172a;padding-bottom:6px;border-bottom:1px solid #e2e8f0}
+          .kz-kb-cnt{padding:2px 8px;border-radius:999px;background:#e2e8f0;color:#334155;font-size:11px;font-weight:700}
+          .kz-kb-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:11px;display:grid;gap:7px;box-shadow:0 4px 12px -10px rgba(15,23,42,.2)}
+          .kz-kb-card b{font-size:13.5px;color:#0f172a;line-height:1.3}
+          .kz-kb-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:11.5px;color:#64748b}
+          .kz-kb-acts{display:flex;gap:5px;justify-content:flex-end;margin-top:2px}
+          .kz-kb-acts button{height:26px;padding:0 8px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;color:#334155;font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
+          .kz-kb-acts button:hover{background:#e2e8f0}
+          .kz-pri-High{background:#fee2e2;color:#b91c1c;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:750}
+          .kz-pri-Medium,.kz-pri-Normal{background:#fef3c7;color:#b45309;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:750}
+          .kz-pri-Low{background:#dcfce7;color:#15803d;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:750}
+
+          .kz-cmp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+          .kz-cmp-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:15px;display:grid;gap:10px}
+          .kz-cmp-code{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:8px;background:#fdf2f8;color:#be185d;border:1px dashed #f9a8d4;font-family:ui-monospace,monospace;font-size:12px;font-weight:800}
+
+          .kz-calc-wrap{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;align-items:start}
+          .kz-calc-box{background:#0f172a;border-radius:20px;padding:16px;color:#fff;display:grid;gap:12px}
+          .kz-calc-disp{background:#1e293b;border-radius:14px;padding:14px 16px;text-align:right}
+          .kz-calc-expr{font-size:12px;color:#94a3b8;min-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+          .kz-calc-val{font-size:30px;font-weight:800;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+          .kz-calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+          .kz-calc-keys button{height:46px;border-radius:12px;border:0;background:#1e293b;color:#f8fafc;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:background .12s}
+          .kz-calc-keys button:hover{background:#334155}
+          .kz-calc-keys button.op{background:#0284c7;color:#fff}
+          .kz-calc-keys button.eq{background:#10b981;color:#fff;grid-column:span 2}
+          .kz-calc-keys button.fn{background:#334155;color:#cbd5e1}
+          .kz-margin-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:18px;padding:18px;display:grid;gap:14px}
+
+          .kz-xl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+          .kz-xl-tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+          .kz-xl-tbl th,.kz-xl-tbl td{border:1px solid #e2e8f0;padding:0;min-width:110px}
+          .kz-xl-tbl th{background:#f1f5f9;color:#475569;font-size:11.5px;font-weight:750;padding:7px 10px;text-align:left}
+          .kz-xl-tbl td.rn{width:38px;min-width:38px;text-align:center;background:#f8fafc;color:#94a3b8;font-size:11.5px;font-weight:700;padding:6px}
+          .kz-xl-tbl input{width:100%;border:0;background:transparent;padding:8px 10px;font-family:inherit;font-size:13px;color:#0f172a;outline:none}
+          .kz-xl-tbl input:focus{background:#eff6ff;box-shadow:inset 0 0 0 2px #3b82f6}
+          .kz-xl-tbl tfoot td{background:#f0fdf4;color:#15803d;font-weight:800;font-size:12.5px;padding:8px 10px}
+
+          .kz-chat-wrap{display:grid;grid-template-columns:210px minmax(0,1fr);gap:14px;min-height:420px}
+          .kz-chat-chs{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:10px;display:grid;gap:5px;align-content:start}
+          .kz-chat-ch{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border-radius:10px;border:0;background:transparent;color:#334155;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:left}
+          .kz-chat-ch:hover{background:#e2e8f0}
+          .kz-chat-ch.active{background:#0d9488;color:#fff}
+          .kz-chat-main{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+          .kz-chat-msgs{flex:1;padding:14px;display:grid;gap:10px;align-content:start;max-height:360px;overflow-y:auto}
+          .kz-chat-msg{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;display:grid;gap:4px}
+          .kz-chat-msg.me{background:#f0fdfa;border-color:#99f6e4}
+          .kz-chat-send{display:flex;gap:8px;padding:10px;border-top:1px solid #e2e8f0;background:#fff}
+          .kz-chat-send input{flex:1;height:38px;padding:0 12px;border-radius:10px;border:1px solid #cbd5e1;font-family:inherit;font-size:13px}
+          .kz-chat-send button{height:38px;padding:0 16px;border-radius:10px;border:0;background:#0d9488;color:#fff;font-family:inherit;font-size:13px;font-weight:750;cursor:pointer}
+
           @media(max-width:980px){
             #kzOsHome{grid-template-columns:1fr}
-            .kz-po-split{grid-template-columns:1fr}
+            .kz-po-split,.kz-kb-grid,.kz-calc-wrap,.kz-chat-wrap{grid-template-columns:1fr}
             .kz-po-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
           }
           @media(max-width:720px){
@@ -1693,10 +1747,16 @@ jobs:
             const PO_KEY = 'klynzo-erp-purchase-orders-v1';
             const EXP_KEY = 'klynzo-erp-expenses-v1';
             const NOTES_KEY = 'klynzo-erp-notes-v1';
-            const INST_KEY = 'klynzo-erp-installed-apps-v1';
+            const INST_KEY = 'klynzo-erp-installed-apps-v2';
             const SET_KEY = 'klynzo-erp-settings-v1';
             const POS_KEY = 'klynzo-erp-pos-sales-v1';
             const HRM_KEY = 'klynzo-erp-hrm-v1';
+            const TASK_KEY = 'klynzo-erp-tasks-v1';
+            const SHP_KEY = 'klynzo-erp-shipments-v1';
+            const MKT_KEY = 'klynzo-erp-marketing-v1';
+            const XL_KEY = 'klynzo-erp-sheet-v1';
+            const CHAT_KEY = 'klynzo-erp-chat-v1';
+            const TKT_KEY = 'klynzo-erp-tickets-v1';
             const portal = document.getElementById('portalView');
             const nav = document.getElementById('moduleNav');
             const content = document.querySelector('.erp-content');
@@ -1723,6 +1783,13 @@ jobs:
               accounting: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h8M8 14h2M14 14h2M8 18h2M14 18h2"/></svg>',
               orders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>',
               customers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>',
+              tasks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 7v10M12 7v6M16 7v8"/></svg>',
+              shipment: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+              marketing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 13v-2Z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>',
+              calculator: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="2" width="16" height="20" rx="2.5"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h8"/></svg>',
+              excel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>',
+              chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+              support: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="m5.6 5.6 3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></svg>',
               notes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
               market: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
               settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 0 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 0 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 0 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 0 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></svg>',
@@ -1735,11 +1802,18 @@ jobs:
               { id:'purchase',   name:'Purchase',   cat:'Operations',   bg:'linear-gradient(145deg,#4ade80,#16a34a)' },
               { id:'products',   name:'Products',   cat:'Operations',   bg:'linear-gradient(145deg,#818cf8,#4f46e5)', core:true },
               { id:'inventory',  name:'Inventory',  cat:'Operations',   bg:'linear-gradient(145deg,#fbbf24,#d97706)' },
+              { id:'shipment',   name:'Shipment',   cat:'Operations',   bg:'linear-gradient(145deg,#3b82f6,#1d4ed8)' },
+              { id:'marketing',  name:'Marketing',  cat:'Operations',   bg:'linear-gradient(145deg,#f472b6,#db2777)' },
               { id:'store',      name:'Store',      cat:'Platform',     bg:'linear-gradient(145deg,#fb7185,#e11d48)' },
               { id:'hrm',        name:'HRM',        cat:'Productivity', bg:'linear-gradient(145deg,#fb923c,#ea580c)' },
               { id:'accounting', name:'Accounting', cat:'Finance',      bg:'linear-gradient(145deg,#34d399,#059669)' },
               { id:'orders',     name:'Orders',     cat:'Operations',   bg:'linear-gradient(145deg,#60a5fa,#1d4ed8)', core:true },
               { id:'customers',  name:'Customers',  cat:'Operations',   bg:'linear-gradient(145deg,#a78bfa,#7c3aed)' },
+              { id:'tasks',      name:'Work Mgmt',  cat:'Productivity', bg:'linear-gradient(145deg,#a855f7,#7e22ce)' },
+              { id:'excel',      name:'Excel',      cat:'Productivity', bg:'linear-gradient(145deg,#22c55e,#15803d)' },
+              { id:'calculator', name:'Calculator', cat:'Productivity', bg:'linear-gradient(145deg,#38bdf8,#0284c7)' },
+              { id:'chat',       name:'Team Chat',  cat:'Platform',     bg:'linear-gradient(145deg,#2dd4bf,#0d9488)' },
+              { id:'support',    name:'Support',    cat:'Platform',     bg:'linear-gradient(145deg,#0ea5e9,#0369a1)' },
               { id:'notes',      name:'Notes',      cat:'Productivity', bg:'linear-gradient(145deg,#facc15,#ca8a04)' },
               { id:'market',     name:'Market',     cat:'Platform',     bg:'linear-gradient(145deg,#3b82f6,#1d4ed8)', core:true },
               { id:'settings',   name:'Settings',   cat:'Core',         bg:'linear-gradient(145deg,#94a3b8,#475569)', core:true },
@@ -1759,9 +1833,16 @@ jobs:
               nav.appendChild(b);
             };
             addNavBtn('purchase', '🛒', 'Purchase');
+            addNavBtn('shipment', '📍', 'Shipment');
+            addNavBtn('marketing', '📢', 'Marketing');
             addNavBtn('accounting', '⊞', 'Accounting');
+            addNavBtn('tasks', '◫', 'Work Mgmt');
+            addNavBtn('excel', '▦', 'Excel');
+            addNavBtn('calculator', '🧮', 'Calculator');
+            addNavBtn('chat', '💬', 'Team Chat');
+            addNavBtn('support', '🛟', 'Support');
             addNavBtn('notes', '✎', 'Notes');
-            addNavBtn('market', '▦', 'Market');
+            addNavBtn('market', '❖', 'Market');
             addNavBtn('settings', '⚙', 'Settings');
 
             // 1. OS Topbar
@@ -1856,11 +1937,11 @@ jobs:
 
             const marketView = makeView('marketView',
               '<div class="kz-mod-hd"><div><span class="eyebrow">APP MARKET</span><h2>Apps &amp; Modules</h2></div></div>' +
-              '<div class="kz-mkt-bar"><div class="kz-mkt-cats" id="kzMktCats"><button class="kz-mkt-cat active" data-mc="All" type="button">All</button><button class="kz-mkt-cat" data-mc="Core" type="button">Core</button><button class="kz-mkt-cat" data-mc="Operations" type="button">Operations</button><button class="kz-mkt-cat" data-mc="Finance" type="button">Finance</button><button class="kz-mkt-cat" data-mc="Productivity" type="button">Productivity</button></div><input id="kzMktSearch" type="search" placeholder="Search apps…"></div>' +
+              '<div class="kz-mkt-bar"><div class="kz-mkt-cats" id="kzMktCats"><button class="kz-mkt-cat active" data-mc="All" type="button">All</button><button class="kz-mkt-cat" data-mc="Core" type="button">Core</button><button class="kz-mkt-cat" data-mc="Operations" type="button">Operations</button><button class="kz-mkt-cat" data-mc="Finance" type="button">Finance</button><button class="kz-mkt-cat" data-mc="Productivity" type="button">Productivity</button><button class="kz-mkt-cat" data-mc="Platform" type="button">Platform</button></div><input id="kzMktSearch" type="search" placeholder="Search apps…"></div>' +
               '<div style="font-size:13px;font-weight:800;color:#0f172a">Bundles</div>' +
               '<div class="kz-mkt-bundles">' +
                 '<div class="kz-bnd-card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Complete Buy &amp; Sell</b><span style="padding:2px 8px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11px;font-weight:700">Save ৳900</span></div><div class="kz-bnd-tags"><span>Purchase</span><span>Sales</span><span>Accounting</span><span>Store</span></div><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">৳0 <s style="color:#94a3b8;font-size:12px;font-weight:500">৳900</s></b><span class="kz-mkt-inst">✓ Installed</span></div></div>' +
-                '<div class="kz-bnd-card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Team &amp; Operations</b><span style="padding:2px 8px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11px;font-weight:700">Save ৳500</span></div><div class="kz-bnd-tags"><span>HRM</span><span>POS</span><span>Notes</span><span>Inventory</span></div><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">৳0 <s style="color:#94a3b8;font-size:12px;font-weight:500">৳500</s></b><span class="kz-mkt-inst">✓ Installed</span></div></div>' +
+                '<div class="kz-bnd-card"><div style="display:flex;justify-content:space-between;align-items:center"><b>Corporate Task &amp; Ops</b><span style="padding:2px 8px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11px;font-weight:700">Save ৳500</span></div><div class="kz-bnd-tags"><span>HRM</span><span>Work Mgmt</span><span>Excel</span><span>Chat</span><span>Calculator</span></div><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">৳0 <s style="color:#94a3b8;font-size:12px;font-weight:500">৳500</s></b><span class="kz-mkt-inst">✓ Installed</span></div></div>' +
               '</div>' +
               '<div style="font-size:13px;font-weight:800;color:#0f172a;margin-top:4px">All apps</div>' +
               '<div class="kz-mkt-grid" id="kzMktGrid"></div>'
@@ -1903,6 +1984,107 @@ jobs:
                 '<button type="button" class="kz-wp-btn" data-wp="emerald">Klynzo Emerald</button>' +
                 '<button type="button" class="kz-wp-btn" data-wp="slate">Midnight Slate</button>' +
               '</div></div>'
+            );
+
+            const tasksView = makeView('tasksView',
+              '<div class="kz-mod-hd"><div><span class="eyebrow">PRODUCTIVITY</span><h2>Work Management — Kanban Board</h2></div></div>' +
+              '<div class="kz-mod-kpis" id="kzTaskKpis"></div>' +
+              '<form class="kz-mod-form" id="kzTaskForm">' +
+                '<label>Task Title<input name="title" required placeholder="e.g. Confirm winter stock delivery"></label>' +
+                '<label>Assignee<input name="assignee" placeholder="e.g. Rahim"></label>' +
+                '<label>Priority<select name="priority"><option>High</option><option selected>Medium</option><option>Low</option></select></label>' +
+                '<label>Due Date<input name="due" type="date"></label>' +
+                '<button type="submit">+ Add Task</button>' +
+              '</form>' +
+              '<div class="kz-kb-grid" id="kzKanban"></div>'
+            );
+
+            const shipmentView = makeView('shipmentView',
+              '<div class="kz-mod-hd"><div><span class="eyebrow">FLEET &amp; COURIER</span><h2>Shipment &amp; Delivery Tracking</h2></div></div>' +
+              '<div class="kz-mod-kpis" id="kzShpKpis"></div>' +
+              '<form class="kz-mod-form" id="kzShpForm">' +
+                '<label>Order Ref<input name="ref" required placeholder="e.g. KZ-1024"></label>' +
+                '<label>Customer<input name="customer" required placeholder="e.g. Nusrat Jahan"></label>' +
+                '<label>Courier<select name="courier"><option>Steadfast</option><option>Pathao</option><option>RedX</option><option>Sundarban</option></select></label>' +
+                '<label>Destination<input name="dest" required placeholder="e.g. Dhanmondi, Dhaka"></label>' +
+                '<label>COD (৳)<input name="cod" type="number" min="0" value="0"></label>' +
+                '<button type="submit">+ Create Shipment</button>' +
+              '</form>' +
+              '<div class="kz-po-tabs" id="kzShpTabs" style="max-width:420px"><button type="button" class="kz-po-tab active" data-sf="all">All</button><button type="button" class="kz-po-tab" data-sf="Pending">Pending</button><button type="button" class="kz-po-tab" data-sf="In Transit">In Transit</button><button type="button" class="kz-po-tab" data-sf="Delivered">Delivered</button></div>' +
+              '<div class="table-wrap"><table><thead><tr><th>Tracking ID</th><th>Order</th><th>Customer</th><th>Courier</th><th>Destination</th><th>COD</th><th>Status</th><th>Action</th></tr></thead><tbody id="kzShpRows"></tbody></table></div>'
+            );
+
+            const marketingView = makeView('marketingView',
+              '<div class="kz-mod-hd"><div><span class="eyebrow">GROWTH &amp; PROMOS</span><h2>Marketing &amp; Discount Campaigns</h2></div></div>' +
+              '<div class="kz-mod-kpis" id="kzMktgKpis"></div>' +
+              '<form class="kz-mod-form" id="kzMktgForm">' +
+                '<label>Campaign Name<input name="name" required placeholder="e.g. Winter Flash Sale"></label>' +
+                '<label>Channel<select name="channel"><option>Facebook Ads</option><option>Instagram</option><option>SMS Blast</option><option>Storefront Coupon</option></select></label>' +
+                '<label>Promo Code<input name="code" placeholder="e.g. KLYNZO15"></label>' +
+                '<label>Discount %<input name="disc" type="number" min="0" max="90" value="10"></label>' +
+                '<label>Budget (৳)<input name="budget" type="number" min="0" value="5000"></label>' +
+                '<button type="submit">+ Launch Campaign</button>' +
+              '</form>' +
+              '<div class="kz-cmp-grid" id="kzCmpGrid"></div>'
+            );
+
+            const calculatorView = makeView('calculatorView',
+              '<div class="kz-mod-hd"><div><span class="eyebrow">TOOLS</span><h2>Business &amp; Profit Margin Calculator</h2></div></div>' +
+              '<div class="kz-calc-wrap">' +
+                '<div class="kz-calc-box">' +
+                  '<div class="kz-calc-disp"><div class="kz-calc-expr" id="kzCalcExpr"></div><div class="kz-calc-val" id="kzCalcVal">0</div></div>' +
+                  '<div class="kz-calc-keys" id="kzCalcKeys">' +
+                    '<button type="button" class="fn" data-ck="C">C</button><button type="button" class="fn" data-ck="BS">⌫</button><button type="button" class="fn" data-ck="%">%</button><button type="button" class="op" data-ck="/">÷</button>' +
+                    '<button type="button" data-ck="7">7</button><button type="button" data-ck="8">8</button><button type="button" data-ck="9">9</button><button type="button" class="op" data-ck="*">×</button>' +
+                    '<button type="button" data-ck="4">4</button><button type="button" data-ck="5">5</button><button type="button" data-ck="6">6</button><button type="button" class="op" data-ck="-">−</button>' +
+                    '<button type="button" data-ck="1">1</button><button type="button" data-ck="2">2</button><button type="button" data-ck="3">3</button><button type="button" class="op" data-ck="+">+</button>' +
+                    '<button type="button" data-ck="0">0</button><button type="button" data-ck=".">.</button><button type="button" class="eq" data-ck="=">=</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="kz-margin-box">' +
+                  '<b style="font-size:15px;color:#0f172a">Profit Margin &amp; VAT Estimator</b>' +
+                  '<div class="kz-mod-form" style="padding:0;border:0;background:transparent">' +
+                    '<label>Cost Price (৳)<input type="number" id="kzMCost" value="1200" min="0"></label>' +
+                    '<label>Selling Price (৳)<input type="number" id="kzMSell" value="1850" min="0"></label>' +
+                    '<label>VAT (%)<input type="number" id="kzMVat" value="5" min="0" max="100"></label>' +
+                    '<label>Quantity<input type="number" id="kzMQty" value="10" min="1"></label>' +
+                  '</div>' +
+                  '<div class="kz-mod-kpis" id="kzMarginOut"></div>' +
+                '</div>' +
+              '</div>'
+            );
+
+            const excelView = makeView('excelView',
+              '<div class="kz-mod-hd"><div><span class="eyebrow">SPREADSHEET</span><h2>Klynzo Mini Excel</h2></div><div style="display:flex;gap:8px"><button type="button" class="kz-po-btn" id="kzXlAddRow">+ Add Row</button><button type="button" class="kz-po-btn pri" id="kzXlExport">↓ Export CSV</button></div></div>' +
+              '<div class="table-wrap"><table class="kz-xl-tbl"><thead><tr><th style="width:38px">#</th><th>A · Item / Label</th><th>B · Category</th><th>C · Qty</th><th>D · Unit (৳)</th><th>E · Total (৳)</th></tr></thead><tbody id="kzXlBody"></tbody><tfoot id="kzXlFoot"></tfoot></table></div>'
+            );
+
+            const chatView = makeView('chatView',
+              '<div class="kz-mod-hd"><div><span class="eyebrow">TEAM COMMUNICATION</span><h2>Internal Team Chat</h2></div></div>' +
+              '<div class="kz-chat-wrap">' +
+                '<div class="kz-chat-chs" id="kzChatChs">' +
+                  '<button type="button" class="kz-chat-ch active" data-ch="general"># general</button>' +
+                  '<button type="button" class="kz-chat-ch" data-ch="sales"># sales</button>' +
+                  '<button type="button" class="kz-chat-ch" data-ch="warehouse"># warehouse</button>' +
+                  '<button type="button" class="kz-chat-ch" data-ch="support"># support</button>' +
+                '</div>' +
+                '<div class="kz-chat-main">' +
+                  '<div class="kz-chat-msgs" id="kzChatMsgs"></div>' +
+                  '<form class="kz-chat-send" id="kzChatForm"><input name="text" required placeholder="Write a message to your team…"><button type="submit">Send</button></form>' +
+                '</div>' +
+              '</div>'
+            );
+
+            const supportView = makeView('supportView',
+              '<div class="kz-mod-hd"><div><span class="eyebrow">HELPDESK</span><h2>Customer Support Tickets</h2></div></div>' +
+              '<div class="kz-mod-kpis" id="kzTktKpis"></div>' +
+              '<form class="kz-mod-form" id="kzTktForm">' +
+                '<label>Customer<input name="customer" required placeholder="e.g. Farhana Akter"></label>' +
+                '<label>Subject<input name="subject" required placeholder="e.g. Size exchange request for order #102"></label>' +
+                '<label>Priority<select name="priority"><option>High</option><option selected>Normal</option><option>Low</option></select></label>' +
+                '<button type="submit">+ New Ticket</button>' +
+              '</form>' +
+              '<div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Customer</th><th>Subject</th><th>Priority</th><th>Status</th><th>Action</th></tr></thead><tbody id="kzTktRows"></tbody></table></div>'
             );
 
             // ─── LIVE CLOCK, CALENDAR & WIDGETS ─────────────────
@@ -2065,11 +2247,222 @@ jobs:
               applyWp(s.wp);
             };
 
+            // ─── WORK MANAGEMENT (KANBAN) ──────────────────────
+            const loadTasks = () => {
+              let t = readJSON(TASK_KEY, null);
+              if (!Array.isArray(t)) {
+                t = [
+                  { title: 'Restock Silk Noir Kurta (50 pcs)', assignee: 'Rahim', priority: 'High', due: new Date().toISOString().slice(0,10), status: 'To Do' },
+                  { title: 'Prepare Winter Flash Sale banner', assignee: 'Nadia', priority: 'Medium', due: new Date().toISOString().slice(0,10), status: 'In Progress' },
+                  { title: 'Reconcile weekly bKash settlement', assignee: 'Admin', priority: 'Low', due: new Date().toISOString().slice(0,10), status: 'Done' },
+                ];
+                saveJSON(TASK_KEY, t);
+              }
+              return t;
+            };
+            const renderTasks = () => {
+              const tasks = loadTasks();
+              const cols = ['To Do', 'In Progress', 'Done'];
+              $('kzTaskKpis').innerHTML = cols.map(c => '<div class="kz-mkpi"><small>' + c + '</small><b>' + tasks.filter(t => t.status === c).length + '</b></div>').join('');
+              $('kzKanban').innerHTML = cols.map((col, ci) => {
+                const items = tasks.map((t, idx) => ({ ...t, idx })).filter(t => t.status === col);
+                return '<div class="kz-kb-col"><div class="kz-kb-colhd"><span>' + col + '</span><span class="kz-kb-cnt">' + items.length + '</span></div>' +
+                  (items.length ? items.map(t =>
+                    '<div class="kz-kb-card"><b>' + esc(t.title) + '</b><div class="kz-kb-meta"><span class="kz-pri-' + esc(t.priority) + '">' + esc(t.priority) + '</span><span>👤 ' + esc(t.assignee || 'Team') + '</span>' + (t.due ? '<span>📅 ' + esc(t.due) + '</span>' : '') + '</div>' +
+                    '<div class="kz-kb-acts">' +
+                      (ci > 0 ? '<button type="button" data-tmv="' + t.idx + ':' + cols[ci - 1] + '">←</button>' : '') +
+                      (ci < 2 ? '<button type="button" data-tmv="' + t.idx + ':' + cols[ci + 1] + '">→</button>' : '') +
+                      '<button type="button" data-tdel="' + t.idx + '">×</button>' +
+                    '</div></div>'
+                  ).join('') : '<div style="font-size:12px;color:#94a3b8;text-align:center;padding:14px">No tasks</div>') +
+                '</div>';
+              }).join('');
+            };
+
+            // ─── SHIPMENT & COURIER ────────────────────────────
+            let shpFilter = 'all';
+            const loadShipments = () => {
+              let s = readJSON(SHP_KEY, null);
+              if (!Array.isArray(s)) {
+                s = [
+                  { id: 'KZ-SHP-8801', ref: 'KZ-101', customer: 'Rahim Uddin', courier: 'Steadfast', dest: 'Gulshan, Dhaka', cod: 4300, status: 'In Transit' },
+                  { id: 'KZ-SHP-8802', ref: 'KZ-102', customer: 'Nusrat Jahan', courier: 'Pathao', dest: 'Dhanmondi, Dhaka', cod: 3890, status: 'Pending' },
+                ];
+                saveJSON(SHP_KEY, s);
+              }
+              return s;
+            };
+            const renderShipment = () => {
+              const all = loadShipments();
+              const pend = all.filter(x => x.status === 'Pending').length;
+              const tran = all.filter(x => x.status === 'In Transit').length;
+              const delv = all.filter(x => x.status === 'Delivered').length;
+              $('kzShpKpis').innerHTML =
+                '<div class="kz-mkpi"><small>Total Shipments</small><b>' + all.length + '</b></div>' +
+                '<div class="kz-mkpi"><small>Pending</small><b style="color:#d97706">' + pend + '</b></div>' +
+                '<div class="kz-mkpi"><small>In Transit</small><b style="color:#0284c7">' + tran + '</b></div>' +
+                '<div class="kz-mkpi"><small>Delivered</small><b style="color:#15803d">' + delv + '</b></div>';
+              const list = all.map((x, idx) => ({ ...x, idx })).filter(x => shpFilter === 'all' || x.status === shpFilter);
+              $('kzShpRows').innerHTML = list.length ? list.map(x => {
+                const next = x.status === 'Pending' ? 'In Transit' : (x.status === 'In Transit' ? 'Delivered' : '');
+                const nextLbl = x.status === 'Pending' ? 'Dispatch →' : 'Mark Delivered';
+                return '<tr><td><b>' + esc(x.id) + '</b></td><td>' + esc(x.ref) + '</td><td>' + esc(x.customer) + '</td><td>' + esc(x.courier) + '</td><td>' + esc(x.dest) + '</td><td><b>' + taka(x.cod) + '</b></td><td><span class="kz-po-st ' + (x.status === 'Delivered' ? 'Received' : 'Pending') + '">' + esc(x.status) + '</span></td>' +
+                  '<td style="display:flex;gap:6px">' + (next ? '<button type="button" class="kz-po-btn pri" style="height:28px;font-size:11.5px" data-sadv="' + x.idx + ':' + next + '">' + nextLbl + '</button>' : '') + '<button type="button" class="kz-del-btn" data-sdel="' + x.idx + '">×</button></td></tr>';
+              }).join('') : '<tr><td colspan="8" style="text-align:center;color:#64748b">No shipments in this filter.</td></tr>';
+            };
+
+            // ─── MARKETING & PROMOS ────────────────────────────
+            const loadCampaigns = () => {
+              let c = readJSON(MKT_KEY, null);
+              if (!Array.isArray(c)) {
+                c = [
+                  { name: 'Winter Luxe Launch', channel: 'Facebook Ads', code: 'WINTER15', disc: 15, budget: 12000, active: true },
+                  { name: 'VIP Repeat Buyers', channel: 'Storefront Coupon', code: 'KLYNZO10', disc: 10, budget: 3500, active: true },
+                ];
+                saveJSON(MKT_KEY, c);
+              }
+              return c;
+            };
+            const renderMarketing = () => {
+              const all = loadCampaigns();
+              const activeCnt = all.filter(x => x.active).length;
+              const totBudget = all.reduce((s, x) => s + (Number(x.budget) || 0), 0);
+              $('kzMktgKpis').innerHTML =
+                '<div class="kz-mkpi"><small>Active Campaigns</small><b style="color:#db2777">' + activeCnt + '</b></div>' +
+                '<div class="kz-mkpi"><small>Total Budget</small><b>' + taka(totBudget) + '</b></div>' +
+                '<div class="kz-mkpi"><small>Promo Codes</small><b>' + all.filter(x => x.code).length + '</b></div>';
+              $('kzCmpGrid').innerHTML = all.length ? all.map((c, i) =>
+                '<div class="kz-cmp-card">' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:14.5px;color:#0f172a">' + esc(c.name) + '</b><span class="kz-po-st ' + (c.active ? 'Received' : 'Pending') + '">' + (c.active ? 'Active' : 'Paused') + '</span></div>' +
+                  '<div style="font-size:12px;color:#64748b">' + esc(c.channel) + ' · Budget ' + taka(c.budget) + '</div>' +
+                  (c.code ? '<div><span class="kz-cmp-code">' + esc(c.code) + ' · ' + Number(c.disc || 0) + '% OFF</span></div>' : '') +
+                  '<div style="display:flex;gap:6px;justify-content:flex-end;margin-top:4px">' +
+                    '<button type="button" class="kz-po-btn" style="height:28px;font-size:11.5px" data-ctog="' + i + '">' + (c.active ? 'Pause' : 'Activate') + '</button>' +
+                    '<button type="button" class="kz-del-btn" data-cdel="' + i + '">Delete</button>' +
+                  '</div>' +
+                '</div>'
+              ).join('') : '<div style="grid-column:1/-1;text-align:center;color:#64748b;padding:24px;border:1px dashed #cbd5e1;border-radius:14px">No campaigns yet.</div>';
+            };
+
+            // ─── BUSINESS CALCULATOR ───────────────────────────
+            let calcBuf = '0', calcExpr = '';
+            const updateMargin = () => {
+              const cost = Number($('kzMCost')?.value) || 0;
+              const sell = Number($('kzMSell')?.value) || 0;
+              const vat = Number($('kzMVat')?.value) || 0;
+              const qty = Math.max(1, Number($('kzMQty')?.value) || 1);
+              const unitProfit = sell - cost;
+              const margin = sell > 0 ? (unitProfit / sell) * 100 : 0;
+              const totalProfit = unitProfit * qty;
+              const grandWithVat = sell * qty * (1 + vat / 100);
+              $('kzMarginOut').innerHTML =
+                '<div class="kz-mkpi"><small>Unit Profit</small><b style="color:' + (unitProfit >= 0 ? '#15803d' : '#dc2626') + '">' + taka(unitProfit) + '</b></div>' +
+                '<div class="kz-mkpi"><small>Profit Margin</small><b style="color:#0284c7">' + margin.toFixed(1) + '%</b></div>' +
+                '<div class="kz-mkpi"><small>Total Profit (' + qty + ')</small><b style="color:#15803d">' + taka(totalProfit) + '</b></div>' +
+                '<div class="kz-mkpi"><small>Total incl. VAT</small><b>' + taka(grandWithVat) + '</b></div>';
+            };
+            const renderCalculator = () => {
+              $('kzCalcVal').textContent = calcBuf;
+              $('kzCalcExpr').textContent = calcExpr;
+              updateMargin();
+            };
+
+            // ─── MINI EXCEL SPREADSHEET ────────────────────────
+            const loadSheet = () => {
+              let rows = readJSON(XL_KEY, null);
+              if (!Array.isArray(rows) || !rows.length) {
+                rows = [
+                  ['Silk Noir Kurta', 'Fashion', '18', '2150'],
+                  ['Atelier Leather Tote', 'Bags', '7', '3890'],
+                  ['Obsidian Quartz Watch', 'Watches', '4', '3990'],
+                  ['Botanical Oud Perfume', 'Beauty', '25', '1850'],
+                  ['', '', '', ''],
+                ];
+                saveJSON(XL_KEY, rows);
+              }
+              return rows;
+            };
+            const updateExcelFoot = rows => {
+              let sumQty = 0, sumTot = 0;
+              rows.forEach(r => {
+                const q = Number(r[2]) || 0, u = Number(r[3]) || 0;
+                sumQty += q; sumTot += q * u;
+              });
+              $('kzXlFoot').innerHTML = '<tr><td colspan="3">SUM TOTAL</td><td>' + sumQty + '</td><td>—</td><td>' + taka(sumTot) + '</td></tr>';
+            };
+            const renderExcel = () => {
+              const rows = loadSheet();
+              $('kzXlBody').innerHTML = rows.map((r, ri) => {
+                const tot = (Number(r[2]) || 0) * (Number(r[3]) || 0);
+                return '<tr><td class="rn">' + (ri + 1) + '</td>' +
+                  [0, 1, 2, 3].map(ci => '<td><input data-xlr="' + ri + '" data-xlc="' + ci + '" value="' + esc(r[ci] || '') + '"></td>').join('') +
+                  '<td style="padding:8px 10px;font-weight:750;color:#0f172a;background:#f8fafc" id="kzXlTot' + ri + '">' + (tot ? taka(tot) : '—') + '</td></tr>';
+              }).join('');
+              updateExcelFoot(rows);
+            };
+
+            // ─── TEAM CHAT ─────────────────────────────────────
+            let activeCh = 'general';
+            const loadChat = () => {
+              let c = readJSON(CHAT_KEY, null);
+              if (!c || typeof c !== 'object') {
+                c = {
+                  general: [{ from: 'Admin', text: 'Welcome to Klynzo Team Chat! Use channels to coordinate orders & stock.', time: '09:30', me: true }],
+                  sales: [{ from: 'Sales Desk', text: 'Today POS target is ৳25,000. Let us push the Winter bundle!', time: '10:15', me: false }],
+                  warehouse: [{ from: 'Storekeeper', text: '10 units of Wireless Earbuds arriving from Dhaka Wholesale Hub.', time: '11:05', me: false }],
+                  support: [{ from: 'Support', text: 'All pending return tickets have been answered.', time: '11:40', me: false }],
+                };
+                saveJSON(CHAT_KEY, c);
+              }
+              return c;
+            };
+            const renderChat = () => {
+              const all = loadChat();
+              const msgs = all[activeCh] || [];
+              $('kzChatChs').querySelectorAll('[data-ch]').forEach(b => b.classList.toggle('active', b.dataset.ch === activeCh));
+              $('kzChatMsgs').innerHTML = msgs.length ? msgs.map(m =>
+                '<div class="kz-chat-msg' + (m.me ? ' me' : '') + '"><div style="display:flex;justify-content:space-between;font-size:11.5px;color:#64748b"><b style="color:#0f172a">' + esc(m.from) + '</b><span>' + esc(m.time) + '</span></div><div style="font-size:13.5px;color:#1e293b">' + esc(m.text) + '</div></div>'
+              ).join('') : '<div style="text-align:center;color:#94a3b8;padding:24px">No messages in #' + esc(activeCh) + ' yet.</div>';
+              $('kzChatMsgs').scrollTop = $('kzChatMsgs').scrollHeight;
+            };
+
+            // ─── SUPPORT TICKETS ───────────────────────────────
+            const loadTickets = () => {
+              let t = readJSON(TKT_KEY, null);
+              if (!Array.isArray(t)) {
+                t = [
+                  { id: 'TKT-301', customer: 'Farhana Akter', subject: 'Requesting M -> L size exchange', priority: 'High', status: 'Open' },
+                  { id: 'TKT-302', customer: 'Kamrul Hasan', subject: 'Invoice copy needed for corporate order', priority: 'Normal', status: 'In Progress' },
+                ];
+                saveJSON(TKT_KEY, t);
+              }
+              return t;
+            };
+            const renderSupport = () => {
+              const all = loadTickets();
+              $('kzTktKpis').innerHTML =
+                '<div class="kz-mkpi"><small>Open</small><b style="color:#dc2626">' + all.filter(x => x.status === 'Open').length + '</b></div>' +
+                '<div class="kz-mkpi"><small>In Progress</small><b style="color:#d97706">' + all.filter(x => x.status === 'In Progress').length + '</b></div>' +
+                '<div class="kz-mkpi"><small>Resolved</small><b style="color:#15803d">' + all.filter(x => x.status === 'Resolved').length + '</b></div>';
+              $('kzTktRows').innerHTML = all.length ? all.map((t, i) => {
+                const next = t.status === 'Open' ? 'In Progress' : (t.status === 'In Progress' ? 'Resolved' : '');
+                return '<tr><td><b>' + esc(t.id) + '</b></td><td>' + esc(t.customer) + '</td><td>' + esc(t.subject) + '</td><td><span class="kz-pri-' + esc(t.priority) + '">' + esc(t.priority) + '</span></td><td><span class="kz-po-st ' + (t.status === 'Resolved' ? 'Received' : 'Pending') + '">' + esc(t.status) + '</span></td>' +
+                  '<td style="display:flex;gap:6px">' + (next ? '<button type="button" class="kz-po-btn pri" style="height:28px;font-size:11.5px" data-kadv="' + i + ':' + next + '">' + next + '</button>' : '') + '<button type="button" class="kz-del-btn" data-kdel="' + i + '">×</button></td></tr>';
+              }).join('') : '<tr><td colspan="6" style="text-align:center;color:#64748b">No support tickets.</td></tr>';
+            };
+
             // ─── OS NAVIGATION ──────────────────────────────────
             const EXTRA = {
               purchase:   [purchaseView,   'Purchase management', renderPurchase],
+              shipment:   [shipmentView,   'Shipment',            renderShipment],
+              marketing:  [marketingView,  'Marketing',           renderMarketing],
               market:     [marketView,     'Market',              renderMarket],
               accounting: [accountingView, 'Accounting',          renderAccounting],
+              tasks:      [tasksView,      'Work Management',     renderTasks],
+              excel:      [excelView,      'Excel',               renderExcel],
+              calculator: [calculatorView, 'Calculator',          renderCalculator],
+              chat:       [chatView,       'Team Chat',           renderChat],
+              support:    [supportView,    'Support',             renderSupport],
               notes:      [notesView,      'Notes',               renderNotes],
               settings:   [settingsView,   'Settings',            renderSettings],
             };
@@ -2199,6 +2592,131 @@ jobs:
             $('kzWpGrid').addEventListener('click', e => {
               const b = e.target.closest('[data-wp]'); if (!b) return;
               saveJSON(SET_KEY, { ...getSettings(), wp: b.dataset.wp }); applyWp(b.dataset.wp);
+            });
+
+            // Work Management events
+            $('kzTaskForm').addEventListener('submit', e => {
+              e.preventDefault(); const fd = new FormData(e.target); const all = loadTasks();
+              all.unshift({ title: String(fd.get('title')).trim(), assignee: String(fd.get('assignee') || 'Team').trim(), priority: String(fd.get('priority') || 'Medium'), due: String(fd.get('due') || ''), status: 'To Do' });
+              saveJSON(TASK_KEY, all); e.target.reset(); renderTasks();
+            });
+            $('kzKanban').addEventListener('click', e => {
+              const mv = e.target.closest('[data-tmv]');
+              if (mv) { const [idx, st] = mv.dataset.tmv.split(':'); const all = loadTasks(); if (all[Number(idx)]) { all[Number(idx)].status = st; saveJSON(TASK_KEY, all); renderTasks(); } return; }
+              const del = e.target.closest('[data-tdel]');
+              if (del) { const all = loadTasks(); all.splice(Number(del.dataset.tdel), 1); saveJSON(TASK_KEY, all); renderTasks(); }
+            });
+
+            // Shipment events
+            $('kzShpForm').addEventListener('submit', e => {
+              e.preventDefault(); const fd = new FormData(e.target); const all = loadShipments();
+              const id = 'KZ-SHP-' + String(8801 + all.length);
+              all.unshift({ id, ref: String(fd.get('ref')).trim(), customer: String(fd.get('customer')).trim(), courier: String(fd.get('courier')), dest: String(fd.get('dest')).trim(), cod: Number(fd.get('cod')) || 0, status: 'Pending' });
+              saveJSON(SHP_KEY, all); e.target.reset(); renderShipment();
+            });
+            $('kzShpTabs').addEventListener('click', e => {
+              const b = e.target.closest('[data-sf]'); if (!b) return;
+              shpFilter = b.dataset.sf; $('kzShpTabs').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b)); renderShipment();
+            });
+            $('kzShpRows').addEventListener('click', e => {
+              const adv = e.target.closest('[data-sadv]');
+              if (adv) { const [idx, st] = adv.dataset.sadv.split(':'); const all = loadShipments(); if (all[Number(idx)]) { all[Number(idx)].status = st; saveJSON(SHP_KEY, all); renderShipment(); } return; }
+              const del = e.target.closest('[data-sdel]');
+              if (del) { const all = loadShipments(); all.splice(Number(del.dataset.sdel), 1); saveJSON(SHP_KEY, all); renderShipment(); }
+            });
+
+            // Marketing events
+            $('kzMktgForm').addEventListener('submit', e => {
+              e.preventDefault(); const fd = new FormData(e.target); const all = loadCampaigns();
+              all.unshift({ name: String(fd.get('name')).trim(), channel: String(fd.get('channel')), code: String(fd.get('code') || '').trim().toUpperCase(), disc: Number(fd.get('disc')) || 0, budget: Number(fd.get('budget')) || 0, active: true });
+              saveJSON(MKT_KEY, all); e.target.reset(); renderMarketing();
+            });
+            $('kzCmpGrid').addEventListener('click', e => {
+              const tog = e.target.closest('[data-ctog]');
+              if (tog) { const all = loadCampaigns(); const c = all[Number(tog.dataset.ctog)]; if (c) { c.active = !c.active; saveJSON(MKT_KEY, all); renderMarketing(); } return; }
+              const del = e.target.closest('[data-cdel]');
+              if (del) { const all = loadCampaigns(); all.splice(Number(del.dataset.cdel), 1); saveJSON(MKT_KEY, all); renderMarketing(); }
+            });
+
+            // Calculator events (safe arithmetic parser)
+            const safeCalc = expr => {
+              const toks = (expr.match(/\d*\.?\d+|[+\-*/]/g) || []);
+              if (!toks.length) return 0;
+              let nums = [parseFloat(toks[0]) || 0];
+              for (let i = 1; i < toks.length; i += 2) {
+                const op = toks[i], n = parseFloat(toks[i + 1]);
+                if (isNaN(n)) break;
+                if (op === '*') nums[nums.length - 1] *= n;
+                else if (op === '/') nums[nums.length - 1] = n === 0 ? 0 : nums[nums.length - 1] / n;
+                else if (op === '-') nums.push(-n);
+                else nums.push(n);
+              }
+              return Math.round(nums.reduce((a, b) => a + b, 0) * 10000) / 10000;
+            };
+            $('kzCalcKeys').addEventListener('click', e => {
+              const b = e.target.closest('[data-ck]'); if (!b) return;
+              const k = b.dataset.ck;
+              if (k === 'C') { calcBuf = '0'; calcExpr = ''; }
+              else if (k === 'BS') { calcBuf = calcBuf.length > 1 ? calcBuf.slice(0, -1) : '0'; }
+              else if (k === '%') { calcBuf = String(Math.round((parseFloat(calcBuf) || 0) / 100 * 10000) / 10000); }
+              else if (k === '=') { calcExpr = calcBuf + ' ='; calcBuf = String(safeCalc(calcBuf)); }
+              else { calcBuf = (calcBuf === '0' && !'+-*/.'.includes(k)) ? k : calcBuf + k; }
+              renderCalculator();
+            });
+            ['kzMCost', 'kzMSell', 'kzMVat', 'kzMQty'].forEach(id => $(id).addEventListener('input', updateMargin));
+
+            // Mini Excel events
+            $('kzXlBody').addEventListener('input', e => {
+              const inp = e.target.closest('[data-xlr]'); if (!inp) return;
+              const ri = Number(inp.dataset.xlr), ci = Number(inp.dataset.xlc);
+              const rows = loadSheet();
+              if (!rows[ri]) return;
+              rows[ri][ci] = inp.value;
+              saveJSON(XL_KEY, rows);
+              const tot = (Number(rows[ri][2]) || 0) * (Number(rows[ri][3]) || 0);
+              const cell = $('kzXlTot' + ri); if (cell) cell.textContent = tot ? taka(tot) : '—';
+              updateExcelFoot(rows);
+            });
+            $('kzXlAddRow').addEventListener('click', () => {
+              const rows = loadSheet(); rows.push(['', '', '', '']); saveJSON(XL_KEY, rows); renderExcel();
+            });
+            $('kzXlExport').addEventListener('click', () => {
+              const rows = loadSheet();
+              const csv = ['Item,Category,Qty,UnitPrice,Total', ...rows.map(r => {
+                const tot = (Number(r[2]) || 0) * (Number(r[3]) || 0);
+                return [...r, tot].map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',');
+              })].join('\n');
+              const a = document.createElement('a');
+              a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+              a.download = 'klynzo-sheet.csv'; a.click();
+            });
+
+            // Team Chat events
+            $('kzChatChs').addEventListener('click', e => {
+              const b = e.target.closest('[data-ch]'); if (!b) return;
+              activeCh = b.dataset.ch; renderChat();
+            });
+            $('kzChatForm').addEventListener('submit', e => {
+              e.preventDefault(); const fd = new FormData(e.target); const text = String(fd.get('text') || '').trim();
+              if (!text) return;
+              const all = loadChat(); if (!all[activeCh]) all[activeCh] = [];
+              const now = new Date();
+              const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+              all[activeCh].push({ from: 'Admin', text, time, me: true });
+              saveJSON(CHAT_KEY, all); e.target.reset(); renderChat();
+            });
+
+            // Support Tickets events
+            $('kzTktForm').addEventListener('submit', e => {
+              e.preventDefault(); const fd = new FormData(e.target); const all = loadTickets();
+              all.unshift({ id: 'TKT-' + (301 + all.length), customer: String(fd.get('customer')).trim(), subject: String(fd.get('subject')).trim(), priority: String(fd.get('priority') || 'Normal'), status: 'Open' });
+              saveJSON(TKT_KEY, all); e.target.reset(); renderSupport();
+            });
+            $('kzTktRows').addEventListener('click', e => {
+              const adv = e.target.closest('[data-kadv]');
+              if (adv) { const [idx, st] = adv.dataset.kadv.split(':'); const all = loadTickets(); if (all[Number(idx)]) { all[Number(idx)].status = st; saveJSON(TKT_KEY, all); renderSupport(); } return; }
+              const del = e.target.closest('[data-kdel]');
+              if (del) { const all = loadTickets(); all.splice(Number(del.dataset.kdel), 1); saveJSON(TKT_KEY, all); renderSupport(); }
             });
 
             // Enhance POS Receipt with scannable-style inline SVG barcode & business settings
