@@ -74,6 +74,7 @@ jobs:
               "Upgrade Sales Management v2 (POS inside Sales)",
               "Upgrade HR Management (HRM) v2",
               "Upgrade ERP Settings v2 (11 Sub-pages)",
+              "Replace All Emojis with Crisp Vector SVG Icons",
           }
           for step in steps:
               if step.get("name") in erp_steps:
@@ -92,6 +93,7 @@ jobs:
           grep -q 'id="klynzo-erp-sales-v2"' "$APP_DIR/www/index.html"
           grep -q 'id="klynzo-erp-hrm-v2"' "$APP_DIR/www/index.html"
           grep -q 'id="klynzo-erp-settings-v2"' "$APP_DIR/www/index.html"
+          grep -q 'id="klynzo-svg-icons"' "$APP_DIR/www/index.html"
           grep -q 'id="klynzo-erp-ai-pro"' "$APP_DIR/www/index.html"
 
           # Configure completely separate Android packageId (dev.pages.klynzo.erp) & name (Klynzo ERP)

@@ -93,11 +93,14 @@ img,svg{max-width:100%}
   background:var(--surface-2);cursor:pointer;position:relative;padding:0;
 }
 .kz-theme-sw::after{
-  content:"☀";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;
-  background:#fff;color:#f59e0b;display:grid;place-items:center;font-size:12px;
+  content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f59e0b' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41'/%3E%3C/svg%3E") center/13px 13px no-repeat;
   box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .2s ease;
 }
-html.dark .kz-theme-sw::after{content:"☾";transform:translateX(18px);background:#1e293b;color:#60a5fa}
+html.dark .kz-theme-sw::after{
+  transform:translateX(18px);
+  background:#1e293b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2360a5fa' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z'/%3E%3C/svg%3E") center/13px 13px no-repeat;
+}
 .kz-dl-btn{
   height:36px;padding:0 16px;border-radius:999px;border:0;
   background:#0f172a;color:#fff;font-size:13px;font-weight:800;cursor:pointer;
