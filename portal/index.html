@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b6bcb">
+  <meta name="description" content="Klynzo ERP, Klynzo B2B Market, Klynzo AI এবং হার্ডওয়্যার ইন্টিগ্রেশন — আপনার পুরো ব্যবসা এক প্ল্যাটফর্মে।">
+  <title>Klynzo — আপনার পুরো ব্যবসা এক জায়গায়</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/klynzo-192.svg">
+  <link rel="stylesheet" href="portal.css">
+  <script>
+    // If a custom subdomain b2b.* or erp.* is mapped in the future, route cleanly
+    (function(){
+      var h = location.hostname.toLowerCase();
+      if (h.startsWith('erp.') && location.pathname === '/') location.replace('/erp');
+      if (h.startsWith('b2b.') && location.pathname === '/') location.replace('/b2b');
+    })();
+  </script>
+</head>
+<body>
+  <!-- Floating Pill Navigation -->
+  <div class="kz-nav-wrap">
+    <nav class="kz-nav" aria-label="Main navigation">
+      <div class="kz-logo" data-view="home">
+        <span class="kz-logo-mark">K</span>
+        <span>Klynzo</span>
+      </div>
+      <div class="kz-nav-mid" id="kzNavMid">
+        <button type="button" class="kz-nbtn" id="kzModDropBtn"><span data-i18n="nav_modules">মডিউল</span> ▾</button>
+        <button type="button" class="kz-nbtn" data-view="erp" data-i18n="nav_erp">ইআরপি</button>
+        <button type="button" class="kz-nbtn" data-view="b2b" data-i18n="nav_b2b">বি২বি মার্কেট</button>
+        <button type="button" class="kz-nbtn" data-view="ai">Klynzo AI</button>
+        <button type="button" class="kz-nbtn" data-view="hardware" data-i18n="nav_hw">হার্ডওয়্যার</button>
+        <button type="button" class="kz-nbtn" data-view="solutions" data-i18n="nav_sol">সলিউশন</button>
+        <button type="button" class="kz-nbtn" data-view="pricing" data-i18n="nav_price">মূল্য</button>
+        <button type="button" class="kz-nbtn" id="kzAppsBtn" title="Open Live Apps">▦</button>
+      </div>
+      <div class="kz-nav-right">
+        <button type="button" class="kz-lang-btn" id="kzLangBtn">文A <span id="kzLangLbl">বাং</span></button>
+        <button type="button" class="kz-theme-sw" id="kzThemeBtn" aria-label="Toggle theme"></button>
+        <a class="kz-dl-btn" href="/downloads">↓ <span data-i18n="nav_dl">ডাউনলোড</span></a>
+        <button type="button" class="kz-mob-menu" id="kzMobBtn" aria-label="Menu">☰</button>
+      </div>
+    </nav>
+
+    <!-- 4-Column Modules Mega Dropdown (IMG_4096) -->
+    <div id="kzMegaMenu" aria-hidden="true"></div>
+  </div>
+
+  <!-- Main Dynamic View Container (8 full views: Home, ERP, B2B, Klynzo AI, Hardware, Solutions, Pricing, Careers) -->
+  <main id="kzViewRoot"></main>
+
+  <!-- Floating Bottom Pill Bar (IMG_4028–4101) -->
+  <nav class="kz-bdock" aria-label="Quick actions">
+    <button type="button" class="kz-bd-btn active" data-view="home">⌂ <span data-i18n="dock_home">হোম</span></button>
+    <button type="button" class="kz-bd-btn pri" id="kzContactBtn">💬 <span data-i18n="dock_contact">যোগাযোগ</span></button>
+    <button type="button" class="kz-bd-btn icon" id="kzCallBtn" aria-label="Quick call & messaging">📞</button>
+    <button type="button" class="kz-bd-btn" data-view="careers">💼 <span data-i18n="dock_careers">ক্যারিয়ার</span></button>
+  </nav>
+
+  <!-- Contact / Demo Modal -->
+  <div class="kz-modal" id="kzContactModal">
+    <form class="kz-mcard" id="kzContactForm">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0;font-size:19px" data-i18n="m_contact_title">Klynzo টিমের সাথে কথা বলুন</h3>
+        <button type="button" class="kz-mclose" style="border:0;background:none;font-size:22px;cursor:pointer;color:var(--subtle)">×</button>
+      </div>
+      <div id="kzContactOk" style="display:none;padding:10px 12px;border-radius:10px;background:#dcfce7;color:#15803d;font-size:13px;font-weight:750"></div>
+      <input name="name" required placeholder="আপনার নাম / প্রতিষ্ঠানের নাম">
+      <input name="phone" required placeholder="ফোন বা WhatsApp নম্বর (017xxxxxxxx)">
+      <select name="topic">
+        <option>Klynzo ERP ফ্রি ডেমো</option>
+        <option>B2B মার্কেটে স্টোর যুক্ত করা</option>
+        <option>POS প্রিন্টার ও ফিঙ্গারপ্রিন্ট হার্ডওয়্যার</option>
+        <option>কাস্টম সফটওয়্যার / সলিউশন</option>
+      </select>
+      <textarea name="msg" rows="3" placeholder="আপনার ব্যবসার ধরন বা প্রশ্ন লিখুন…"></textarea>
+      <button type="submit" class="kz-btn pri" style="width:100%" data-i18n="m_send">পাঠিয়ে দিন →</button>
+    </form>
+  </div>
+
+  <!-- Call / Messaging Action Sheet (IMG_4101) -->
+  <div class="kz-modal" id="kzCallModal">
+    <div class="kz-mcard" style="width:min(360px,92vw)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b style="font-size:14px;color:var(--subtle)">+880 1700-000000 · Klynzo Support</b>
+        <button type="button" class="kz-mclose" style="border:0;background:none;font-size:22px;cursor:pointer;color:var(--subtle)">×</button>
+      </div>
+      <a class="kz-sheet-row" href="https://wa.me/8801700000000" target="_blank" rel="noopener"><span>WhatsApp</span><span>💬</span></a>
+      <a class="kz-sheet-row" href="tel:+8801700000000"><span>Call Directly</span><span>📞</span></a>
+      <a class="kz-sheet-row" href="mailto:support@klynzo.com"><span>Email Support</span><span>✉</span></a>
+      <a class="kz-sheet-row" href="/erp"><span>Open Live Klynzo ERP</span><span>🏢</span></a>
+      <a class="kz-sheet-row" href="/b2b"><span>Open Live B2B Market</span><span>🛍</span></a>
+      <button type="button" class="kz-sheet-row" id="kzCopyNum"><span>Copy Phone Number</span><span>📋</span></button>
+    </div>
+  </div>
+
+  <!-- Quick Apps Switcher / Mobile Menu Modal -->
+  <div class="kz-modal" id="kzMobModal">
+    <div class="kz-mcard" style="width:min(380px,94vw)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b style="font-size:16px">Klynzo Ecosystem</b>
+        <button type="button" class="kz-mclose" style="border:0;background:none;font-size:22px;cursor:pointer;color:var(--subtle)">×</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <a class="kz-btn pri" style="height:42px;font-size:13px" href="/erp">🏢 Live ERP</a>
+        <a class="kz-btn dark" style="height:42px;font-size:13px" href="/b2b">🛍 B2B Market</a>
+      </div>
+      <div style="display:grid;gap:6px">
+        <button type="button" class="kz-sheet-row" data-view="home"><span>🏠 হোম</span><span>→</span></button>
+        <button type="button" class="kz-sheet-row" data-view="erp"><span>▦ ইআরপি মডিউলসমূহ</span><span>→</span></button>
+        <button type="button" class="kz-sheet-row" data-view="b2b"><span>🏪 বি২বি মার্কেট</span><span>→</span></button>
+        <button type="button" class="kz-sheet-row" data-view="ai"><span>✦ Klynzo AI</span><span>→</span></button>
+        <button type="button" class="kz-sheet-row" data-view="hardware"><span>🖨 হার্ডওয়্যার ইন্টিগ্রেশন</span><span>→</span></button>
+        <button type="button" class="kz-sheet-row" data-view="solutions"><span></> সলিউশন</span><span>→</span></button>
+        <button type="button" class="kz-sheet-row" data-view="pricing"><span>৳ মূল্য ও বান্ডেল</span><span>→</span></button>
+        <button type="button" class="kz-sheet-row" data-view="careers"><span>💼 ক্যারিয়ার</span><span>→</span></button>
+        <a class="kz-sheet-row" href="/downloads"><span>↓ অ্যাপ ডাউনলোড (ERP ও B2B)</span><span>↗</span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Job Apply Modal -->
+  <div class="kz-modal" id="kzJobModal">
+    <form class="kz-mcard" id="kzJobForm">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0;font-size:18px" id="kzJobModalTitle">আবেদন করুন</h3>
+        <button type="button" class="kz-mclose" style="border:0;background:none;font-size:22px;cursor:pointer;color:var(--subtle)">×</button>
+      </div>
+      <div id="kzJobOk" style="display:none;padding:10px 12px;border-radius:10px;background:#dcfce7;color:#15803d;font-size:13px;font-weight:750"></div>
+      <input name="name" required placeholder="পূর্ণ নাম">
+      <input name="phone" required placeholder="মোবাইল নম্বর (017xxxxxxxx)">
+      <input name="cv" placeholder="সিভি / পোর্টফোলিও লিংক (ঐচ্ছিক)">
+      <textarea name="note" rows="2" placeholder="আপনার অভিজ্ঞতা সংক্ষেপে লিখুন…"></textarea>
+      <button type="submit" class="kz-btn pri" style="width:100%">আবেদন জমা দিন →</button>
+    </form>
+  </div>
+
+  <script src="portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,458 @@
+/* Klynzo Ecosystem Portal — Clean Glassmorphic SaaS Design System (Light & Dark) */
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
+:root{
+  --bg:#f8fafc;
+  --surface:#ffffff;
+  --surface-2:#f1f5f9;
+  --glass:rgba(255,255,255,.86);
+  --ink:#0f172a;
+  --muted:#475569;
+  --subtle:#64748b;
+  --line:#e2e8f0;
+  --brand:#0b6bcb;
+  --brand-2:#2563eb;
+  --brand-soft:#eff6ff;
+  --emerald:#059669;
+  --shadow-sm:0 6px 20px -14px rgba(15,23,42,.18);
+  --shadow-md:0 20px 48px -24px rgba(15,23,42,.22);
+  --shadow-lg:0 28px 68px -24px rgba(15,23,42,.26);
+  --radius:22px;
+}
+html.dark{
+  --bg:#060c18;
+  --surface:#0f172a;
+  --surface-2:#172236;
+  --glass:rgba(15,23,42,.86);
+  --ink:#f8fafc;
+  --muted:#cbd5e1;
+  --subtle:#94a3b8;
+  --line:rgba(148,163,184,.18);
+  --brand:#3b82f6;
+  --brand-2:#60a5fa;
+  --brand-soft:rgba(59,130,246,.14);
+  --shadow-sm:0 6px 20px -12px rgba(0,0,0,.55);
+  --shadow-md:0 22px 48px -22px rgba(0,0,0,.65);
+  --shadow-lg:0 30px 70px -22px rgba(0,0,0,.78);
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Plus Jakarta Sans','Hind Siliguri',ui-sans-serif,system-ui,-apple-system,sans-serif;
+  line-height:1.55;
+  overflow-x:hidden;
+  padding-bottom:96px;
+}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:inherit}
+img,svg{max-width:100%}
+
+.kz-wrap{width:min(1180px,calc(100% - 32px));margin:0 auto}
+
+/* ── FLOATING TOP NAVIGATION PILL (IMG_4028) ── */
+.kz-nav-wrap{
+  position:sticky;top:14px;z-index:1000;
+  width:min(1180px,calc(100% - 24px));margin:14px auto 0;
+}
+.kz-nav{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 12px 8px 16px;border-radius:999px;
+  background:var(--glass);
+  backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+  border:1px solid var(--line);box-shadow:var(--shadow-md);
+}
+.kz-logo{display:inline-flex;align-items:center;gap:9px;font-weight:800;font-size:16px;letter-spacing:-.02em;cursor:pointer;white-space:nowrap}
+.kz-logo-mark{
+  width:30px;height:30px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#0b6bcb,#2563eb);color:#fff;font-size:15px;font-weight:900;
+  box-shadow:0 6px 14px -6px rgba(37,99,235,.7);
+}
+.kz-nav-mid{
+  display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;
+  background:var(--surface-2);border:1px solid var(--line);
+}
+.kz-nbtn{
+  height:34px;padding:0 12px;border:0;border-radius:999px;background:transparent;
+  color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:all .15s ease;
+}
+.kz-nbtn:hover{color:var(--ink);background:rgba(148,163,184,.14)}
+.kz-nbtn.active{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
+.kz-nav-right{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.kz-lang-btn{
+  height:34px;padding:0 10px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.kz-theme-sw{
+  width:46px;height:28px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface-2);cursor:pointer;position:relative;padding:0;
+}
+.kz-theme-sw::after{
+  content:"☀";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;
+  background:#fff;color:#f59e0b;display:grid;place-items:center;font-size:12px;
+  box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .2s ease;
+}
+html.dark .kz-theme-sw::after{content:"☾";transform:translateX(18px);background:#1e293b;color:#60a5fa}
+.kz-dl-btn{
+  height:36px;padding:0 16px;border-radius:999px;border:0;
+  background:#0f172a;color:#fff;font-size:13px;font-weight:800;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;transition:transform .15s ease,background .15s;
+}
+html.dark .kz-dl-btn{background:#2563eb}
+.kz-dl-btn:hover{transform:translateY(-1px);background:#1d4ed8}
+.kz-mob-menu{display:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:18px;cursor:pointer}
+
+/* ── 4-COLUMN MODULES MEGA DROPDOWN (IMG_4096) ── */
+#kzMegaMenu{
+  position:absolute;top:calc(100% + 10px);left:0;right:0;
+  padding:22px;border-radius:24px;background:var(--surface);
+  border:1px solid var(--line);box-shadow:var(--shadow-lg);
+  display:none;z-index:1100;
+}
+#kzMegaMenu.open{display:block;animation:kzFade .16s ease}
+@keyframes kzFade{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.kz-mega-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.kz-mega-col{display:grid;gap:10px;align-content:start}
+.kz-mega-col.accent{background:var(--surface-2);padding:14px;border-radius:16px}
+.kz-mega-col h4{margin:0 0 4px;font-size:12.5px;font-weight:800;color:var(--subtle);text-transform:uppercase;letter-spacing:.04em}
+.kz-mega-item{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;
+  font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer;transition:background .15s;
+  border:0;background:transparent;text-align:left;width:100%;
+}
+.kz-mega-item:hover{background:var(--brand-soft);color:var(--brand)}
+.kz-mico{
+  width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:#fff;flex-shrink:0;
+}
+.kz-mico svg{width:17px;height:17px}
+.kz-mega-foot{
+  margin-top:16px;padding-top:14px;border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;color:var(--subtle);
+}
+
+/* ── FLOATING BOTTOM DOCK (IMG_4028–4101) ── */
+.kz-bdock{
+  position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:1000;
+  display:flex;align-items:center;gap:6px;padding:6px;border-radius:18px;
+  background:var(--glass);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);
+  border:1px solid var(--line);box-shadow:var(--shadow-lg);
+}
+.kz-bd-btn{
+  height:40px;padding:0 15px;border-radius:12px;border:0;background:transparent;
+  color:var(--ink);font-size:13.5px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:all .15s;
+}
+.kz-bd-btn:hover{background:var(--surface-2)}
+.kz-bd-btn.active{background:var(--surface-2)}
+.kz-bd-btn.pri{background:linear-gradient(120deg,#0b6bcb,#2563eb);color:#fff;box-shadow:0 8px 18px -8px rgba(37,99,235,.75)}
+.kz-bd-btn.icon{width:40px;padding:0;justify-content:center}
+
+/* ── BUTTONS & TYPOGRAPHY ── */
+.kz-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:46px;padding:0 22px;border-radius:999px;font-size:14.5px;font-weight:800;
+  cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  transition:transform .15s,box-shadow .15s,border-color .15s;white-space:nowrap;
+}
+.kz-btn:hover{transform:translateY(-1px);border-color:var(--brand)}
+.kz-btn.pri{
+  background:linear-gradient(120deg,#0b6bcb,#2563eb);color:#fff;border-color:transparent;
+  box-shadow:0 12px 24px -12px rgba(37,99,235,.8);
+}
+.kz-btn.outline{background:transparent;color:var(--brand);border:1.5px solid rgba(37,99,235,.4)}
+.kz-btn.dark{background:#0f172a;color:#fff;border-color:transparent}
+html.dark .kz-btn.dark{background:#2563eb}
+.kz-eyebrow{display:inline-block;font-size:12.5px;font-weight:800;color:var(--brand);letter-spacing:.03em;margin-bottom:8px}
+.kz-sec{padding:68px 0}
+.kz-sec-hd{text-align:center;max-width:720px;margin:0 auto 40px}
+.kz-sec-hd h2{font-size:clamp(28px,4.2vw,44px);line-height:1.14;letter-spacing:-.03em;margin:0 0 12px;font-weight:800}
+.kz-sec-hd p{margin:0;font-size:16px;color:var(--muted)}
+
+/* ── HERO SECTION (IMG_4028) ── */
+.kz-hero{
+  position:relative;padding:56px 0 64px;
+  background:radial-gradient(650px 420px at 56% 42%,rgba(37,99,235,.16),transparent 65%);
+}
+.kz-hero-grid{display:grid;grid-template-columns:1.02fr 1fr;gap:42px;align-items:center}
+.kz-hero h1{
+  font-size:clamp(38px,5.5vw,64px);line-height:1.08;letter-spacing:-.035em;
+  margin:0 0 22px;font-weight:800;
+}
+.kz-hero h1 .hl{color:var(--brand)}
+.kz-hero-acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+
+/* Hero Carousel Card */
+.kz-car-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:26px;
+  padding:14px;box-shadow:var(--shadow-lg);
+}
+.kz-car-stage{
+  height:310px;border-radius:18px;overflow:hidden;position:relative;
+  background:linear-gradient(135deg,#0f172a,#1e3a8a 58%,#0f766e);
+  display:flex;align-items:center;justify-content:center;padding:20px;color:#fff;
+}
+.kz-car-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 6px 2px;font-size:13.5px;color:var(--muted);font-weight:700;
+}
+.kz-car-dots{display:flex;gap:6px;align-items:center}
+.kz-car-dot{width:7px;height:7px;border-radius:999px;background:#cbd5e1;border:0;padding:0;cursor:pointer;transition:all .2s}
+.kz-car-dot.active{width:22px;background:var(--brand)}
+.kz-car-nav{display:flex;gap:6px}
+.kz-car-nav button{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:800}
+
+/* ── FREE ERP LAPTOP SECTION (IMG_4029) ── */
+.kz-free-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:44px;align-items:center}
+.kz-free-big{font-size:clamp(68px,10vw,120px);line-height:.95;font-weight:900;color:var(--brand);letter-spacing:-.04em;margin-bottom:14px}
+.kz-laptop{
+  background:#0f172a;border-radius:20px 20px 8px 8px;padding:12px 12px 14px;
+  box-shadow:0 28px 60px -20px rgba(15,23,42,.45);border:2px solid #334155;position:relative;
+}
+.kz-laptop::after{
+  content:"";display:block;height:14px;width:110%;margin-left:-5%;margin-top:12px;
+  background:linear-gradient(180deg,#cbd5e1,#94a3b8);border-radius:0 0 14px 14px;
+}
+.kz-laptop-scr{
+  border-radius:11px;overflow:hidden;min-height:310px;padding:14px;color:#fff;
+  background:radial-gradient(circle at 75% 25%,#2563eb,#1d4ed8 45%,#0f172a);
+  display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+}
+.kz-l-top{display:flex;justify-content:space-between;font-size:11px;opacity:.85;background:rgba(255,255,255,.12);padding:5px 10px;border-radius:8px}
+.kz-l-body{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;align-items:center}
+.kz-l-wgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kz-lw{background:rgba(255,255,255,.92);color:#0f172a;border-radius:12px;padding:9px;font-size:11px}
+.kz-lw.dark{background:rgba(15,23,42,.82);color:#fff}
+.kz-lw.note{background:#fef3c7;color:#78350f}
+.kz-l-clock{text-align:center}
+.kz-l-clock b{display:block;font-size:38px;line-height:1;letter-spacing:-.03em}
+.kz-l-dock{margin:0 auto;display:inline-flex;gap:8px;padding:5px 10px;border-radius:12px;background:rgba(255,255,255,.18);backdrop-filter:blur(10px);font-size:14px}
+
+/* ── PHONE MOCKUPS ROW (IMG_4030) ── */
+.kz-phones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:34px}
+.kz-phone{
+  background:#090f1d;border:5px solid #c27849;border-radius:32px;padding:16px 14px;
+  min-height:320px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;
+  box-shadow:var(--shadow-lg);position:relative;overflow:hidden;
+}
+.kz-phone.light-p{background:#f8fafc;color:#0f172a}
+.kz-notch{width:68px;height:14px;border-radius:999px;background:#020617;margin:0 auto 10px}
+.kz-p-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kz-p-tile{background:rgba(255,255,255,.07);border-radius:12px;padding:10px 4px;text-align:center;font-size:10px;display:grid;gap:4px;justify-items:center}
+.kz-p-orb{
+  width:88px;height:88px;border-radius:50%;margin:16px auto;
+  background:radial-gradient(circle at 35% 35%,#e0f2fe,#38bdf8 55%,#1d4ed8);
+  box-shadow:0 0 42px rgba(56,189,248,.65);
+}
+.kz-p-orb.violet{
+  background:radial-gradient(circle at 35% 35%,#fae8ff,#c084fc 55%,#7c3aed);
+  box-shadow:0 0 42px rgba(192,132,252,.65);
+}
+
+/* ── FLOATING NOTIF LAPTOP (IMG_4031) ── */
+.kz-touch-stage{position:relative;max-width:760px;margin:0 auto}
+.kz-float-badge{
+  position:absolute;background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:11px 14px;box-shadow:var(--shadow-lg);font-size:12.5px;z-index:4;
+  display:flex;align-items:center;gap:10px;max-width:250px;
+}
+.kz-float-badge.f1{top:24%;left:-64px}
+.kz-float-badge.f2{bottom:18%;left:-48px}
+.kz-float-badge.f3{bottom:20%;right:-54px;flex-direction:column;align-items:flex-start}
+
+/* ── MODULE ICON CARDS (IMG_4032, IMG_4048–4051) ── */
+.kz-mod6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;text-align:center}
+.kz-mod-card{display:grid;gap:10px;justify-items:center;padding:22px 16px;border-radius:22px;transition:transform .16s}
+.kz-mod-card:hover{transform:translateY(-3px)}
+.kz-sq-ico{
+  width:72px;height:72px;border-radius:20px;display:grid;place-items:center;color:#fff;
+  box-shadow:0 16px 32px -14px rgba(15,23,42,.35);
+}
+.kz-sq-ico svg{width:32px;height:32px}
+.kz-mod-card h3{margin:4px 0 0;font-size:20px;font-weight:800}
+.kz-mod-card p{margin:0;font-size:14px;color:var(--muted);max-width:260px}
+
+/* ── INTERACTIVE LIVE ERP PREVIEW WINDOW (IMG_4033–4034) ── */
+.kz-win{
+  background:var(--surface);border:1px solid var(--line);border-radius:24px;
+  box-shadow:var(--shadow-lg);overflow:hidden;
+}
+.kz-win-bar{
+  display:flex;align-items:center;justify-content:space-between;padding:12px 18px;
+  border-bottom:1px solid var(--line);background:var(--surface-2);
+}
+.kz-dots{display:flex;gap:7px}
+.kz-dots i{width:11px;height:11px;border-radius:50%;display:block}
+.kz-url-pill{font-size:12px;font-weight:700;color:var(--subtle);background:var(--surface);padding:4px 16px;border-radius:999px;border:1px solid var(--line)}
+.kz-win-body{padding:20px;min-height:360px}
+.kz-prev-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:20px}
+.kz-ptab{
+  padding:14px 12px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);
+  color:var(--ink);font-size:13px;font-weight:750;cursor:pointer;text-align:center;
+  display:grid;gap:8px;justify-items:center;transition:all .15s;
+}
+.kz-ptab.active{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+
+/* ── ORBIT DIAGRAM (IMG_4035) ── */
+.kz-orbit-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.kz-orbit{
+  position:relative;width:340px;height:340px;margin:0 auto;
+  border:1.5px dashed rgba(37,99,235,.28);border-radius:50%;display:grid;place-items:center;
+}
+.kz-orbit-core{
+  width:136px;height:136px;border-radius:50%;
+  background:linear-gradient(135deg,#0b6bcb,#2563eb);color:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  box-shadow:0 0 0 18px rgba(37,99,235,.1),0 20px 44px -14px rgba(37,99,235,.65);
+  font-weight:800;text-align:center;
+}
+.kz-orb-node{
+  position:absolute;width:54px;height:54px;border-radius:50%;
+  background:var(--surface);border:1.5px solid var(--line);box-shadow:var(--shadow-md);
+  display:grid;place-items:center;cursor:pointer;color:var(--ink);font-size:20px;transition:all .18s;
+}
+.kz-orb-node.active{background:var(--brand);color:#fff;border-color:var(--brand);transform:scale(1.12)}
+
+/* ── 4-PILLAR CARDS & CLOUD MARQUEE (IMG_4037–4038) ── */
+.kz-grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.kz-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.kz-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.kz-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:24px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:10px;
+}
+.kz-card h3{margin:0;font-size:19px;font-weight:800}
+.kz-card p{margin:0;font-size:14px;color:var(--muted)}
+.kz-link{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:800;color:var(--brand);margin-top:auto;cursor:pointer;border:0;background:none;padding:0}
+
+/* ── MARQUEE ── */
+.kz-marquee{
+  overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:22px 0;background:var(--surface);margin:24px 0;
+}
+.kz-mq-track{
+  display:flex;gap:36px;white-space:nowrap;width:max-content;
+  animation:kzScroll 28s linear infinite;font-size:22px;font-weight:800;color:var(--subtle);opacity:.65;
+}
+@keyframes kzScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ── B2B PRODUCT CARDS (IMG_4040) ── */
+.kz-prod-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;
+  box-shadow:var(--shadow-sm);display:flex;flex-direction:column;transition:transform .16s;
+}
+.kz-prod-card:hover{transform:translateY(-3px)}
+.kz-prod-img{
+  height:170px;background:var(--surface-2);display:grid;place-items:center;position:relative;font-size:52px;
+}
+.kz-disc{position:absolute;top:12px;left:12px;background:#b91c1c;color:#fff;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:7px}
+.kz-prod-body{padding:16px;display:grid;gap:6px}
+
+/* ── FAQ ACCORDION (IMG_4043) ── */
+.kz-faq-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:42px;align-items:start}
+.kz-faq-item{border-bottom:1px solid var(--line)}
+.kz-faq-q{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:18px 0;border:0;background:transparent;color:var(--ink);font-size:16.5px;font-weight:750;
+  cursor:pointer;text-align:left;
+}
+.kz-faq-a{display:none;padding:0 0 18px;font-size:14.5px;color:var(--muted)}
+.kz-faq-item.open .kz-faq-a{display:block}
+.kz-faq-item.open .kz-faq-q span:last-child{transform:rotate(180deg)}
+
+/* ── THERMAL RECEIPT CTA (IMG_4044) ── */
+.kz-rcpt-paper{
+  background:#fff;color:#0f172a;border-radius:16px;padding:24px;max-width:390px;margin:0 auto;
+  box-shadow:var(--shadow-lg);border:1px solid #e2e8f0;border-top:10px solid #0f172a;font-size:13px;
+}
+.kz-rcpt-row{display:flex;justify-content:space-between;padding:5px 0}
+.kz-rcpt-hr{border-top:1px dashed #cbd5e1;margin:10px 0}
+
+/* ── PRICING TABLE (IMG_4091–4094) ── */
+.kz-price-tbl{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.kz-pcat{background:var(--surface-2);padding:10px 20px;font-size:12.5px;font-weight:800;color:var(--subtle)}
+.kz-prow{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;border-top:1px solid var(--line);font-size:15px;font-weight:700}
+
+/* ── CAREERS HERO & BOARD (IMG_4097–4100) ── */
+.kz-car-hero{
+  background:linear-gradient(155deg,#07142b,#0b234a 60%,#071326);color:#fff;
+  border-radius:30px;padding:64px 24px;text-align:center;margin-top:18px;
+}
+.kz-car-search{
+  max-width:640px;margin:24px auto 14px;display:flex;gap:8px;padding:6px;
+  border-radius:16px;background:#fff;box-shadow:0 18px 40px -16px rgba(0,0,0,.5);
+}
+.kz-car-search input{flex:1;border:0;outline:0;padding:0 14px;font-size:14.5px;color:#0f172a}
+
+/* ── FOOTER (IMG_4045) ── */
+.kz-footer{border-top:1px solid var(--line);padding:52px 0 36px;margin-top:32px}
+.kz-foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:28px}
+.kz-foot-col{display:grid;gap:9px;align-content:start}
+.kz-foot-col h4{margin:0 0 6px;font-size:14px;font-weight:800}
+.kz-foot-col a,.kz-foot-col button{
+  font-size:14px;color:var(--muted);text-align:left;border:0;background:none;padding:0;cursor:pointer;
+}
+.kz-foot-col a:hover,.kz-foot-col button:hover{color:var(--brand)}
+
+/* ── MODALS (Contact, Call Sheet, Job Apply) ── */
+.kz-modal{
+  position:fixed;inset:0;z-index:2000;display:none;place-items:center;padding:16px;
+  background:rgba(2,6,23,.58);backdrop-filter:blur(8px);
+}
+.kz-modal.open{display:grid}
+.kz-mcard{
+  width:min(460px,95vw);background:var(--surface);color:var(--ink);
+  border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow-lg);
+  display:grid;gap:12px;
+}
+.kz-mcard input,.kz-mcard textarea,.kz-mcard select{
+  width:100%;padding:10px 12px;border-radius:11px;border:1px solid var(--line);
+  background:var(--surface-2);color:var(--ink);font-size:13.5px;
+}
+.kz-sheet-row{
+  display:flex;align-items:center;justify-content:space-between;padding:12px 14px;
+  border-radius:12px;background:var(--surface-2);color:var(--ink);font-weight:700;font-size:14px;
+  border:0;cursor:pointer;width:100%;text-align:left;
+}
+.kz-sheet-row:hover{background:var(--brand-soft);color:var(--brand)}
+
+/* ── RESPONSIVE UTILITY GRIDS ── */
+.kz-cloud6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;text-align:center}
+.kz-kpi5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kz-win-2col{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+.kz-split-ai{display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px}
+.kz-split-car{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start}
+.kz-b2b-cta-box{
+  margin:52px 0;padding:44px 36px;border-radius:28px;
+  background:linear-gradient(125deg,#0b6bcb,#2563eb);color:#fff;
+  display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;
+}
+.kz-sol3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kz-hero-grid > *,.kz-free-grid > *,.kz-orbit-grid > *,.kz-grid2 > *,.kz-grid3 > *,.kz-grid4 > *{min-width:0}
+
+/* ── RESPONSIVE ── */
+@media(max-width:980px){
+  .kz-nav-mid{display:none}
+  .kz-mob-menu{display:grid;place-items:center}
+  .kz-hero-grid,.kz-free-grid,.kz-orbit-grid,.kz-faq-grid,.kz-grid2,.kz-foot-grid,.kz-split-ai,.kz-split-car,.kz-b2b-cta-box,.kz-win-2col{grid-template-columns:1fr}
+  .kz-phones,.kz-grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kz-mod6,.kz-grid3,.kz-cloud6{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kz-prev-tabs,.kz-kpi5{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kz-mega-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kz-float-badge{position:static;margin:10px auto 0;max-width:100%}
+}
+@media(max-width:600px){
+  .kz-phones,.kz-grid4,.kz-mod6,.kz-grid3,.kz-mega-grid,.kz-sol3{grid-template-columns:1fr}
+  .kz-cloud6{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kz-b2b-cta-box{padding:28px 20px}
+  .kz-l-body{grid-template-columns:1fr}
+  .kz-dl-btn span{display:none}
+  .kz-orbit{width:270px;height:270px}
+  .kz-bd-btn{padding:0 11px;font-size:12.5px}
+  .kz-car-search{flex-direction:column}
+  .kz-car-search input{padding:10px 12px}
+}

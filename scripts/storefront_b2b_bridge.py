@@ -50,6 +50,9 @@ bridge_block = r"""<style id="klynzo-sf-b2b-bridge-style">
 </style>
 <script id="klynzo-sf-b2b-bridge">
 (() => {
+  if (location.protocol.startsWith('http') && location.pathname === '/b2b.html') {
+    try { history.replaceState(null, '', '/b2b' + location.search + location.hash); } catch (e) {}
+  }
   if (document.getElementById('kzB2bAnnBar')) return;
   const CFG_KEY = 'klynzo-b2b-market-cfg-v1';
   const RFQ_KEY = 'klynzo-b2b-rfqs-v1';

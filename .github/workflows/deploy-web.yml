@@ -7,6 +7,7 @@ on:
       - "desktop-downloads.html"
       - ".github/workflows/deploy-web.yml"
       - "scripts/**"
+      - "portal/**"
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -4862,6 +4863,45 @@ jobs:
               html = html.replace("</body>", ux_features + "</body>", 1)
           p.write_text(html, encoding="utf-8")
           PY
+      - name: Publish Klynzo Ecosystem Portal at / and B2B Market at /b2b
+        shell: bash
+        run: |
+          set -euo pipefail
+          INDEX="$(find web -type f -name index.html -print -quit)"
+          WEB_DIR="$(dirname "$INDEX")"
+          mv "$WEB_DIR/index.html" "$WEB_DIR/b2b.html"
+          cp portal/index.html "$WEB_DIR/index.html"
+          cp portal/portal.css "$WEB_DIR/portal.css"
+          cp portal/portal.js "$WEB_DIR/portal.js"
+          python3 - "$WEB_DIR" <<'PY'
+          import json, pathlib, sys
+          wd = pathlib.Path(sys.argv[1])
+          mf = wd / "manifest.webmanifest"
+          if mf.exists():
+              m = json.loads(mf.read_text(encoding="utf-8"))
+              m["id"] = "/b2b"
+              m["name"] = "Klynzo B2B Market"
+              m["short_name"] = "Klynzo B2B"
+              m["start_url"] = "/b2b"
+              for sc in m.get("shortcuts", []):
+                  if isinstance(sc, dict) and isinstance(sc.get("url"), str):
+                      sc["url"] = sc["url"].replace("./index.html", "/b2b")
+              mf.write_text(json.dumps(m, ensure_ascii=False, indent=2), encoding="utf-8")
+          sw = wd / "sw.js"
+          if sw.exists():
+              s = sw.read_text(encoding="utf-8")
+              s = s.replace("klynzo-shell-v17-ai2", "klynzo-shell-v21-portal")
+              if "./b2b.html" not in s:
+                  s = s.replace('"./index.html"', '"./index.html","./b2b.html","./erp.html","./portal.css","./portal.js"', 1)
+              sw.write_text(s, encoding="utf-8")
+          PY
+          grep -q 'id="kzViewRoot"' "$WEB_DIR/index.html"
+          ! grep -q 'manifest.webmanifest' "$WEB_DIR/index.html"
+          ! grep -q 'id="klynzo-business-ai-widget"' "$WEB_DIR/index.html"
+          grep -q 'id="klynzo-ai-widget"' "$WEB_DIR/b2b.html"
+          grep -q 'id="klynzo-sf-b2b-bridge"' "$WEB_DIR/b2b.html"
+          ! grep -q 'id="klynzo-business-ai-widget"' "$WEB_DIR/b2b.html"
+          grep -q 'id="klynzo-erp-b2b-control"' "$WEB_DIR/erp.html"
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npx wrangler pages deploy web --project-name=klynzo --branch=main
