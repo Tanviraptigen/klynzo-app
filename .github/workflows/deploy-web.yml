@@ -2897,6 +2897,30 @@ jobs:
           WEB_DIR="$(dirname "$SELLER")"
           python3 scripts/erp_profile.py "$SELLER"
           cp "$SELLER" "$WEB_DIR/erp.html"
+      - name: Upgrade Sales Management v2 (POS inside Sales)
+        shell: bash
+        run: |
+          set -euo pipefail
+          SELLER="$(find web -type f -name seller.html -print -quit)"
+          WEB_DIR="$(dirname "$SELLER")"
+          python3 scripts/erp_sales_v2.py "$SELLER"
+          cp "$SELLER" "$WEB_DIR/erp.html"
+      - name: Upgrade HR Management (HRM) v2
+        shell: bash
+        run: |
+          set -euo pipefail
+          SELLER="$(find web -type f -name seller.html -print -quit)"
+          WEB_DIR="$(dirname "$SELLER")"
+          python3 scripts/erp_hrm_v2.py "$SELLER"
+          cp "$SELLER" "$WEB_DIR/erp.html"
+      - name: Upgrade ERP Settings v2 (11 Sub-pages)
+        shell: bash
+        run: |
+          set -euo pipefail
+          SELLER="$(find web -type f -name seller.html -print -quit)"
+          WEB_DIR="$(dirname "$SELLER")"
+          python3 scripts/erp_settings_v2.py "$SELLER"
+          cp "$SELLER" "$WEB_DIR/erp.html"
       - name: Put App Install inside About
         shell: bash
         run: |
@@ -4975,6 +4999,9 @@ jobs:
           grep -q 'id="klynzo-erp-admin-control"' web-erp/index.html
           grep -q 'id="klynzo-erp-google-auth"' web-erp/index.html
           grep -q 'id="klynzo-erp-profile"' web-erp/index.html
+          grep -q 'id="klynzo-erp-sales-v2"' web-erp/index.html
+          grep -q 'id="klynzo-erp-hrm-v2"' web-erp/index.html
+          grep -q 'id="klynzo-erp-settings-v2"' web-erp/index.html
           grep -q 'klynzo-erp-auth-v1' web-erp/index.html
           grep -q 'klynzo-b2b-auth-v1' web-b2b/app.js
       - uses: actions/setup-node@v4

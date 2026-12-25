@@ -58,6 +58,9 @@ jobs:
               "Add Dedicated ERP Admin Control Module",
               "Add Separate ERP Google Auth & Supabase Login Entry",
               "Add Enterprise ERP Profile Module",
+              "Upgrade Sales Management v2 (POS inside Sales)",
+              "Upgrade HR Management (HRM) v2",
+              "Upgrade ERP Settings v2 (11 Sub-pages)",
           }
           for step in steps:
               if step.get("name") in erp_steps:
@@ -71,6 +74,9 @@ jobs:
           grep -q 'id="klynzo-erp-admin-control"' desktop-erp/renderer/seller.html
           grep -q 'id="klynzo-erp-google-auth"' desktop-erp/renderer/seller.html
           grep -q 'id="klynzo-erp-profile"' desktop-erp/renderer/seller.html
+          grep -q 'id="klynzo-erp-sales-v2"' desktop-erp/renderer/seller.html
+          grep -q 'id="klynzo-erp-hrm-v2"' desktop-erp/renderer/seller.html
+          grep -q 'id="klynzo-erp-settings-v2"' desktop-erp/renderer/seller.html
           grep -q 'id="klynzo-erp-ai-pro"' desktop-erp/renderer/seller.html
       - uses: actions/upload-artifact@v4
         with:
