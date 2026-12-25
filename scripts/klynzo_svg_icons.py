@@ -17,6 +17,52 @@ svg_block = r"""<style id="klynzo-svg-icons-style">
 .kz-sl-empty .box .kz-svg-ico,.kz-st-mcard .kz-svg-ico{
   width:1em;height:1em;vertical-align:0;
 }
+
+/* Modern IMG_4175-style ERP Topbar Icons (Sky-blue modern SVGs + vibrant red notification pill) */
+#kzOsTopbar .kz-os-ibtn{
+  position:relative;width:36px!important;height:36px!important;border-radius:11px!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  color:#0284c7!important;background:transparent;border:1px solid transparent;
+  transition:background .15s,transform .15s,color .15s;padding:0!important;
+}
+#kzOsTopbar .kz-os-ibtn:hover{
+  background:rgba(2,132,199,.11)!important;transform:translateY(-1px);
+}
+body.kz-os-dark #kzOsTopbar .kz-os-ibtn{color:#38bdf8!important}
+body.kz-os-dark #kzOsTopbar .kz-os-ibtn:hover{background:rgba(56,189,248,.16)!important}
+#kzOsTopbar .kz-os-ibtn svg{width:20px;height:20px;display:block;flex:none}
+#kzOsAlerts .kz-os-nbdg{
+  position:absolute;top:1px;right:0;min-width:19px;height:17px;padding:0 5px;
+  border-radius:999px;background:#ef4444;color:#fff;
+  font:800 10px/17px "Plus Jakarta Sans",Inter,system-ui,sans-serif;
+  text-align:center;box-shadow:0 0 0 2px #fff;letter-spacing:-.02em;pointer-events:none;
+}
+body.kz-os-dark #kzOsAlerts .kz-os-nbdg{box-shadow:0 0 0 2px #0f172a}
+#kzOsAlerts .kz-os-badge{display:none!important}
+#kzOsBiz{
+  display:inline-flex!important;align-items:center!important;gap:7px!important;
+  padding:5px 13px!important;border-radius:10px!important;
+  background:rgba(2,132,199,.07)!important;border:1px solid rgba(2,132,199,.15)!important;
+  color:#334155!important;font-weight:700!important;font-size:13px!important;
+}
+#kzOsBiz svg{width:16px;height:16px;color:#0284c7;flex:none}
+body.kz-os-dark #kzOsBiz{
+  background:rgba(56,189,248,.11)!important;border-color:rgba(56,189,248,.22)!important;
+  color:#e2e8f0!important;
+}
+body.kz-os-dark #kzOsBiz svg{color:#38bdf8}
+#kzOsLangSel{
+  height:34px;padding:0 26px 0 11px;border-radius:9px;
+  border:1px solid #cbd5e1;background:#fff;color:#0f172a;
+  font:650 12.5px/1 inherit;cursor:pointer;appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 7px center;background-size:14px;
+}
+body.kz-os-dark #kzOsLangSel{
+  background-color:#111c33;border-color:#26354d;color:#f1f5f9;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+}
+@media(max-width:760px){#kzOsLangSel{display:none}}
 </style>
 <script id="klynzo-svg-icons">
 (() => {
@@ -256,6 +302,7 @@ svg_block = r"""<style id="klynzo-svg-icons-style">
     for (let i = 0; i < nodes.length; i++) {
       if (nodes[i] && nodes[i].isConnected) upgradeTree(nodes[i]);
     }
+    upgradeErpTopbar();
   };
 
   const mo = new MutationObserver(muts => {
@@ -277,9 +324,80 @@ svg_block = r"""<style id="klynzo-svg-icons-style">
     }
   });
 
+  // Upgrade ERP Topbar icons to IMG_4175 ultra-modern sky-blue glass aesthetic
+  const TOP_SVGS = {
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9 21v-6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v6"/></svg>',
+    grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
+    cmd:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+    ai:   '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M10.5 3.5c.3-.8 1.4-.8 1.7 0l1.6 4.2 4.2 1.6c.8.3.8 1.4 0 1.7l-4.2 1.6-1.6 4.2c-.3.8-1.4.8-1.7 0l-1.6-4.2-4.2-1.6c-.8-.3-.8-1.4 0-1.7l4.2-1.6 1.6-4.2z"/><path d="M18.4 14.5c.2-.5.9-.5 1.1 0l.8 2 2 .8c.5.2.5.9 0 1.1l-2 .8-.8 2c-.2.5-.9.5-1.1 0l-.8-2-2-.8c-.5-.2-.5-.9 0-1.1l2-.8.8-2z"/></svg>',
+    theme:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c1.05 0 1.9-.85 1.9-1.9 0-.47-.18-.9-.48-1.24-.29-.33-.46-.75-.46-1.22 0-1.05.85-1.9 1.9-1.9H17c2.76 0 5-2.24 5-5 0-4.96-4.48-8.74-10-8.74Z"/><circle cx="7.5" cy="11.5" r="1.25" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.5" r="1.25" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.25" fill="currentColor" stroke="none"/><circle cx="17.5" cy="12" r="1.25" fill="currentColor" stroke="none"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1" fill="currentColor" stroke="none"/></svg>',
+    bldg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/></svg>',
+  };
+
+  const upgradeErpTopbar = () => {
+    const tb = document.getElementById('kzOsTopbar');
+    if (!tb) return;
+    const setBtn = (id, svg, title) => {
+      const b = document.getElementById(id);
+      if (!b || b.dataset.kzTopUpd === '1') return;
+      b.dataset.kzTopUpd = '1';
+      if (title) b.title = title;
+      b.innerHTML = svg;
+    };
+    setBtn('kzOsDockHome', TOP_SVGS.home, 'Home / Launchpad');
+    setBtn('kzOsOpenMkt',  TOP_SVGS.grid, 'App Market & Modules');
+    setBtn('kzOsCmdBtn',   TOP_SVGS.cmd,  'Command Palette (Ctrl+K)');
+    setBtn('kzOsAiBtn',    TOP_SVGS.ai,   'Klynzo AI Copilot');
+    setBtn('kzOsThemeBtn', TOP_SVGS.theme,'Theme & Appearance');
+    setBtn('kzOsLockBtn',  TOP_SVGS.lock, 'Biometric / PIN Lock');
+
+    const al = document.getElementById('kzOsAlerts');
+    if (al && al.dataset.kzTopUpd !== '1') {
+      al.dataset.kzTopUpd = '1';
+      al.title = 'Notifications';
+      let cnt = 9;
+      try {
+        const nf = JSON.parse(localStorage.getItem('klynzo-st-notifs-v1') || 'null');
+        if (nf && Array.isArray(nf.list)) {
+          const unread = nf.list.filter(x => x.status !== 'Read').length;
+          if (unread > 0) cnt = Math.max(unread, 9);
+        }
+      } catch (e) {}
+      al.innerHTML = TOP_SVGS.bell + '<span class="kz-os-badge" id="kzOsAlertBdg"></span><span class="kz-os-nbdg" id="kzOsNotifPill">' + (cnt >= 9 ? '9+' : cnt) + '</span>';
+    }
+
+    const biz = document.getElementById('kzOsBiz');
+    if (biz && !biz.querySelector('svg')) {
+      const txt = (biz.textContent || 'Klynzo').trim();
+      biz.innerHTML = TOP_SVGS.bldg + '<span>' + txt + '</span>';
+    }
+
+    // Add sleek IMG_4175 Language selector right after Theme Palette icon
+    const tr = tb.querySelector('.kz-os-tr');
+    const thBtn = document.getElementById('kzOsThemeBtn');
+    if (tr && !document.getElementById('kzOsLangSel')) {
+      const sel = document.createElement('select');
+      sel.id = 'kzOsLangSel';
+      sel.setAttribute('aria-label', 'Language');
+      sel.innerHTML = '<option value="en">English</option><option value="bn">বাংলা</option>';
+      try { sel.value = localStorage.getItem('klynzo-erp-lang') || 'en'; } catch (e) {}
+      sel.addEventListener('change', () => {
+        try { localStorage.setItem('klynzo-erp-lang', sel.value); } catch (e) {}
+        document.documentElement.lang = sel.value;
+      });
+      if (thBtn && thBtn.nextSibling) tr.insertBefore(sel, thBtn.nextSibling);
+      else tr.appendChild(sel);
+    }
+  };
+
   const boot = () => {
     if (document.body) {
       upgradeTree(document.body);
+      upgradeErpTopbar();
+      setTimeout(upgradeErpTopbar, 500);
+      setTimeout(upgradeErpTopbar, 1500);
       mo.observe(document.body, { childList: true, subtree: true, characterData: true });
     }
   };
@@ -289,6 +407,7 @@ svg_block = r"""<style id="klynzo-svg-icons-style">
   window.KlynzoIcons = {
     svg: (k) => mkSvg(MAP[k] || k),
     upgrade: upgradeTree,
+    upgradeTopbar: upgradeErpTopbar,
   };
 })();
 </script>
