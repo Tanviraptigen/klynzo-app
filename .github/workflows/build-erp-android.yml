@@ -127,15 +127,32 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Install dependencies
+      - name: Install dependencies & Offline Pro web engines
         run: |
           cd "$APP_DIR"
           npm install
+          npm install --no-save jspdf xlsx chart.js jsbarcode html5-qrcode pdfjs-dist
+
+      - name: Bundle Offline Pro Web Engine (Klynzo ERP)
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/android_pro_pack.py" \
+            --mode erp \
+            --app-dir "$APP_DIR" \
+            --repo-dir "$GITHUB_WORKSPACE" \
+            --stage web
 
       - name: Initialize Android project (Klynzo ERP)
         run: |
           cd "$APP_DIR"
           npm run android:init
+
+      - name: Inject Native Pro Android SDKs & Hardware Bridge (Klynzo ERP)
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/android_pro_pack.py" \
+            --mode erp \
+            --app-dir "$APP_DIR" \
+            --repo-dir "$GITHUB_WORKSPACE" \
+            --stage android
 
       - name: Prepare signing key
         env:
@@ -182,9 +199,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK_FILE=$(find "${APP_DIR}/out" -maxdepth 1 -name '*release*.apk' -print -quit)
+          # Prefer signed release APK (never unsigned), falling back to installable debug APK
+          APK_FILE=$(find "${APP_DIR}/out" -maxdepth 1 -name '*release*.apk' ! -name '*unsigned*' -print -quit)
+          [ -z "$APK_FILE" ] && APK_FILE=$(find "${APP_DIR}/out" -maxdepth 1 -name '*debug*.apk' -print -quit)
           [ -z "$APK_FILE" ] && APK_FILE=$(find "${APP_DIR}/out" -maxdepth 1 -name '*.apk' -print -quit)
           AAB_FILE=$(find "${APP_DIR}/out" -maxdepth 1 -name '*.aab' -print -quit)
-          test -n "$APK_FILE" && cp "$APK_FILE" "${APP_DIR}/out/Klynzo-ERP-Android.apk"
+          test -n "$APK_FILE"
+          APK_BYTES=$(stat -c%s "$APK_FILE")
+          echo "Selected Klynzo ERP APK: $APK_FILE ($((APK_BYTES / 1024 / 1024)) MB / ${APK_BYTES} bytes)"
+          if [ "$APK_BYTES" -lt 31457280 ]; then
+            echo "ERROR: Klynzo ERP APK is under 30 MB (${APK_BYTES} bytes)"
+            exit 1
+          fi
+          cp "$APK_FILE" "${APP_DIR}/out/Klynzo-ERP-Android.apk"
           test -n "$AAB_FILE" && cp "$AAB_FILE" "${APP_DIR}/out/Klynzo-ERP-Android.aab"
           gh release upload v1.0.0 "${APP_DIR}/out/Klynzo-ERP-Android.apk" "${APP_DIR}/out/Klynzo-ERP-Android.aab" --clobber

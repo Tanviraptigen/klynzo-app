@@ -209,9 +209,46 @@ html.dark .kz-btn.dark{background:#2563eb}
 .kz-car-nav{display:flex;gap:6px}
 .kz-car-nav button{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:800}
 
-/* ── PHOTOREALISTIC MACBOOK PRO MOCKUP ── */
-.kz-free-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:44px;align-items:center}
+/* ── ORIGINAL APPLE HARDWARE SHOWCASE (MacBook Pro + iPhone 18 Pro Max & Duo) ── */
+.kz-free-grid{display:grid;grid-template-columns:.74fr 1.26fr;gap:36px;align-items:center}
 .kz-free-big{font-size:clamp(68px,10vw,120px);line-height:.95;font-weight:900;color:var(--brand);letter-spacing:-.04em;margin-bottom:14px}
+.kz-hw-hero{
+  margin:0;position:relative;border-radius:28px;overflow:hidden;
+  background:#f1f5f9;border:1px solid var(--line);
+  box-shadow:0 32px 70px -24px rgba(15,23,42,.38);
+}
+html.dark .kz-hw-hero{background:#0b1220;border-color:#243044;box-shadow:0 34px 72px -20px rgba(0,0,0,.7)}
+.kz-hw-hero img{
+  display:block;width:100%;height:auto;object-fit:cover;
+  transform:scale(1.08);transform-origin:center center;
+  transition:transform .45s cubic-bezier(.16,1,.3,1);
+}
+.kz-hw-hero:hover img{transform:scale(1.11)}
+.kz-hw-hero.kz-hw-phones{max-width:1060px;margin:28px auto 0;background:#fff}
+.kz-hw-hero.kz-hw-phones img{transform:scale(1.06)}
+.kz-hw-hero.kz-hw-phones:hover img{transform:scale(1.09)}
+.kz-hw-tag{
+  position:absolute;left:16px;bottom:14px;z-index:3;
+  display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;
+  background:rgba(15,23,42,.78);backdrop-filter:blur(10px);color:#f8fafc;
+  font-size:12px;font-weight:750;letter-spacing:.01em;border:1px solid rgba(255,255,255,.16);
+}
+.kz-hw-caps{
+  max-width:1060px;margin:14px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;
+}
+.kz-hw-cap{
+  text-align:center;padding:9px 10px;border-radius:14px;
+  background:var(--surface);border:1px solid var(--line);
+  font-size:12px;font-weight:750;color:var(--ink);
+}
+.kz-hw-cap small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:2px}
+@media(max-width:768px){
+  .kz-hw-hero{border-radius:20px}
+  .kz-hw-hero img{transform:scale(1.12)}
+  .kz-hw-hero.kz-hw-phones img{transform:scale(1.04)}
+  .kz-hw-caps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kz-hw-tag{left:10px;bottom:10px;font-size:11px;padding:5px 10px}
+}
 .kz-mbp{position:relative;width:100%;max-width:660px;margin:0 auto;padding-bottom:16px}
 .kz-laptop{
   position:relative;background:#05070c;border-radius:18px 18px 6px 6px;
@@ -573,4 +610,6 @@ html.dark .kz-mbp-base{
   .kz-orbit{width:270px;height:270px}
   .kz-car-search{flex-direction:column}
   .kz-car-search input{padding:10px 12px}
+  .kz-hw-tag{font-size:10.5px;padding:4px 10px;bottom:8px;left:10px}
+  .kz-hw-phones .kz-hw-tag{display:none}
 }

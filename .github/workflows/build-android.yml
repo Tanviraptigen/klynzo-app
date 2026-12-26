@@ -18,84 +18,57 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract app ZIP
+      - name: Extract app ZIP & inject latest B2B Market storefront
         shell: bash
         run: |
+          set -euo pipefail
           ZIP_FILE=$(find . -maxdepth 1 -name 'Klynzo-Native-App-v*.zip' -print -quit)
-          if [ -z "$ZIP_FILE" ]; then
-            echo "Native app ZIP not found!"
+          WEB_ZIP=$(find . -maxdepth 2 -type f -name 'Klynzo-Web-Cloudflare_*.zip' | sort -V | tail -n 1)
+          if [ -z "$ZIP_FILE" ] || [ -z "$WEB_ZIP" ]; then
+            echo "Required ZIP archive missing!"
             exit 1
           fi
 
+          rm -rf extracted web-b2b-src web
           unzip -q "$ZIP_FILE" -d extracted
+          unzip -q "$WEB_ZIP" -d web-b2b-src
 
           APP_DIR=$(find extracted -maxdepth 5 -name package.json \
             -not -path '*/node_modules/*' -printf '%h\n' | head -n 1)
+          INDEX=$(find web-b2b-src -type f -name index.html -print -quit)
+          WEB_DIR=$(dirname "$INDEX")
+          mkdir -p web
+          cp -R "$WEB_DIR"/. web/
 
-          if [ -z "$APP_DIR" ]; then
-            echo "package.json not found!"
-            exit 1
-          fi
+          # Build upgraded Klynzo B2B Market storefront using deploy-web.yml steps
+          python3 - <<'PY'
+          import subprocess, yaml
+
+          steps = yaml.safe_load(open(".github/workflows/deploy-web.yml", encoding="utf-8"))["jobs"]["deploy"]["steps"]
+          b2b_steps = {
+              "Put App Install inside About",
+              "Upgrade Storefront Klynzo AI to Shopping AI Pro",
+              "Add Storefront B2B Market Control Bridge",
+              "Storefront editorial luxury UI",
+          }
+          for step in steps:
+              if step.get("name") in b2b_steps:
+                  subprocess.run(["bash", "-c", step["run"]], check=True)
+          PY
+
+          # Apply crisp Lucide-style SVG icon engine (0 emojis)
+          python3 scripts/klynzo_svg_icons.py web/index.html web/downloads.html
+
+          # Copy built B2B Market storefront into Capacitor www/
+          cp -R web/. "$APP_DIR/www/"
+          grep -q 'id="klynzo-ai-widget"' "$APP_DIR/www/index.html"
+          grep -q 'id="klynzo-sf-b2b-bridge"' "$APP_DIR/www/index.html"
+          grep -q 'id="klynzo-svg-icons"' "$APP_DIR/www/index.html"
+          grep -q 'klynzo-b2b-auth-v1' "$APP_DIR/www/app.js"
 
           echo "APP_DIR=$GITHUB_WORKSPACE/$APP_DIR" >> "$GITHUB_ENV"
           echo "App directory: $APP_DIR"
 
-      - name: Add AI product cards to the native marketplace
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          import os
-          from pathlib import Path
-
-          root = Path(os.environ["APP_DIR"]) / "www"
-          app_path = root / "app.js"
-          app = app_path.read_text(encoding="utf-8")
-          hook = ' const voiceBtn=panel.querySelector("#kzai-voice");'
-          renderer = r"""
-           const addProducts=(items)=>{
-            if(!Array.isArray(items)||!items.length)return;
-            const wrap=document.createElement("div");wrap.className="kzai-products";
-            items.slice(0,4).forEach(p=>{
-             const card=document.createElement("article");card.className="kzai-product";
-             if(p.image_url){try{const u=new URL(p.image_url);if(u.protocol==="https:"){const img=document.createElement("img");img.src=u.href;img.alt="";img.loading="lazy";card.appendChild(img)}else throw new Error("unsafe image")}catch{const mark=document.createElement("span");mark.className="kzai-product-icon";mark.textContent="🛍️";card.appendChild(mark)}}else{const mark=document.createElement("span");mark.className="kzai-product-icon";mark.textContent="🛍️";card.appendChild(mark)}
-             const copy=document.createElement("div");copy.className="kzai-product-copy";
-             const name=document.createElement("strong");name.className="kzai-product-name";name.textContent=String(p.name||"Product");
-             const price=document.createElement("span");price.className="kzai-product-price";price.textContent="৳"+Number(p.price_bdt||0).toLocaleString("en-BD");
-             copy.append(name,price);
-             const order=document.createElement("button");order.type="button";order.className="kzai-product-order";order.dataset.act="buy";order.dataset.id=String(p.id);
-             order.textContent=Number(p.stock)===0?"Out of stock":"🛒 Order Now";order.disabled=Number(p.stock)===0;
-             card.append(copy,order);wrap.appendChild(card);
-            });
-            messages.appendChild(wrap);messages.scrollTop=messages.scrollHeight;
-           };
-          """
-          if hook not in app:
-              raise SystemExit("Klynzo AI render hook not found in native app")
-          if "const addProducts=(items)=>" not in app:
-              app = app.replace(hook, renderer + hook, 1)
-          result_hook = 'add(answer,"bot");history.push({role:"user",content:message},{role:"assistant",content:answer});'
-          if result_hook not in app:
-              raise SystemExit("Klynzo AI response hook not found in native app")
-          app = app.replace(result_hook, 'add(answer,"bot");addProducts(data?.products);history.push({role:"user",content:message},{role:"assistant",content:answer});', 1)
-          app_path.write_text(app, encoding="utf-8")
-
-          css_path = root / "app.css"
-          css = css_path.read_text(encoding="utf-8")
-          if ".kzai-products{" not in css:
-              css += r"""
-          .kzai-products{display:grid;gap:9px;margin:10px 0 14px}
-          .kzai-product{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:9px;align-items:center;padding:9px;border:1px solid var(--line,#e7e8f4);border-radius:14px;background:var(--surface,#fff)}
-          .kzai-product img,.kzai-product-icon{width:54px;height:54px;border-radius:10px;object-fit:cover;background:#f2f1ff}
-          .kzai-product-icon{display:grid;place-items:center;font-size:23px}
-          .kzai-product-copy{min-width:0;display:grid;gap:4px}
-          .kzai-product-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.35}
-          .kzai-product-price{color:#5141c7;font-size:12px;font-weight:800}
-          .kzai-product-order{border:0;border-radius:10px;padding:9px 10px;background:#5141d8;color:#fff;font:700 11px system-ui;white-space:nowrap}
-          .kzai-product-order:disabled{background:#a4a7b8}
-          @media(max-width:380px){.kzai-product{grid-template-columns:44px minmax(0,1fr) auto;gap:7px;padding:7px}.kzai-product img,.kzai-product-icon{width:44px;height:44px}.kzai-product-order{padding:8px;font-size:10px}}
-          """
-              css_path.write_text(css, encoding="utf-8")
-          PY
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -105,15 +78,32 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Install dependencies
+      - name: Install dependencies & Offline Pro web engines
         run: |
           cd "$APP_DIR"
           npm install
+          npm install --no-save jspdf xlsx chart.js jsbarcode html5-qrcode pdfjs-dist
+
+      - name: Bundle Offline Pro Web Engine (Klynzo B2B Market)
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/android_pro_pack.py" \
+            --mode b2b \
+            --app-dir "$APP_DIR" \
+            --repo-dir "$GITHUB_WORKSPACE" \
+            --stage web
 
       - name: Initialize Android
         run: |
           cd "$APP_DIR"
           npm run android:init
+
+      - name: Inject Native Pro Android SDKs & Hardware Bridge (Klynzo B2B Market)
+        run: |
+          python3 "$GITHUB_WORKSPACE/scripts/android_pro_pack.py" \
+            --mode b2b \
+            --app-dir "$APP_DIR" \
+            --repo-dir "$GITHUB_WORKSPACE" \
+            --stage android
 
       - name: Prepare signing key
         env:
@@ -162,8 +152,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK_FILE=$(find "${APP_DIR}/out" -maxdepth 1 -name '*.apk' -print -quit)
+          # Prefer signed release APK (never unsigned), falling back to installable debug APK
+          APK_FILE=$(find "${APP_DIR}/out" -maxdepth 1 -name '*release*.apk' ! -name '*unsigned*' -print -quit)
+          [ -z "$APK_FILE" ] && APK_FILE=$(find "${APP_DIR}/out" -maxdepth 1 -name '*debug*.apk' -print -quit)
+          [ -z "$APK_FILE" ] && APK_FILE=$(find "${APP_DIR}/out" -maxdepth 1 -name '*.apk' -print -quit)
           AAB_FILE=$(find "${APP_DIR}/out" -maxdepth 1 -name '*.aab' -print -quit)
-          test -n "$APK_FILE" && cp "$APK_FILE" "${APP_DIR}/out/Klynzo-Android.apk"
+          test -n "$APK_FILE"
+          APK_BYTES=$(stat -c%s "$APK_FILE")
+          echo "Selected Klynzo B2B Market APK: $APK_FILE ($((APK_BYTES / 1024 / 1024)) MB / ${APK_BYTES} bytes)"
+          if [ "$APK_BYTES" -lt 31457280 ]; then
+            echo "ERROR: Klynzo B2B Market APK is under 30 MB (${APK_BYTES} bytes)"
+            exit 1
+          fi
+          cp "$APK_FILE" "${APP_DIR}/out/Klynzo-Android.apk"
           test -n "$AAB_FILE" && cp "$AAB_FILE" "${APP_DIR}/out/Klynzo-Android.aab"
           gh release upload v1.0.0 "${APP_DIR}/out/Klynzo-Android.apk" "${APP_DIR}/out/Klynzo-Android.aab" --clobber

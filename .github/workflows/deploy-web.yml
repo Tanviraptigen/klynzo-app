@@ -4945,6 +4945,7 @@ jobs:
           cp portal/index.html "$WEB_DIR/index.html"
           cp portal/portal.css "$WEB_DIR/portal.css"
           cp portal/portal.js "$WEB_DIR/portal.js"
+          rm -rf "$WEB_DIR/portal-assets" && cp -R portal/assets "$WEB_DIR/portal-assets"
           python3 - "$WEB_DIR" <<'PY'
           import json, pathlib, sys
           wd = pathlib.Path(sys.argv[1])
