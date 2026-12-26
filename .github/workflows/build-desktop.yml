@@ -59,18 +59,50 @@ jobs:
           python3 - <<'PY'
           import subprocess, yaml
           steps = yaml.safe_load(open(".github/workflows/deploy-web.yml", encoding="utf-8"))["jobs"]["deploy"]["steps"]
+          want = {
+              "Upgrade seller ERP workspace UI only",
+              "ERP visual polish",
+              "Fix ERP product list layout",
+              "Add ERP Business AI",
+              "Add ERP POS system",
+              "Add ERP HRM, Sales and Store modules",
+              "Upgrade Klynzo ERP to OS Workspace",
+              "Add ERP Theme Studio & Advanced Module Features",
+              "Upgrade ERP to Clean Widget Desktop, Touchpad Drawer & Preferences",
+              "Add POS Printer Manager & Fingerprint Biometrics",
+              "Upgrade ERP to Enterprise Glass Modules",
+              "Upgrade ERP Operations Modules (Dashboard to Shipment)",
+              "Upgrade ERP Suite Modules (Marketing to Settings)",
+              "Upgrade ERP Business AI to Autonomous Copilot v2",
+              "Add ERP B2B Market Control & Standalone ERP PWA",
+              "Add POS Barcode Scanner (Camera & USB HID)",
+              "Add Dedicated ERP Admin Control Module",
+              "Add Separate ERP Google Auth & Supabase Login Entry",
+              "Add Unified USB & Bluetooth Devices Hub (POS Printer, Barcode, Fingerprint)",
+              "Add Enterprise ERP Profile Module",
+              "Upgrade Sales Management v2 (POS inside Sales)",
+              "Upgrade HR Management (HRM) v2",
+              "Upgrade ERP Settings v2 (11 Sub-pages)",
+              "Replace All Emojis with Crisp Vector SVG Icons",
+              "Put App Install inside About",
+              "Upgrade Storefront Klynzo AI to Shopping AI Pro",
+              "Add Storefront B2B Market Control Bridge",
+              "Storefront editorial luxury UI",
+          }
           for step in steps:
-              if step.get("name") in ("Upgrade seller ERP workspace UI only", "ERP visual polish", "Fix ERP product list layout", "Add ERP Business AI", "Add ERP POS system", "Add ERP HRM, Sales and Store modules", "Upgrade Klynzo ERP to OS Workspace", "Add ERP Theme Studio & Advanced Module Features", "Upgrade ERP to Clean Widget Desktop, Touchpad Drawer & Preferences", "Add POS Printer Manager & Fingerprint Biometrics", "Upgrade ERP to Enterprise Glass Modules", "Upgrade ERP Operations Modules (Dashboard to Shipment)", "Upgrade ERP Suite Modules (Marketing to Settings)", "Upgrade ERP Business AI to Autonomous Copilot v2", "Add ERP B2B Market Control & Standalone ERP PWA", "Put App Install inside About", "Upgrade Storefront Klynzo AI to Shopping AI Pro", "Add Storefront B2B Market Control Bridge", "Storefront editorial luxury UI"):
+              if step.get("name") in want:
                   subprocess.run(["bash", "-c", step["run"]], check=True)
           PY
           # A desktop app has no use for the "App Install" link
           echo '<style>[data-klynzo-app-install]{display:none!important}</style>' >> web/index.html
           cp -R web/. desktop/renderer/
+          python3 scripts/klynzo_svg_icons.py desktop/renderer/index.html desktop/renderer/seller.html
           python3 scripts/online_only_guard.py desktop/renderer/index.html desktop/renderer/seller.html --sw desktop/renderer/sw.js
           grep -q 'id="klynzo-ai-widget"' desktop/renderer/index.html
           grep -q 'id="klynzo-sf-ai-pro"' desktop/renderer/index.html
           grep -q 'id="klynzo-sf-b2b-bridge"' desktop/renderer/index.html
           grep -q 'id="klynzo-editorial-luxury-ui"' desktop/renderer/index.html
+          grep -q 'id="klynzo-svg-icons"' desktop/renderer/index.html
           grep -q 'id="klynzo-online-only-guard"' desktop/renderer/index.html
           grep -q 'id="klynzo-online-only-guard"' desktop/renderer/seller.html
           ! grep -q 'caches.match' desktop/renderer/sw.js
@@ -86,6 +118,15 @@ jobs:
           grep -q 'id="klynzo-erp-suite-modules"' desktop/renderer/seller.html
           grep -q 'id="klynzo-erp-ai-pro"' desktop/renderer/seller.html
           grep -q 'id="klynzo-erp-b2b-control"' desktop/renderer/seller.html
+          grep -q 'id="klynzo-pos-scanner"' desktop/renderer/seller.html
+          grep -q 'id="klynzo-erp-admin-control"' desktop/renderer/seller.html
+          grep -q 'id="klynzo-erp-google-auth"' desktop/renderer/seller.html
+          grep -q 'id="klynzo-erp-devices-hub"' desktop/renderer/seller.html
+          grep -q 'id="klynzo-erp-profile"' desktop/renderer/seller.html
+          grep -q 'id="klynzo-erp-sales-v2"' desktop/renderer/seller.html
+          grep -q 'id="klynzo-erp-hrm-v2"' desktop/renderer/seller.html
+          grep -q 'id="klynzo-erp-settings-v2"' desktop/renderer/seller.html
+          grep -q 'id="klynzo-svg-icons"' desktop/renderer/seller.html
           ! grep -q 'id="klynzo-business-ai-widget"' desktop/renderer/index.html
       - uses: actions/upload-artifact@v4
         with:

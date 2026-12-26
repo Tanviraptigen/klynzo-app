@@ -71,7 +71,7 @@ bridge_block = r"""<style id="klynzo-sf-b2b-bridge-style">
     }
   } catch (e) {}
 
-  const erpHref = location.hostname.endsWith('.pages.dev') ? 'https://erp.klynzo.pages.dev' : '/erp';
+  const erpHref = (location.hostname === '127.0.0.1') ? '/erp' : 'https://erp.klynzo.pages.dev';
 
   const bar = document.createElement('div');
   bar.id = 'kzB2bAnnBar';
@@ -213,9 +213,26 @@ bridge_block = r"""<style id="klynzo-sf-b2b-bridge-style">
     });
     sb.auth.getSession().then(({ data }) => { if (data?.session) logB2bLogin(data.session); });
   };
+  const rewriteCrossLinks = () => {
+    if (location.hostname === '127.0.0.1') return;
+    document.querySelectorAll('a[href]').forEach(a => {
+      const h = (a.getAttribute('href') || '').trim();
+      if (/^(?:\.?\/)?(?:seller\.html|erp\.html|erp)$/.test(h)) {
+        a.setAttribute('href', 'https://erp.klynzo.pages.dev');
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+      } else if (/^(?:\.?\/)?(?:downloads\.html|downloads)$/.test(h)) {
+        a.setAttribute('href', 'https://klynzo.pages.dev/downloads');
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
+      }
+    });
+  };
+
   hookB2bSb();
   enhanceB2bLoginCard();
-  new MutationObserver(enhanceB2bLoginCard).observe(document.documentElement, { childList: true, subtree: true });
+  rewriteCrossLinks();
+  new MutationObserver(() => { enhanceB2bLoginCard(); rewriteCrossLinks(); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 """

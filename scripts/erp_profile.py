@@ -195,7 +195,7 @@ body.kz-os-dark .kz-pf-linkbtn{color:#60a5fa}
     { id: 'INV-1794911000575',       date: '17 Nov 2026', modules: 'Notes',                              method: 'Mobile', ref: 'DISC-10', amount: 0,   status: 'Paid' },
     { id: 'INV-1794857805994',       date: '17 Nov 2026', modules: 'Sales & POS',                        method: 'Mobile', ref: 'BK-4120', amount: 350, status: 'Paid' },
     { id: 'INV-1791563372174',       date: '09 Oct 2026', modules: 'Accounting',                         method: 'Mobile', ref: 'BK-2219', amount: 200, status: 'Paid' },
-    { id: 'INV-1791187796769',       date: '05 Oct 2026', modules: 'Purchase',                           method: 'Offline',ref: 'CASH-01', amount: 200, status: 'Paid' },
+    { id: 'INV-1791187796769',       date: '05 Oct 2026', modules: 'Purchase',                           method: 'Bank',  ref: 'BANK-01', amount: 200, status: 'Paid' },
   ];
 
   const loadMods = () => {

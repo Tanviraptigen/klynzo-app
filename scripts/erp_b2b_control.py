@@ -10,7 +10,7 @@ p = Path(sys.argv[1])
 html = p.read_text(encoding="utf-8")
 
 # Ensure standalone ERP PWA manifest + clean /erp brand link + b2b.klynzo.pages.dev storefront link
-html = html.replace('href="/seller.html"', 'href="/erp"')
+html = html.replace('href="/seller.html"', 'href="https://erp.klynzo.pages.dev"')
 html = html.replace('href="/">Open storefront', 'href="https://b2b.klynzo.pages.dev" target="_blank" rel="noopener">Open B2B Market')
 if 'href="/erp-manifest.json"' not in html and 'href="erp-manifest.json"' not in html and "</head>" in html:
     html = html.replace(

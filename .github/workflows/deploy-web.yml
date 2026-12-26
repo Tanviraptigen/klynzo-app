@@ -510,7 +510,8 @@ jobs:
           <script id="klynzo-business-ai-widget">
           (() => {
             const endpoint='https://qratwfobqkbdwkyvbxol.supabase.co/functions/v1/klynzo-business-ai';
-            const storeKey='sb-qratwfobqkbdwkyvbxol-auth-token';
+            const storeKey='klynzo-erp-auth-v1';
+            const legacyKey='sb-qratwfobqkbdwkyvbxol-auth-token';
             const $=id=>document.getElementById(id);
             const launch=$('klynzo-business-ai-launch'),backdrop=$('klynzo-business-ai-backdrop'),panel=$('klynzo-business-ai-panel');
             const kpis=$('klynzo-bai-kpis'),updated=$('klynzo-bai-updated'),chat=$('klynzo-bai-chat'),chips=$('klynzo-bai-chips');
@@ -519,7 +520,7 @@ jobs:
             let activeSession=null,busy=false,loadedOnce=false;
             const taka=n=>'৳'+Number(n||0).toLocaleString('en-BD');
             const isAdmin=s=>Boolean(s&&s.access_token&&s.user?.app_metadata?.role==='admin');
-            const readLocalSession=()=>{try{return JSON.parse(localStorage.getItem(storeKey)||'null')}catch(e){return null}};
+            const readLocalSession=()=>{try{return JSON.parse(localStorage.getItem(storeKey)||localStorage.getItem(legacyKey)||'null')}catch(e){return null}};
             const make=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x};
             const KPI_DEFS=[
               ['Orders (7d)','c-blue',m=>Number(m.orders?.last_7_days??0).toLocaleString('en-BD')],

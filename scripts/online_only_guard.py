@@ -124,7 +124,10 @@ ONLINE_ONLY_SCRIPT = r"""<script id="klynzo-online-only-guard">
 
   const schedulePoll = () => {
     if (pollTimer) clearInterval(pollTimer);
-    pollTimer = setInterval(() => checkOnline(false), locked ? 5000 : 15000);
+    pollTimer = setInterval(() => {
+      if (document.hidden && !locked) return;
+      checkOnline(false);
+    }, locked ? 5000 : 15000);
   };
 
   const setStatus = (text, isChecking) => {
@@ -204,8 +207,8 @@ ONLINE_ONLY_SCRIPT = r"""<script id="klynzo-online-only-guard">
       try {
         const ts = Date.now();
         if (isBundled) {
-          await fetch('https://klynzo.pages.dev/portal-assets/macbook-pro-erp.jpg?kz_ping=' + ts, {
-            method: 'GET',
+          await fetch('https://klynzo.pages.dev/portal.css?kz_ping=' + ts, {
+            method: 'HEAD',
             mode: 'no-cors',
             cache: 'no-store',
             signal: controller ? controller.signal : undefined,

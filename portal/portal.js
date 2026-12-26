@@ -59,7 +59,7 @@
               <div class="kz-logo" data-view="home"><span class="kz-logo-mark">K</span><span>Klynzo</span></div>
               <h3 style="margin:0;font-size:20px;line-height:1.25">${t('এমন একটি ইআরপি চান, যা আপনার ব্যবসা চালাবে?', 'Want an ERP that actually runs your business?')}</h3>
               <p style="margin:0;font-size:13.5px;color:var(--muted)">${t('ব্যবসা চালানোর ইআরপি, বি২বি মার্কেটপ্লেস, এআই কোপাইলট আর হার্ডওয়্যার ইন্টিগ্রেশন — সব এক প্ল্যাটফর্মে।', 'Enterprise ERP, B2B Marketplace, Autonomous AI Copilot, and POS hardware integration in one ecosystem.')}</p>
-              <div><a class="kz-btn pri" style="height:40px;font-size:13.5px" href="/erp">${t('লাইভ অ্যাপ দেখুন', 'Open Live ERP')}</a></div>
+              <div><a class="kz-btn pri" style="height:40px;font-size:13.5px" href="https://erp.klynzo.pages.dev">${t('লাইভ অ্যাপ দেখুন', 'Open Live ERP')}</a></div>
             </div>
             <div class="kz-foot-col">
               <h4>${t('প্রোডাক্ট', 'Products')}</h4>
@@ -72,8 +72,8 @@
             </div>
             <div class="kz-foot-col">
               <h4>${t('অ্যাপস ও কোম্পানি', 'Apps & Company')}</h4>
-              <a href="/erp">${t('ওয়েব ইআরপি (/erp)', 'Web ERP (/erp)')}</a>
-              <a href="/b2b">${t('লাইভ বি২বি মার্কেট (/b2b)', 'Live B2B Market (/b2b)')}</a>
+              <a href="https://erp.klynzo.pages.dev">${t('ওয়েব ইআরপি (erp.klynzo.pages.dev)', 'Web ERP (erp.klynzo.pages.dev)')}</a>
+              <a href="https://b2b.klynzo.pages.dev">${t('লাইভ বি২বি মার্কেট (b2b.klynzo.pages.dev)', 'Live B2B Market (b2b.klynzo.pages.dev)')}</a>
               <a href="/downloads">${t('অ্যাপ ডাউনলোড (ERP ও B2B)', 'Download Apps (ERP & B2B)')}</a>
               <button type="button" data-view="careers">${t('ক্যারিয়ার', 'Careers')}</button>
             </div>
@@ -124,8 +124,8 @@
       <div class="kz-mega-foot">
         <span>📖 ${t('মোট ২২টি ইন্টিগ্রেটেড ERP মডিউল + লাইভ বি২বি মার্কেট', '22 Integrated ERP Modules + Live B2B Marketplace')}</span>
         <div style="display:flex;gap:16px">
-          <a href="/erp" style="color:var(--brand)">${t('লাইভ ERP খুলুন ↗', 'Open Live ERP ↗')}</a>
-          <a href="/b2b" style="color:var(--emerald)">${t('বি২বি মার্কেট খুলুন ↗', 'Open B2B Market ↗')}</a>
+          <a href="https://erp.klynzo.pages.dev" style="color:var(--brand)">${t('লাইভ ERP খুলুন ↗', 'Open Live ERP ↗')}</a>
+          <a href="https://b2b.klynzo.pages.dev" style="color:var(--emerald)">${t('বি২বি মার্কেট খুলুন ↗', 'Open B2B Market ↗')}</a>
         </div>
       </div>`;
   };
@@ -167,7 +167,7 @@
         </div>
         <div style="padding:16px;border-radius:16px;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between">
           <div><b style="font-size:14px">Sale 1 · Walk-in Customer</b><div style="margin-top:10px;font-size:13px;display:grid;gap:6px"><div style="display:flex;justify-content:space-between"><span>1 × 58mm Printer</span><b>৳2,800</b></div><div style="display:flex;justify-content:space-between"><span>2 × Thermal Rolls</span><b>৳700</b></div></div></div>
-          <div style="border-top:1px dashed var(--line);padding-top:12px"><div style="display:flex;justify-content:space-between;font-size:18px;font-weight:900;color:var(--brand)"><span>Total</span><span>৳3,500</span></div><a href="/erp" class="kz-btn pri" style="width:100%;height:38px;margin-top:10px;font-size:13px">Open Live POS →</a></div>
+          <div style="border-top:1px dashed var(--line);padding-top:12px"><div style="display:flex;justify-content:space-between;font-size:18px;font-weight:900;color:var(--brand)"><span>Total</span><span>৳3,500</span></div><a href="https://erp.klynzo.pages.dev" class="kz-btn pri" style="width:100%;height:38px;margin-top:10px;font-size:13px">Open Live POS →</a></div>
         </div>
       </div>`
     },
@@ -181,7 +181,7 @@
     {
       lbl: ['অনলাইন লিস্টিং', 'B2B Listing'], ico: '🛍',
       html: `<div class="kz-win-2col">
-        <div style="padding:16px;border-radius:16px;border:1px solid var(--line)"><b>ERP → B2B Market Live Sync</b><p style="font-size:13px;color:var(--muted)">Control banners, wholesale pricing tiers, MOQ, dealer KYC, and bulk RFQs directly from Klynzo ERP.</p><a href="/b2b" class="kz-btn pri" style="height:36px;font-size:12.5px">Open B2B Market ↗</a></div>
+        <div style="padding:16px;border-radius:16px;border:1px solid var(--line)"><b>ERP → B2B Market Live Sync</b><p style="font-size:13px;color:var(--muted)">Control banners, wholesale pricing tiers, MOQ, dealer KYC, and bulk RFQs directly from Klynzo ERP.</p><a href="https://b2b.klynzo.pages.dev" class="kz-btn pri" style="height:36px;font-size:12.5px">Open B2B Market ↗</a></div>
         <div style="padding:16px;border-radius:16px;border:1px solid var(--line);display:grid;gap:8px"><div style="display:flex;justify-content:space-between"><b>Apex Retail Chain</b><span style="color:#10b981;font-weight:800">Platinum · ৳5L Credit</span></div><div style="display:flex;justify-content:space-between"><b>RFQ-2026-01 (30 pcs)</b><span style="color:var(--brand);font-weight:800">৳70,500</span></div><div style="display:flex;justify-content:space-between"><b>Store Stock Sync</b><span style="color:#10b981;font-weight:800">100% Live ✓</span></div></div>
       </div>`
     },
@@ -209,15 +209,44 @@
   const FAQS = [
     ['দাম কীভাবে ঠিক হয়?', 'How does pricing work?', 'আপনি শুধু যে মডিউল ব্যবহার করবেন, তার জন্যই পেমেন্ট করবেন। বেশিরভাগ কোর ও প্রোডাক্টিভিটি মডিউল একদম ফ্রি — আর পেইড মডিউল মাত্র ৳২০০ থেকে শুরু।', 'You only pay for the paid modules you activate. Most core & productivity modules are completely free, and paid modules start at just ৳200/month.'],
     ['টাকা ছাড়া কিছু পাওয়া যায়?', 'Is there a free plan?', 'হ্যাঁ! ড্যাশবোর্ড, ক্রয়, ক্যালকুলেটর, এক্সেল, নোট, টিম চ্যাট, সাপোর্ট, মার্কেটিং ও শিপমেন্ট সম্পূর্ণ ফ্রি — এছাড়া প্রথম পেইড মডিউলে ৬ মাস ১০০% ফ্রি ওয়েলকাম অফার!', 'Yes! Dashboard, Purchase, Excel, Notes, Team Chat, Support, Marketing & Shipment are free forever — plus a 6-month 100% free welcome offer on your first paid module.'],
-    ['বি২বি মার্কেট আর ইআরপি কি আলাদা অ্যাপ?', 'Are B2B Market and ERP separate apps?', 'হ্যাঁ! Klynzo B2B Market (/b2b) এবং Klynzo ERP (/erp) দুটির জন্য আলাদা Android APK ও Desktop অ্যাপ আছে — আর ERP থেকেই আপনি লাইভ বি২বি মার্কেট নিয়ন্ত্রণ করতে পারবেন।', 'Yes! Klynzo B2B Market (/b2b) and Klynzo ERP (/erp) each have their own separate Android & Desktop apps, while ERP controls the B2B marketplace live.'],
+    ['বি২বি মার্কেট আর ইআরপি কি আলাদা অ্যাপ?', 'Are B2B Market and ERP separate apps?', 'হ্যাঁ! Klynzo B2B Market (b2b.klynzo.pages.dev) এবং Klynzo ERP (erp.klynzo.pages.dev) দুটির জন্য আলাদা Android APK ও Desktop অ্যাপ আছে — আর ERP থেকেই আপনি লাইভ বি২বি মার্কেট নিয়ন্ত্রণ করতে পারবেন।', 'Yes! Klynzo B2B Market (b2b.klynzo.pages.dev) and Klynzo ERP (erp.klynzo.pages.dev) each have their own separate Android & Desktop apps, while ERP controls the B2B marketplace live.'],
     ['কীভাবে পেমেন্ট করব?', 'How can I pay?', 'bKash, Nagad, ব্যাংক ট্রান্সফার বা কার্ড — বাংলাদেশের যেকোনো পেমেন্ট মাধ্যম সাপোর্ট করে।', 'We support bKash, Nagad, bank transfer, and debit/credit cards across Bangladesh.'],
     ['ইন্টারনেট ছাড়া চলে?', 'Does it work offline?', 'না, Klynzo সম্পূর্ণ অনলাইন ক্লাউড সিস্টেম। সব POS বিল, স্টক, ERP ও B2B ডেটা রিয়েল-টাইমে সুরক্ষিতভাবে ক্লাউডে সিঙ্ক হয় — ইন্টারনেট সংযোগ আবশ্যক।', 'No, Klynzo is 100% online cloud-only. Every POS sale, stock update, ERP record, and B2B order syncs in real time with mandatory internet connectivity.'],
-    ['কোন কোন ডিভাইসে ব্যবহার করা যায়?', 'Which devices are supported?', 'ওয়েব ব্রাউজার (/erp ও /b2b), Windows (.exe), macOS (.dmg), Linux (.AppImage), Android APK এবং iPhone/iPad PWA — সব ডিভাইসে চলে।', 'Web browser, Windows, macOS, Linux, Android APK, and iPhone/iPad PWA are all supported.'],
+    ['কোন কোন ডিভাইসে ব্যবহার করা যায়?', 'Which devices are supported?', 'ওয়েব ব্রাউজার (erp.klynzo.pages.dev ও b2b.klynzo.pages.dev), Windows (.exe), macOS (.dmg), Linux (.AppImage), Android APK এবং iPhone/iPad PWA — সব ডিভাইসে চলে।', 'Web browser, Windows, macOS, Linux, Android APK, and iPhone/iPad PWA are all supported.'],
     ['একাধিক শাখা চালানো যায়?', 'Can I manage multiple branches?', 'হ্যাঁ! স্টোর মডিউল থেকে একাধিক আউটলেট, শাখাভিত্তিক স্টক ট্রান্সফার এবং প্রতি শাখার সেলস রিপোর্ট দেখা যায়।', 'Yes! Manage unlimited branches, inter-branch stock transfers, and per-branch performance from the Store module.'],
   ];
 
-  const renderHome = () => {
+  const renderHeroCard = () => {
     const sl = HERO_SLIDES[heroIdx];
+    return `
+          <div class="kz-car-card">
+            <div class="kz-car-stage">
+              <div style="text-align:left;max-width:390px;display:grid;gap:10px">
+                <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.15);font-size:11px;font-weight:800;width:fit-content">✦ ${sl.badge}</span>
+                <h3 style="margin:0;font-size:28px;line-height:1.15">${sl.title}</h3>
+                <p style="margin:0;opacity:.85;font-size:14px">${sl.sub}</p>
+                <div style="display:inline-flex;align-items:center;gap:10px;margin-top:8px">
+                  <span style="padding:7px 14px;border-radius:12px;background:rgba(16,185,129,.22);border:1px solid rgba(52,211,153,.4);color:#6ee7b7;font-weight:800;font-size:13px">${sl.metric}</span>
+                  <a href="https://erp.klynzo.pages.dev" style="color:#fff;font-size:13px;font-weight:700;text-decoration:underline">${t('লাইভ দেখুন →', 'Launch →')}</a>
+                </div>
+              </div>
+            </div>
+            <div class="kz-car-foot">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t(sl.caption[0], sl.caption[1])}</span>
+              <div style="display:flex;align-items:center;gap:10px">
+                <div class="kz-car-dots">${HERO_SLIDES.map((_,i) => `<button type="button" class="kz-car-dot${i===heroIdx?' active':''}" data-hdot="${i}"></button>`).join('')}</div>
+                <div class="kz-car-nav"><button type="button" id="kzHeroPrev">‹</button><button type="button" id="kzHeroNext">›</button></div>
+              </div>
+            </div>
+          </div>`;
+  };
+
+  const updateHeroCard = () => {
+    const cur = document.querySelector('.kz-car-card');
+    if (cur) cur.outerHTML = renderHeroCard();
+  };
+
+  const renderHome = () => {
     const orb = ORBIT_ITEMS[orbitIdx];
     const pv = PREV_VIEWS[prevTab];
     const cloudMods = [
@@ -232,31 +261,12 @@
           <div>
             <h1>${t('আপনার<br>ব্যবসাকে<br><span class="hl">Klynzo</span>-<br>এ যুক্ত করুন!', 'Connect your<br>business to<br><span class="hl">Klynzo</span><br>today!')}</h1>
             <div class="kz-hero-acts">
-              <a class="kz-btn pri" href="/erp">${t('লাইভ অ্যাপ দেখুন →', 'Open Live ERP →')}</a>
+              <a class="kz-btn pri" href="https://erp.klynzo.pages.dev">${t('লাইভ অ্যাপ দেখুন →', 'Open Live ERP →')}</a>
               <a class="kz-btn outline" href="/downloads">↓ ${t('ডাউনলোড', 'Download')}</a>
-              <a class="kz-btn" href="/b2b">🛍 ${t('বি২বি মার্কেট', 'B2B Market')}</a>
+              <a class="kz-btn" href="https://b2b.klynzo.pages.dev">🛍 ${t('বি২বি মার্কেট', 'B2B Market')}</a>
             </div>
           </div>
-          <div class="kz-car-card">
-            <div class="kz-car-stage">
-              <div style="text-align:left;max-width:390px;display:grid;gap:10px">
-                <span style="display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.15);font-size:11px;font-weight:800;width:fit-content">✦ ${sl.badge}</span>
-                <h3 style="margin:0;font-size:28px;line-height:1.15">${sl.title}</h3>
-                <p style="margin:0;opacity:.85;font-size:14px">${sl.sub}</p>
-                <div style="display:inline-flex;align-items:center;gap:10px;margin-top:8px">
-                  <span style="padding:7px 14px;border-radius:12px;background:rgba(16,185,129,.22);border:1px solid rgba(52,211,153,.4);color:#6ee7b7;font-weight:800;font-size:13px">${sl.metric}</span>
-                  <a href="/erp" style="color:#fff;font-size:13px;font-weight:700;text-decoration:underline">${t('লাইভ দেখুন →', 'Launch →')}</a>
-                </div>
-              </div>
-            </div>
-            <div class="kz-car-foot">
-              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t(sl.caption[0], sl.caption[1])}</span>
-              <div style="display:flex;align-items:center;gap:10px">
-                <div class="kz-car-dots">${HERO_SLIDES.map((_,i) => `<button type="button" class="kz-car-dot${i===heroIdx?' active':''}" data-hdot="${i}"></button>`).join('')}</div>
-                <div class="kz-car-nav"><button type="button" id="kzHeroPrev">‹</button><button type="button" id="kzHeroNext">›</button></div>
-              </div>
-            </div>
-          </div>
+          ${renderHeroCard()}
         </div>
       </section>
 
@@ -266,7 +276,7 @@
           <div>
             <div class="kz-free-big">${t('ফ্রি', 'FREE')}</div>
             <h2 style="font-size:clamp(24px,3.2vw,34px);line-height:1.25;margin:0 0 22px">${t('Klynzo ইআরপিতে ফ্রিতে আপনার ব্যবসা চালানো শুরু করুন।', 'Start running your business for free on Klynzo ERP.')}</h2>
-            <a class="kz-btn pri" href="/erp">${t('ফ্রিতে শুরু করুন →', 'Start Free →')}</a>
+            <a class="kz-btn pri" href="https://erp.klynzo.pages.dev">${t('ফ্রিতে শুরু করুন →', 'Start Free →')}</a>
           </div>
           <figure class="kz-hw-hero">
             <img src="portal-assets/macbook-pro-erp.jpg" alt="Original MacBook Pro running Klynzo Enterprise ERP" loading="eager">
@@ -342,7 +352,7 @@
             <div class="kz-win-bar">
               <div class="kz-dots"><i style="background:#ef4444"></i><i style="background:#f59e0b"></i><i style="background:#10b981"></i></div>
               <div class="kz-url-pill">klynzo.pages.dev/erp</div>
-              <a href="/erp" style="font-size:12px;font-weight:800;color:var(--brand)">Open Live ↗</a>
+              <a href="https://erp.klynzo.pages.dev" style="font-size:12px;font-weight:800;color:var(--brand)">Open Live ↗</a>
             </div>
             <div class="kz-win-body">${pv.html}</div>
           </div>
@@ -406,7 +416,7 @@
             <p>${t('আজ যা দরকার তা দিয়ে শুরু করুন, ব্যবসা বাড়লে আরও যোগ করুন। সবগুলো একই ডেটা ব্যবহার করে।', 'Start with what you need today and add modules as you grow.')}</p>
           </div>
           <div class="kz-cloud6">
-            ${cloudMods.map(([nm,c,ic]) => `<a href="/erp" style="display:grid;gap:8px;justify-items:center;padding:14px 8px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-sm)"><div class="kz-sq-ico" style="width:58px;height:58px;border-radius:16px;background:${c}">${ic}</div><span style="font-size:12.5px;font-weight:700;color:var(--muted)">${nm}</span></a>`).join('')}
+            ${cloudMods.map(([nm,c,ic]) => `<a href="https://erp.klynzo.pages.dev" style="display:grid;gap:8px;justify-items:center;padding:14px 8px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-sm)"><div class="kz-sq-ico" style="width:58px;height:58px;border-radius:16px;background:${c}">${ic}</div><span style="font-size:12.5px;font-weight:700;color:var(--muted)">${nm}</span></a>`).join('')}
           </div>
         </div>
       </section>
@@ -420,7 +430,7 @@
             <div style="display:grid;gap:8px">
               ${[['📦',t('অর্ডার এলেই স্টক নিজে থেকে কমে যায়','Stock deducts automatically on every order')],['📋',t('অনলাইন অর্ডার অন্য অর্ডারের সাথেই দেখা যায়','Online & POS orders stay in one unified queue')],['👥',t('অফিস ও দোকানের জন্য একটাই লগইন','One login for office, warehouse & shop')],['🏪',t('যেখানেই বিক্রি করুন, কী কমে আসছে দেখুন','Instant low-stock radar across all channels')]].map(([ic,tx]) => `<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-weight:700;font-size:14px"><span>${ic}</span><span>${tx}</span></div>`).join('')}
             </div>
-            <div><a class="kz-btn pri" href="/b2b">${t('মার্কেটপ্লেস দেখুন ↗', 'Visit B2B Market ↗')}</a></div>
+            <div><a class="kz-btn pri" href="https://b2b.klynzo.pages.dev">${t('মার্কেটপ্লেস দেখুন ↗', 'Visit B2B Market ↗')}</a></div>
           </div>
           <div style="display:grid;gap:14px">
             <div class="kz-card">
@@ -446,11 +456,11 @@
         <div class="kz-wrap" style="margin-top:58px">
           <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:24px">
             <div><h2 style="font-size:clamp(26px,3.6vw,38px);margin:0 0 8px">${t('আপনার পণ্য লিস্ট করুন বা সরাসরি সোর্স করুন', 'List your products or source wholesale')}</h2><p style="margin:0;color:var(--muted)">${t('Klynzo বি২বি প্ল্যাটফর্মে অন্য ব্যবসার কাছে বিক্রি করুন, অথবা সরাসরি পাইকারি কিনুন। দাম আর স্টক লাইভ।', 'Sell wholesale on Klynzo B2B or source directly from verified suppliers.')}</p></div>
-            <a class="kz-btn outline" href="/b2b">${t('বি২বি মার্কেট খুলুন ↗', 'Open B2B Market ↗')}</a>
+            <a class="kz-btn outline" href="https://b2b.klynzo.pages.dev">${t('বি২বি মার্কেট খুলুন ↗', 'Open B2B Market ↗')}</a>
           </div>
           <div class="kz-grid4">
             ${[['-17%','👆','Klynzo FingerPrint 507','৳2,900','৳3,500','সাশ্রয় ৳600'],['B2B','🖨','80mm Desktop Thermal Printer','৳3,800','','২টি অপশন'],['-13%','🧾','58mm Mini Portable Printer','৳2,800','৳3,200','সাশ্রয় ৳400'],['HOT','🧻','10 pcs Thermal Paper Roll','৳350','','স্টকে আছে']].map(([b,ic,nm,pr,old,sv]) => `
-              <a href="/b2b" class="kz-prod-card">
+              <a href="https://b2b.klynzo.pages.dev" class="kz-prod-card">
                 <div class="kz-prod-img"><span class="kz-disc">${b}</span><span>${ic}</span></div>
                 <div class="kz-prod-body"><b style="font-size:15px">${nm}</b><div style="display:flex;align-items:baseline;gap:8px"><b style="font-size:17px">${pr}</b>${old?`<small style="text-decoration:line-through;color:var(--subtle)">${old}</small>`:''}</div><div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:#059669;font-weight:700">স্টকে আছে</span><span style="color:#dc2626;font-weight:700">${sv}</span></div></div>
               </a>`).join('')}
@@ -490,7 +500,7 @@
             <h2 style="font-size:clamp(32px,4.4vw,48px);line-height:1.1;margin:0">${t('আপনার ব্যবসার নিয়ন্ত্রণ নিতে প্রস্তুত?', 'Ready to take control of your business?')}</h2>
             <p style="font-size:17px;color:var(--muted);margin:0">${t('আরও স্মার্টভাবে চালান। আরও দ্রুত বাড়ুন। <b style="color:var(--brand)">সবকিছু সামলান Klynzo দিয়ে।</b>', 'Run smarter. Grow faster. <b style="color:var(--brand)">Manage everything with Klynzo.</b>')}</p>
             <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">
-              <a class="kz-btn pri" href="/erp">${t('ফ্রি ট্রায়াল শুরু করুন →', 'Start Free Trial →')}</a>
+              <a class="kz-btn pri" href="https://erp.klynzo.pages.dev">${t('ফ্রি ট্রায়াল শুরু করুন →', 'Start Free Trial →')}</a>
               <button type="button" class="kz-btn outline" id="kzDemoBtn">${t('ফ্রি ডেমো বুক করুন', 'Book Free Demo')}</button>
             </div>
             <div style="font-size:13.5px;color:var(--muted);display:grid;gap:6px;margin-top:6px">
@@ -555,7 +565,7 @@
             <h1>${t('অপারেটিং সিস্টেম <span class="hl">আধুনিক ব্যবসার জন্য</span>', 'Operating System <span class="hl">for Modern Business</span>')}</h1>
             <p style="font-size:16px;color:var(--muted);margin:0 0 22px">${t('এইচআর, বিক্রয়, পিওএস, বি২বি মার্কেট কন্ট্রোল, স্টক ও হিসাব — এক উইন্ডোতে রিয়েল-টাইমে সিঙ্ক করা।', 'HR, Sales, Multi-Tab POS, B2B Control, Inventory & Accounting — synced live in one glass OS.')}</p>
             <div style="display:flex;gap:12px;flex-wrap:wrap">
-              <a class="kz-btn pri" href="/erp">${t('লাইভ ERP দেখুন ↗', 'Launch Live ERP ↗')}</a>
+              <a class="kz-btn pri" href="https://erp.klynzo.pages.dev">${t('লাইভ ERP দেখুন ↗', 'Launch Live ERP ↗')}</a>
               <a class="kz-btn outline" href="/downloads">↓ ${t('ডাউনলোড করুন', 'Download for')} ${erpPlat}</a>
             </div>
             <div style="display:inline-flex;gap:4px;padding:4px;border-radius:12px;border:1px solid var(--line);background:var(--surface);margin-top:16px;flex-wrap:wrap">
@@ -577,7 +587,7 @@
               <div style="text-align:center;margin-bottom:26px"><h3 style="font-size:28px;margin:0 0 6px">${title}</h3><p style="margin:0;color:var(--muted)">${sub}</p></div>
               <div class="kz-mod6">${mods.map(([c, ic, nm, ds]) => `
                 <div class="kz-mod-card"><div class="kz-sq-ico" style="background:${c}">${ic}</div><h3>${nm}</h3><p>${ds}</p>
-                  <div style="display:flex;gap:8px;margin-top:8px"><a class="kz-btn pri" style="height:36px;padding:0 15px;font-size:12.5px" href="/erp">↓ ${t('চালু করুন', 'Open')}</a><button type="button" class="kz-btn" style="height:36px;padding:0 14px;font-size:12.5px" data-view="pricing">${t('মূল্য ›', 'Pricing ›')}</button></div>
+                  <div style="display:flex;gap:8px;margin-top:8px"><a class="kz-btn pri" style="height:36px;padding:0 15px;font-size:12.5px" href="https://erp.klynzo.pages.dev">↓ ${t('চালু করুন', 'Open')}</a><button type="button" class="kz-btn" style="height:36px;padding:0 14px;font-size:12.5px" data-view="pricing">${t('মূল্য ›', 'Pricing ›')}</button></div>
                 </div>`).join('')}</div>
             </div>`).join('')}
 
@@ -602,8 +612,8 @@
             ${[['🔄',t('স্টোরের সাথে সিঙ্ক','Synced to Store')],['🏷',t('পাইকারি দাম ও MOQ','Wholesale & MOQ')],['⚡',t('অর্ডার আপনার ইআরপিতে','Orders in Your ERP')]].map(([ic,tx]) => `<span style="padding:7px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13px;font-weight:750">${ic} ${tx}</span>`).join('')}
           </div>
           <div class="kz-hero-acts">
-            <a class="kz-btn pri" href="/erp">${t('আপনার স্টোর যুক্ত করুন →', 'Connect from ERP →')}</a>
-            <a class="kz-btn outline" href="/b2b">${t('মার্কেট খুলুন ↗', 'Open Live B2B Market ↗')}</a>
+            <a class="kz-btn pri" href="https://erp.klynzo.pages.dev">${t('আপনার স্টোর যুক্ত করুন →', 'Connect from ERP →')}</a>
+            <a class="kz-btn outline" href="https://b2b.klynzo.pages.dev">${t('মার্কেট খুলুন ↗', 'Open Live B2B Market ↗')}</a>
           </div>
         </div>
         <div class="kz-win">
@@ -614,7 +624,7 @@
               <div style="padding:12px;border-radius:12px;background:var(--surface-2)"><b>Wholesale Pricing</b><div style="font-size:12px;color:var(--subtle)">Custom dealer price &amp; MOQ per SKU</div></div>
               <div style="padding:12px;border-radius:12px;background:var(--surface-2)"><b>Shopping AI Pro</b><div style="font-size:12px;color:var(--subtle)">Budget finder, Visual Match &amp; 6 Voices</div></div>
             </div>
-            <a href="/b2b" class="kz-btn pri" style="width:100%">${t('লাইভ বি২বি মার্কেটে প্রবেশ করুন ↗', 'Enter Live B2B Market ↗')}</a>
+            <a href="https://b2b.klynzo.pages.dev" class="kz-btn pri" style="width:100%">${t('লাইভ বি২বি মার্কেটে প্রবেশ করুন ↗', 'Enter Live B2B Market ↗')}</a>
           </div>
         </div>
       </div>
@@ -634,7 +644,7 @@
             <p style="margin:0 0 22px;opacity:.9;font-size:15.5px">${t('ফোন থেকেই পাইকারি পণ্য দেখুন, অর্ডার দিন আর ট্র্যাক করুন। আলাদা Android ও Desktop অ্যাপ।', 'Browse wholesale catalogs, request quotes & track deliveries on Android & Desktop.')}</p>
             <div style="display:flex;gap:12px;flex-wrap:wrap">
               <a class="kz-btn" style="background:#fff;color:#0b6bcb;border:0" href="/downloads">↓ ${t('ডাউনলোড করুন Android', 'Download Android APK')}</a>
-              <a class="kz-btn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.35)" href="/b2b">${t('ওয়েবে ব্যবহার করুন ↗', 'Open on Web ↗')}</a>
+              <a class="kz-btn" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.35)" href="https://b2b.klynzo.pages.dev">${t('ওয়েবে ব্যবহার করুন ↗', 'Open on Web ↗')}</a>
             </div>
           </div>
           <div style="text-align:center;font-size:84px">📱</div>
@@ -671,8 +681,8 @@
               ${[['🔊','Speaks with you'],['📝','Creates records'],['✏️','Edits your data'],['📈','Gives CFO forecasts']].map(([ic,lb]) => `<span style="padding:7px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13px;font-weight:750">${ic} ${lb}</span>`).join('')}
             </div>
             <div class="kz-hero-acts">
-              <a class="kz-btn pri" href="/erp">${t('Klynzo AI চালু করুন →', 'Try Klynzo AI Live →')}</a>
-              <a class="kz-btn outline" href="/b2b">${t('শপিং AI দেখুন', 'Try Shopping AI')}</a>
+              <a class="kz-btn pri" href="https://erp.klynzo.pages.dev">${t('Klynzo AI চালু করুন →', 'Try Klynzo AI Live →')}</a>
+              <a class="kz-btn outline" href="https://b2b.klynzo.pages.dev">${t('শপিং AI দেখুন', 'Try Shopping AI')}</a>
             </div>
           </div>
           <div style="text-align:center">
@@ -707,7 +717,7 @@
           <!-- 3 Steps (IMG_4066) -->
           <div class="kz-sec-hd" style="margin-top:64px"><h2>${t('তিন ধাপে প্রস্তুত', 'Ready in three steps')}</h2></div>
           <div class="kz-grid3">
-            ${[['ধাপ ১','Open Klynzo ERP','Sign in on Web (/erp), Desktop, or Android ERP app.'],['ধাপ ২','Tap ✦ Business AI','Choose Copilot, CFO Analyst, Growth Studio, or Live Voice mode.'],['ধাপ ৩','Speak or Type','Ask in Bangla or English — Klynzo AI executes actions live across all 22 modules.']].map(([s,h,d]) => `<div class="kz-card"><span class="kz-eyebrow">${s}</span><h3>${h}</h3><p>${d}</p></div>`).join('')}
+            ${[['ধাপ ১','Open Klynzo ERP','Sign in on Web (erp.klynzo.pages.dev), Desktop, or Android ERP app.'],['ধাপ ২','Tap ✦ Business AI','Choose Copilot, CFO Analyst, Growth Studio, or Live Voice mode.'],['ধাপ ৩','Speak or Type','Ask in Bangla or English — Klynzo AI executes actions live across all 22 modules.']].map(([s,h,d]) => `<div class="kz-card"><span class="kz-eyebrow">${s}</span><h3>${h}</h3><p>${d}</p></div>`).join('')}
           </div>
         </div>
       </section>
@@ -732,7 +742,7 @@
           <p style="font-size:15.5px;color:var(--muted);margin:0 0 20px">${t('পিওএস টার্মিনাল, ফিঙ্গারপ্রিন্ট মেশিন, বারকোড রিডার আর থার্মাল রসিদ প্রিন্টার — লাগিয়ে দিলেই Klynzo-র সাথে সাথে কাজ শুরু করে।', 'POS terminals, fingerprint scanners, barcode readers & thermal receipt printers work out-of-the-box with Klynzo ERP.')}</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px">
             <button type="button" class="kz-btn pri" id="kzHwTalk">${t('ডিভাইস সম্পর্কে জানতে চান →', 'Talk to Hardware Team →')}</button>
-            <a class="kz-btn outline" href="/erp">${t('প্রিন্টার সেটিংস খুলুন', 'Open Printer Manager')}</a>
+            <a class="kz-btn outline" href="https://erp.klynzo.pages.dev">${t('প্রিন্টার সেটিংস খুলুন', 'Open Printer Manager')}</a>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">${['USB','Wi-Fi','Bluetooth','LAN 9100','Serial / RS-232'].map(p => `<span style="padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:12px;font-weight:700">${p}</span>`).join('')}</div>
         </div>
@@ -781,7 +791,7 @@
           <p style="font-size:15.5px;color:var(--muted);margin:0 0 22px">${t('ওয়েব, মোবাইল, ডেস্কটপ, ফার্মওয়্যার আর রোবটিক্স — একটি Klynzo টিমই ডিজাইন করে, তৈরি করে ও চালায়। প্রতি সপ্তাহে ডেমো আর হোস্টিং সাথেই থাকে।', 'Web, mobile, desktop, embedded firmware & robotics — designed, built & hosted by one engineering team.')}</p>
           <div style="display:flex;gap:12px;flex-wrap:wrap">
             <button type="button" class="kz-btn pri" id="kzSolStart">🚀 ${t('প্রজেক্ট শুরু করুন', 'Start a Project')}</button>
-            <a class="kz-btn outline" href="/erp">${t('আমাদের লাইভ ERP দেখুন →', 'See Our Live ERP →')}</a>
+            <a class="kz-btn outline" href="https://erp.klynzo.pages.dev">${t('আমাদের লাইভ ERP দেখুন →', 'See Our Live ERP →')}</a>
           </div>
         </div>
         <div class="kz-sol3">
@@ -842,9 +852,9 @@
 
         <h2 style="font-size:32px;margin:0 0 18px">${t('বান্ডেল', 'Bundles')}</h2>
         <div class="kz-grid3" style="margin-bottom:46px">
-          <div class="kz-card"><h3>Complete Buy Sell</h3><div style="font-size:34px;font-weight:900;color:var(--brand);border-bottom:1px solid var(--line);padding-bottom:12px">${t('ফ্রি', 'Free')}</div><div style="display:grid;gap:7px;font-size:14px;color:var(--muted)"><span>✓ ক্রয় (Purchase)</span><span>✓ বিক্রয় ও পিওএস</span><span>✓ হিসাবরক্ষণ ও P&L</span><span>✓ স্টোর ও ইনভেন্টরি</span></div><a href="/erp" class="kz-btn pri" style="margin-top:12px">${t('ফ্রিতে শুরু করুন →', 'Start Free →')}</a></div>
-          <div class="kz-card"><h3>Corporate Task</h3><div style="font-size:34px;font-weight:900;color:var(--brand);border-bottom:1px solid var(--line);padding-bottom:12px">${t('ফ্রি', 'Free')}</div><div style="display:grid;gap:7px;font-size:14px;color:var(--muted)"><span>✓ HRM ও বায়োমেট্রিক</span><span>✓ টিম চ্যাট</span><span>✓ নোট ও কানবান</span><span>✓ এক্সেল ও ক্যালকুলেটর</span></div><a href="/erp" class="kz-btn pri" style="margin-top:12px">${t('ফ্রিতে শুরু করুন →', 'Start Free →')}</a></div>
-          <div class="kz-card" style="border-color:var(--brand)"><h3>B2B Wholesale Suite</h3><div style="font-size:34px;font-weight:900;color:#059669;border-bottom:1px solid var(--line);padding-bottom:12px">${t('ফ্রি', 'Free')}</div><div style="display:grid;gap:7px;font-size:14px;color:var(--muted)"><span>✓ B2B মার্কেট কন্ট্রোল</span><span>✓ পাইকারি মূল্য ও MOQ</span><span>✓ ডিলার KYC ও বাল্ক RFQ</span><span>✓ Klynzo AI Copilot v2</span></div><a href="/erp" class="kz-btn pri" style="margin-top:12px">${t('চালু করুন →', 'Activate →')}</a></div>
+          <div class="kz-card"><h3>Complete Buy Sell</h3><div style="font-size:34px;font-weight:900;color:var(--brand);border-bottom:1px solid var(--line);padding-bottom:12px">${t('ফ্রি', 'Free')}</div><div style="display:grid;gap:7px;font-size:14px;color:var(--muted)"><span>✓ ক্রয় (Purchase)</span><span>✓ বিক্রয় ও পিওএস</span><span>✓ হিসাবরক্ষণ ও P&L</span><span>✓ স্টোর ও ইনভেন্টরি</span></div><a href="https://erp.klynzo.pages.dev" class="kz-btn pri" style="margin-top:12px">${t('ফ্রিতে শুরু করুন →', 'Start Free →')}</a></div>
+          <div class="kz-card"><h3>Corporate Task</h3><div style="font-size:34px;font-weight:900;color:var(--brand);border-bottom:1px solid var(--line);padding-bottom:12px">${t('ফ্রি', 'Free')}</div><div style="display:grid;gap:7px;font-size:14px;color:var(--muted)"><span>✓ HRM ও বায়োমেট্রিক</span><span>✓ টিম চ্যাট</span><span>✓ নোট ও কানবান</span><span>✓ এক্সেল ও ক্যালকুলেটর</span></div><a href="https://erp.klynzo.pages.dev" class="kz-btn pri" style="margin-top:12px">${t('ফ্রিতে শুরু করুন →', 'Start Free →')}</a></div>
+          <div class="kz-card" style="border-color:var(--brand)"><h3>B2B Wholesale Suite</h3><div style="font-size:34px;font-weight:900;color:#059669;border-bottom:1px solid var(--line);padding-bottom:12px">${t('ফ্রি', 'Free')}</div><div style="display:grid;gap:7px;font-size:14px;color:var(--muted)"><span>✓ B2B মার্কেট কন্ট্রোল</span><span>✓ পাইকারি মূল্য ও MOQ</span><span>✓ ডিলার KYC ও বাল্ক RFQ</span><span>✓ Klynzo AI Copilot v2</span></div><a href="https://erp.klynzo.pages.dev" class="kz-btn pri" style="margin-top:12px">${t('চালু করুন →', 'Activate →')}</a></div>
         </div>
 
         <h2 style="font-size:30px;margin:0 0 16px">${t('মডিউল অনুযায়ী মূল্য', 'Per-Module Pricing')}</h2>
@@ -944,7 +954,7 @@
 
           <div style="margin-top:46px;padding:38px 32px;border-radius:26px;background:linear-gradient(135deg,#07142b,#11254d);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap">
             <div style="max-width:560px"><h2 style="margin:0 0 8px;font-size:clamp(22px,3.2vw,32px)">${t('লোক নিচ্ছেন? Klynzo HR-এ একটি পদ প্রকাশ করুন, সেটি এখানে দেখা যাবে।', 'Hiring? Post a role in Klynzo HR and publish it here.')}</h2><p style="margin:0;opacity:.8;font-size:14px">${t('HRM থেকে সরাসরি চাকরির পোস্ট দিন এবং আবেদনগুলো পরিচালনা করুন।', 'Manage applicants directly inside Klynzo ERP HRM.')}</p></div>
-            <a class="kz-btn pri" href="/erp">${t('চাকরির পোস্ট দিন →', 'Post a Job in ERP →')}</a>
+            <a class="kz-btn pri" href="https://erp.klynzo.pages.dev">${t('চাকরির পোস্ট দিন →', 'Post a Job in ERP →')}</a>
           </div>
         </section>
       </div>
@@ -1034,9 +1044,9 @@
     }
 
     // Home Carousel, Preview Tabs, Orbit, FAQ
-    const hd = e.target.closest('[data-hdot]'); if (hd) { heroIdx = Number(hd.dataset.hdot); render(); return; }
-    if (e.target.closest('#kzHeroPrev')) { heroIdx = (heroIdx + HERO_SLIDES.length - 1) % HERO_SLIDES.length; render(); return; }
-    if (e.target.closest('#kzHeroNext')) { heroIdx = (heroIdx + 1) % HERO_SLIDES.length; render(); return; }
+    const hd = e.target.closest('[data-hdot]'); if (hd) { heroIdx = Number(hd.dataset.hdot); updateHeroCard(); return; }
+    if (e.target.closest('#kzHeroPrev')) { heroIdx = (heroIdx + HERO_SLIDES.length - 1) % HERO_SLIDES.length; updateHeroCard(); return; }
+    if (e.target.closest('#kzHeroNext')) { heroIdx = (heroIdx + 1) % HERO_SLIDES.length; updateHeroCard(); return; }
     const pt = e.target.closest('[data-ptab]'); if (pt) { prevTab = Number(pt.dataset.ptab); render(); return; }
     const ob = e.target.closest('[data-orb]'); if (ob) { orbitIdx = Number(ob.dataset.orb); render(); return; }
     const fq = e.target.closest('[data-faq]'); if (fq) { fq.closest('.kz-faq-item').classList.toggle('open'); return; }
@@ -1085,14 +1095,21 @@
     setTimeout(() => $('kzJobModal').classList.remove('open'), 1500);
   });
 
-  // Gentle auto-advance on hero carousel while on Home
+  // Gentle auto-advance on hero carousel in-place (never resets open FAQs or scroll)
   setInterval(() => {
     if (view === 'home' && !document.hidden && !document.querySelector('.kz-modal.open')) {
       heroIdx = (heroIdx + 1) % HERO_SLIDES.length;
-      const stage = document.querySelector('.kz-car-card');
-      if (stage) render();
+      updateHeroCard();
     }
   }, 6500);
 
+  const VALID_VIEWS = new Set(['home', 'erp', 'b2b', 'ai', 'hardware', 'solutions', 'pricing', 'careers']);
+  const syncFromHash = () => {
+    const h = (location.hash || '').replace(/^#\/?/, '').split('?')[0].toLowerCase();
+    view = VALID_VIEWS.has(h) ? h : 'home';
+  };
+  window.addEventListener('hashchange', () => { syncFromHash(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+  syncFromHash();
   render();
 })();

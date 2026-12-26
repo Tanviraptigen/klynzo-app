@@ -26,6 +26,9 @@ body.kz-os-dark #klynzo-business-ai-panel{
   color:#f1f5f9!important;
   border-left-color:rgba(148,163,184,.18)!important;
 }
+@media(min-width:641px){
+  #klynzo-business-ai-panel{top:56px!important;height:calc(100dvh - 56px)!important;border-top-left-radius:18px!important}
+}
 #klynzo-business-ai-head{
   background:linear-gradient(120deg,#0f172a,#312e81 52%,#2563eb)!important;
   padding:14px 16px!important;
@@ -209,7 +212,23 @@ body.kz-os-dark #kzAiVoiceTranscript{background:rgba(15,23,42,.85);color:#e2e8f0
   const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const TTS_URL = 'https://qratwfobqkbdwkyvbxol.supabase.co/functions/v1/klynzo-tts';
   const BIZ_ENDPOINT = 'https://qratwfobqkbdwkyvbxol.supabase.co/functions/v1/klynzo-business-ai';
-  const STORE_KEY = 'sb-qratwfobqkbdwkyvbxol-auth-token';
+  const STORE_KEY = 'klynzo-erp-auth-v1';
+  const LEGACY_STORE_KEY = 'sb-qratwfobqkbdwkyvbxol-auth-token';
+
+  const closeAiPanel = () => {
+    panel.classList.remove('open');
+    panel.setAttribute('aria-hidden', 'true');
+    const bd = $('klynzo-business-ai-backdrop');
+    if (bd) bd.classList.remove('open');
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && panel.classList.contains('open')) closeAiPanel();
+  });
+  document.addEventListener('click', (e) => {
+    if (panel.classList.contains('open') && e.target.closest('#kzOsThemeBtn, #kzOsAlerts, #kzOsUserBtn, #kzTouchBtn, #kzOsAppsBtn')) {
+      closeAiPanel();
+    }
+  }, true);
 
   // Ensure launch button is always accessible when logged into ERP portal!
   const ensureLaunchVisible = () => {
@@ -827,8 +846,17 @@ body.kz-os-dark #kzAiVoiceTranscript{background:rgba(15,23,42,.85);color:#e2e8f0
       pending.innerHTML = '<div class="kz-bai-bot-head">✦ Klynzo AI · Analyzing 21 Modules…</div><div class="kz-bai-thinking"><i></i><i></i><i></i></div>';
       chat.appendChild(pending); scrollDown();
       try {
-        const sess = readJSON(STORE_KEY, null);
-        const token = sess?.access_token;
+        let token = null;
+        try {
+          if (window.__kzErpClient?.auth?.getSession) {
+            const { data: sd } = await window.__kzErpClient.auth.getSession();
+            token = sd?.session?.access_token || null;
+          }
+        } catch (e) {}
+        if (!token) {
+          const sess = readJSON(STORE_KEY, null) || readJSON(LEGACY_STORE_KEY, null);
+          token = sess?.access_token || null;
+        }
         if (!token) throw new Error('local');
         const ctxNote = `[Live ERP Context: Rev=${snap.rev}, Orders=${snap.sales.length}, PO_Spend=${snap.poCost}, PO_Due=${snap.poDue}, OpEx=${snap.expTot}, Net=${snap.net}, InvValue=${snap.invVal}, LowStock=${snap.lowStock.length}, Staff=${snap.staff.length}, OpenTickets=${snap.openTkts.length}, Pipeline=${snap.pipelineVal}] Mode=${aiMode}. Question: ${q}`;
         const r = await fetch(BIZ_ENDPOINT, {

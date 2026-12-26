@@ -251,7 +251,7 @@ body.kz-os-dark .kz-e-tbl tbody tr:hover{background:rgba(59,130,246,.12)!importa
     const wrap = $('kzAdmSbTableWrap');
     if (!wrap) return;
     const sb = window.__kzErpClient;
-    if (!sb) { wrap.innerHTML = '<span>Supabase client unavailable in offline preview.</span>'; return; }
+    if (!sb) { wrap.innerHTML = '<span>Supabase cloud connection initializing — please verify internet connectivity.</span>'; return; }
     try {
       const [{ data: profs, error: pe }, { data: entries }] = await Promise.all([
         sb.from('erp_profiles').select('*').order('updated_at', { ascending: false }).limit(50),

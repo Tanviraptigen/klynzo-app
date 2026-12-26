@@ -85,9 +85,12 @@ header.top .brand{color:#0f172a!important}
       gbtn.disabled = true;
       gbtn.querySelector('span').textContent = 'Connecting to Google…';
       try {
-        const redirectTo = location.protocol.startsWith('http')
-          ? (location.origin + (location.pathname === '/' ? '/' : location.pathname))
-          : 'https://erp.klynzo.pages.dev/';
+        const isCap = !!(window.Capacitor || window.KlynzoAndroidNative);
+        const redirectTo = isCap
+          ? 'dev.pages.klynzo.erp://auth'
+          : (location.protocol.startsWith('http') && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1')
+            ? (location.origin + (location.pathname === '/' ? '/' : location.pathname))
+            : 'https://erp.klynzo.pages.dev/';
         const { error } = await sb.auth.signInWithOAuth({
           provider: 'google',
           options: { redirectTo, queryParams: { prompt: 'select_account' } },
@@ -108,7 +111,7 @@ header.top .brand{color:#0f172a!important}
     form.parentElement.insertBefore(div, form);
 
     // 3. Clear separation footer link to B2B Market Login
-    const b2bUrl = location.hostname.endsWith('.pages.dev') ? 'https://b2b.klynzo.pages.dev/#/login' : '/b2b#/login';
+    const b2bUrl = (location.hostname === '127.0.0.1') ? '/b2b#/login' : 'https://b2b.klynzo.pages.dev/#/login';
     const sw = document.createElement('div');
     sw.className = 'kz-erp-switch';
     sw.innerHTML = '<span>কাস্টমার বা B2B ডিলার লগইন আলাদা:</span><a href="' + b2bUrl + '" target="_blank" rel="noopener">🛍 B2B Market Login ↗</a>';
