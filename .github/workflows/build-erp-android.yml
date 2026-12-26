@@ -133,13 +133,18 @@ jobs:
           npm install
           npm install --no-save jspdf xlsx chart.js jsbarcode html5-qrcode pdfjs-dist
 
-      - name: Bundle Offline Pro Web Engine (Klynzo ERP)
+      - name: Bundle Cloud Pro Web Engine & Online-Only Guard (Klynzo ERP)
         run: |
           python3 "$GITHUB_WORKSPACE/scripts/android_pro_pack.py" \
             --mode erp \
             --app-dir "$APP_DIR" \
             --repo-dir "$GITHUB_WORKSPACE" \
             --stage web
+          python3 "$GITHUB_WORKSPACE/scripts/online_only_guard.py" \
+            "$APP_DIR/www/index.html" "$APP_DIR/www/seller.html" \
+            --sw "$APP_DIR/www/sw.js"
+          grep -q 'id="klynzo-online-only-guard"' "$APP_DIR/www/index.html"
+          ! grep -q 'caches.match' "$APP_DIR/www/sw.js"
 
       - name: Initialize Android project (Klynzo ERP)
         run: |

@@ -66,10 +66,14 @@ jobs:
           # A desktop app has no use for the "App Install" link
           echo '<style>[data-klynzo-app-install]{display:none!important}</style>' >> web/index.html
           cp -R web/. desktop/renderer/
+          python3 scripts/online_only_guard.py desktop/renderer/index.html desktop/renderer/seller.html --sw desktop/renderer/sw.js
           grep -q 'id="klynzo-ai-widget"' desktop/renderer/index.html
           grep -q 'id="klynzo-sf-ai-pro"' desktop/renderer/index.html
           grep -q 'id="klynzo-sf-b2b-bridge"' desktop/renderer/index.html
           grep -q 'id="klynzo-editorial-luxury-ui"' desktop/renderer/index.html
+          grep -q 'id="klynzo-online-only-guard"' desktop/renderer/index.html
+          grep -q 'id="klynzo-online-only-guard"' desktop/renderer/seller.html
+          ! grep -q 'caches.match' desktop/renderer/sw.js
           grep -q 'id="klynzo-business-ai-widget"' desktop/renderer/seller.html
           grep -q 'id="klynzo-erp-pos"' desktop/renderer/seller.html
           grep -q 'id="klynzo-erp-suite"' desktop/renderer/seller.html

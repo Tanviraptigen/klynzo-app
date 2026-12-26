@@ -70,6 +70,7 @@ jobs:
           PY
           mkdir -p desktop-erp/renderer
           cp -R web/. desktop-erp/renderer/
+          python3 scripts/online_only_guard.py desktop-erp/renderer/seller.html --sw desktop-erp/renderer/sw.js
           grep -q 'id="klynzo-erp-enterprise"' desktop-erp/renderer/seller.html
           grep -q 'id="klynzo-erp-b2b-control"' desktop-erp/renderer/seller.html
           grep -q 'id="klynzo-pos-scanner"' desktop-erp/renderer/seller.html
@@ -81,6 +82,8 @@ jobs:
           grep -q 'id="klynzo-erp-hrm-v2"' desktop-erp/renderer/seller.html
           grep -q 'id="klynzo-erp-settings-v2"' desktop-erp/renderer/seller.html
           grep -q 'id="klynzo-svg-icons"' desktop-erp/renderer/seller.html
+          grep -q 'id="klynzo-online-only-guard"' desktop-erp/renderer/seller.html
+          ! grep -q 'caches.match' desktop-erp/renderer/sw.js
           grep -q 'id="klynzo-erp-ai-pro"' desktop-erp/renderer/seller.html
       - uses: actions/upload-artifact@v4
         with:

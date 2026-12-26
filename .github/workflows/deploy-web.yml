@@ -5007,14 +5007,24 @@ jobs:
           # Inject crisp Lucide-style SVG icon engine across Portal, Downloads, B2B Market, and ERP
           python3 scripts/klynzo_svg_icons.py "$WEB_DIR/index.html" "$WEB_DIR/downloads.html" web-b2b/index.html web-b2b/downloads.html web-erp/index.html
 
-          # Verify strict separation across all 3 bundles
+          # Enforce strict Online-Only Guard & network-only Service Workers across Portal, B2B Market, and ERP
+          python3 scripts/online_only_guard.py \
+            "$WEB_DIR/index.html" "$WEB_DIR/downloads.html" \
+            web-b2b/index.html web-b2b/downloads.html \
+            web-erp/index.html \
+            --sw "$WEB_DIR/sw.js" web-b2b/sw.js web-erp/sw.js
+
+          # Verify strict separation & online-only enforcement across all 3 bundles
           grep -q 'id="kzViewRoot"' "$WEB_DIR/index.html"
           grep -q 'id="klynzo-svg-icons"' "$WEB_DIR/index.html"
+          grep -q 'id="klynzo-online-only-guard"' "$WEB_DIR/index.html"
           ! grep -q 'manifest.webmanifest' "$WEB_DIR/index.html"
           ! grep -q 'id="klynzo-business-ai-widget"' "$WEB_DIR/index.html"
           grep -q 'id="klynzo-ai-widget"' web-b2b/index.html
           grep -q 'id="klynzo-sf-b2b-bridge"' web-b2b/index.html
           grep -q 'id="klynzo-svg-icons"' web-b2b/index.html
+          grep -q 'id="klynzo-online-only-guard"' web-b2b/index.html
+          ! grep -q 'caches.match' web-b2b/sw.js
           ! grep -q 'id="klynzo-business-ai-widget"' web-b2b/index.html
           grep -q 'id="klynzo-erp-b2b-control"' web-erp/index.html
           grep -q 'id="klynzo-pos-scanner"' web-erp/index.html
@@ -5026,6 +5036,8 @@ jobs:
           grep -q 'id="klynzo-erp-hrm-v2"' web-erp/index.html
           grep -q 'id="klynzo-erp-settings-v2"' web-erp/index.html
           grep -q 'id="klynzo-svg-icons"' web-erp/index.html
+          grep -q 'id="klynzo-online-only-guard"' web-erp/index.html
+          ! grep -q 'caches.match' web-erp/sw.js
           grep -q 'klynzo-erp-auth-v1' web-erp/index.html
           grep -q 'klynzo-b2b-auth-v1' web-b2b/app.js
       - uses: actions/setup-node@v4

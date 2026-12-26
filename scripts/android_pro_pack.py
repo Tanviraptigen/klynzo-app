@@ -69,6 +69,10 @@ NATIVE_BRIDGE_JAVA = """package {pkg};
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.VibrationEffect;
@@ -89,6 +93,37 @@ public class KlynzoNativeBridge {{
     }}
 
     @JavascriptInterface
+    public boolean isNetworkConnected() {{
+        try {{
+            ConnectivityManager cm = (ConnectivityManager) ctx.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return false;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {{
+                Network network = cm.getActiveNetwork();
+                if (network == null) return false;
+                NetworkCapabilities caps = cm.getNetworkCapabilities(network);
+                if (caps == null) return false;
+                return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+            }} else {{
+                @SuppressWarnings("deprecation")
+                NetworkInfo info = cm.getActiveNetworkInfo();
+                return info != null && info.isConnected();
+            }}
+        }} catch (Exception e) {{
+            return false;
+        }}
+    }}
+
+    @JavascriptInterface
+    public void openNetworkSettings() {{
+        try {{
+            Intent i = new Intent(Settings.ACTION_WIFI_SETTINGS);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(i);
+        }} catch (Exception ignored) {{}}
+    }}
+
+    @JavascriptInterface
     public String getCapabilitiesJson() {{
         try {{
             PackageManager pm = ctx.getPackageManager();
@@ -97,6 +132,8 @@ public class KlynzoNativeBridge {{
             JSONObject obj = new JSONObject();
             obj.put("platform", "android-native-pro");
             obj.put("mode", appMode);
+            obj.put("onlineOnly", true);
+            obj.put("networkConnected", isNetworkConnected());
             obj.put("device", Build.MANUFACTURER + " " + Build.MODEL);
             obj.put("androidSdk", Build.VERSION.SDK_INT);
             obj.put("usbHost", pm.hasSystemFeature(PackageManager.FEATURE_USB_HOST));
@@ -104,18 +141,18 @@ public class KlynzoNativeBridge {{
             obj.put("camera", pm.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY));
             obj.put("biometricReady", bioCode == BiometricManager.BIOMETRIC_SUCCESS);
             JSONArray engines = new JSONArray();
-            engines.put("ML Kit Offline Barcode (1D/2D/QR)");
-            engines.put("ML Kit Offline Invoice OCR");
-            engines.put("ML Kit On-Device Visual Product Tagging");
-            engines.put("CameraX Hardware Scanner");
-            engines.put("AndroidX Biometric Fingerprint/Face");
-            engines.put("USB OTG & Bluetooth Thermal Printer");
-            engines.put("Room SQLite & Offline Sync Worker");
-            engines.put("Offline PDF, Excel & Barcode Engine");
+            engines.put("ML Kit Hardware Barcode (1D/2D/QR · Online Required)");
+            engines.put("ML Kit Hardware Invoice OCR (Online Required)");
+            engines.put("ML Kit On-Device Visual Product Tagging (Online Required)");
+            engines.put("CameraX Hardware Scanner (Online Required)");
+            engines.put("AndroidX Biometric Fingerprint/Face (Online Required)");
+            engines.put("USB OTG & Bluetooth Thermal Printer (Online Required)");
+            engines.put("Room SQLite & Live Cloud Sync Worker (Online Required)");
+            engines.put("Cloud-Verified PDF, Excel & Barcode Engine");
             obj.put("engines", engines);
             return obj.toString();
         }} catch (Exception e) {{
-            return "{{\\"platform\\":\\"android-native-pro\\",\\"error\\":true}}";
+            return "{{\\"platform\\":\\"android-native-pro\\",\\"onlineOnly\\":true,\\"error\\":true}}";
         }}
     }}
 
@@ -155,9 +192,9 @@ public class KlynzoNativeBridge {{
 """
 
 OFFLINE_PRO_JS = r"""
-/* Klynzo Android Pro Offline Engine & Native Hardware Bridge */
+/* Klynzo Android Cloud Pro Engine & Native Hardware Bridge (Online-Only Enforced) */
 (() => {
-  if (window.KlynzoOfflinePro) return;
+  if (window.KlynzoCloudPro || window.KlynzoOfflinePro) return;
   const loadScript = (src) => new Promise((res) => {
     if (document.querySelector('script[src="' + src + '"]')) return res(true);
     const s = document.createElement('script');
@@ -166,6 +203,16 @@ OFFLINE_PRO_JS = r"""
     document.head.appendChild(s);
   });
 
+  const ensureOnline = () => {
+    if (window.KlynzoOnlineGuard && typeof window.KlynzoOnlineGuard.isOnline === 'function') {
+      if (!window.KlynzoOnlineGuard.isOnline()) {
+        try { window.KlynzoOnlineGuard.checkNow(); } catch (e) {}
+        return false;
+      }
+    }
+    return navigator.onLine !== false;
+  };
+
   const getNativeInfo = () => {
     try {
       if (window.KlynzoAndroidNative && typeof window.KlynzoAndroidNative.getCapabilitiesJson === 'function') {
@@ -173,30 +220,32 @@ OFFLINE_PRO_JS = r"""
       }
     } catch (e) {}
     return {
-      platform: 'android-pro-pack',
+      platform: 'android-cloud-pro',
+      onlineOnly: true,
       usbHost: true,
       bluetooth: true,
       camera: true,
       biometricReady: !!(window.PublicKeyCredential),
       engines: [
-        'ML Kit Offline Barcode (1D/2D/QR)',
-        'ML Kit Offline Invoice OCR',
-        'AndroidX Biometric Fingerprint/Face',
-        'USB OTG & Bluetooth Thermal Printer',
-        'Offline PDF, Excel & Barcode Engine',
+        'ML Kit Hardware Barcode (1D/2D/QR · Online Required)',
+        'ML Kit Hardware Invoice OCR (Online Required)',
+        'AndroidX Biometric Fingerprint/Face (Online Required)',
+        'USB OTG & Bluetooth Thermal Printer (Online Required)',
+        'Cloud-Verified PDF, Excel & Barcode Engine',
       ],
     };
   };
 
-  // Export clean offline PDF invoice/receipt using bundled jsPDF
+  // Export clean PDF invoice/receipt using bundled jsPDF (online-only verified)
   const exportOfflinePdf = async (title, rows = []) => {
+    if (!ensureOnline()) return false;
     await loadScript('offline-pro/libs/jspdf.umd.min.js');
     const jsPDF = window.jspdf && window.jspdf.jsPDF;
     if (!jsPDF) { window.print(); return false; }
     const doc = new jsPDF({ unit: 'pt', format: 'a4' });
     doc.setFontSize(18); doc.text('KLYNZO ENTERPRISE', 40, 50);
     doc.setFontSize(12); doc.text(String(title || 'Document'), 40, 72);
-    doc.setFontSize(10); doc.text('Generated Offline · ' + new Date().toLocaleString('en-GB'), 40, 90);
+    doc.setFontSize(10); doc.text('Generated via Klynzo Cloud Pro · ' + new Date().toLocaleString('en-GB'), 40, 90);
     let y = 120;
     rows.slice(0, 45).forEach((r) => {
       doc.text(String(r), 40, y); y += 18;
@@ -206,11 +255,12 @@ OFFLINE_PRO_JS = r"""
     return true;
   };
 
-  // Export offline Excel workbook using bundled SheetJS (xlsx)
+  // Export Excel workbook using bundled SheetJS (xlsx) (online-only verified)
   const exportOfflineExcel = async (filename, rows = []) => {
+    if (!ensureOnline()) return false;
     await loadScript('offline-pro/libs/xlsx.full.min.js');
     if (!window.XLSX) return false;
-    const ws = window.XLSX.utils.json_to_sheet(rows.length ? rows : [{ Status: 'Klynzo Offline Pro Ready' }]);
+    const ws = window.XLSX.utils.json_to_sheet(rows.length ? rows : [{ Status: 'Klynzo Cloud Pro Ready' }]);
     const wb = window.XLSX.utils.book_new();
     window.XLSX.utils.book_append_sheet(wb, ws, 'KlynzoData');
     window.XLSX.writeFile(wb, (filename || 'klynzo-export') + '.xlsx');
@@ -226,14 +276,21 @@ OFFLINE_PRO_JS = r"""
     }
   });
 
-  window.KlynzoOfflinePro = {
-    version: '3.6.0-pro',
+  const api = {
+    version: '3.7.0-cloud-pro',
+    onlineOnly: true,
     info: getNativeInfo,
+    isOnline: ensureOnline,
+    exportCloudPdf: exportOfflinePdf,
+    exportCloudExcel: exportOfflineExcel,
     exportOfflinePdf,
     exportOfflineExcel,
     vibrate: (ms = 35) => { try { window.KlynzoAndroidNative?.vibrate(ms); } catch (e) {} },
     openBluetoothSettings: () => { try { window.KlynzoAndroidNative?.openBluetoothSettings(); } catch (e) {} },
+    openNetworkSettings: () => { try { window.KlynzoAndroidNative?.openNetworkSettings(); } catch (e) {} },
   };
+  window.KlynzoCloudPro = api;
+  window.KlynzoOfflinePro = api;
 })();
 """
 
@@ -246,7 +303,7 @@ def stage_web(app_dir: Path, repo_dir: Path, mode: str) -> None:
     libs_dir.mkdir(parents=True, exist_ok=True)
     media_dir.mkdir(parents=True, exist_ok=True)
 
-    # Copy bundled npm offline libraries (installed by workflow)
+    # Copy bundled npm pro web libraries (installed by workflow)
     nm = app_dir / "node_modules"
     candidates = [
         (nm / "jspdf/dist/jspdf.umd.min.js", libs_dir / "jspdf.umd.min.js"),
@@ -263,27 +320,28 @@ def stage_web(app_dir: Path, repo_dir: Path, mode: str) -> None:
             shutil.copy2(src, dst)
             copied.append(f"{dst.name} ({dst.stat().st_size // 1024} KB)")
 
-    # Copy high-res studio brand & device imagery for offline onboarding / showcase
+    # Copy high-res studio brand & device imagery for showcase UI
     portal_assets = repo_dir / "portal" / "assets"
     if portal_assets.exists():
         for img in portal_assets.glob("*"):
             if img.is_file():
                 shutil.copy2(img, media_dir / img.name)
 
-    # Write rich offline Bangla & English AI Knowledge Base + POS/B2B Quick Reference
+    # Write Bangla & English Cloud AI Knowledge Base + POS/B2B Quick Reference (Online-Only)
     kb = {
-        "app": "Klynzo ERP Pro" if mode == "erp" else "Klynzo B2B Market Pro",
-        "version": "3.6.0-pro",
-        "offlineCapabilities": [
-            "Google ML Kit On-Device Barcode Scanner (EAN-13, Code-128, QR, UPC)",
-            "Google ML Kit On-Device Invoice & NID OCR",
-            "Google ML Kit On-Device Product Image Tagging",
-            "AndroidX Biometric Native Fingerprint & Face Unlock",
+        "app": "Klynzo ERP Cloud Pro" if mode == "erp" else "Klynzo B2B Market Cloud Pro",
+        "version": "3.7.0-cloud-pro",
+        "onlineOnly": True,
+        "cloudCapabilities": [
+            "Google ML Kit On-Device Barcode Scanner (EAN-13, Code-128, QR, UPC · Online Verified)",
+            "Google ML Kit On-Device Invoice & NID OCR (Live Cloud Sync)",
+            "Google ML Kit On-Device Product Image Tagging (Live Cloud Sync)",
+            "AndroidX Biometric Native Fingerprint & Face Unlock (Online Required)",
             "USB OTG & Bluetooth 58mm/80mm ESC/POS Thermal Printing",
-            "Offline PDF Invoice & Receipt Export (jsPDF + PDF.js)",
-            "Offline Excel (.xlsx) Inventory & Sales Export (SheetJS)",
-            "Offline Chart.js Business Analytics & JsBarcode Label Generator",
-            "Room SQLite Local Queue & Background Cloud Sync",
+            "Cloud-Verified PDF Invoice & Receipt Export (jsPDF + PDF.js)",
+            "Cloud-Verified Excel (.xlsx) Inventory & Sales Export (SheetJS)",
+            "High-Speed Chart.js Business Analytics & JsBarcode Label Generator",
+            "Room SQLite & Live Background Cloud Sync",
         ],
         "posCommands": {
             "bn": ["আজকের সেলস দেখাও", "কম স্টক প্রোডাক্ট লিস্ট", "নতুন POS বিল তৈরি করো", "ব্লুটুথ প্রিন্টার কানেক্ট করো"],
@@ -298,7 +356,7 @@ def stage_web(app_dir: Path, repo_dir: Path, mode: str) -> None:
     (off_dir / "klynzo-offline-kb.json").write_text(json.dumps(kb, ensure_ascii=False, indent=2), encoding="utf-8")
     (off_dir / "klynzo-offline-pro.js").write_text(OFFLINE_PRO_JS, encoding="utf-8")
 
-    # Inject offline-pro bridge into www/index.html (and seller.html if present)
+    # Inject cloud-pro bridge into www/index.html (and seller.html if present)
     tag = '<script id="klynzo-offline-pro" src="offline-pro/klynzo-offline-pro.js"></script>'
     for html_name in ["index.html", "seller.html"]:
         hp = www / html_name
@@ -307,7 +365,17 @@ def stage_web(app_dir: Path, repo_dir: Path, mode: str) -> None:
             if 'id="klynzo-offline-pro"' not in txt and "</body>" in txt:
                 hp.write_text(txt.replace("</body>", tag + "</body>", 1), encoding="utf-8")
 
-    print(f"[ANDROID PRO WEB] Mode={mode} | Bundled offline libs: {', '.join(copied) or 'none'}")
+    # Enforce strict Online-Only Guard and Network-Only SW inside packaged www/
+    try:
+        sys.path.insert(0, str(repo_dir / "scripts"))
+        import online_only_guard
+        for html_name in ["index.html", "seller.html", "downloads.html"]:
+            online_only_guard.inject_html(www / html_name)
+        online_only_guard.enforce_sw(www / "sw.js")
+    except Exception as exc:
+        raise SystemExit(f"Failed to enforce online_only_guard in Android www/: {exc}")
+
+    print(f"[ANDROID CLOUD PRO WEB] Mode={mode} | Online-Only=TRUE | Bundled libs: {', '.join(copied) or 'none'}")
 
 
 def stage_android(app_dir: Path, mode: str) -> None:
