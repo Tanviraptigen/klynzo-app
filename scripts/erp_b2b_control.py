@@ -38,6 +38,28 @@ body.kz-os-dark .kz-b2b-livebadge.maint{background:rgba(239,68,68,.18);color:#fc
   background:#fff;color:#0f172a;font:700 12.5px/1 inherit;
 }
 body.kz-os-dark .kz-b2b-pinp{background:#1e293b;border-color:#334155;color:#f8fafc}
+.kz-1688-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0}
+.kz-1688-card{min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden}
+.kz-1688-fields{padding:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0;box-sizing:border-box}
+.kz-1688-fields label,.kz-1688-fields input,.kz-1688-fields select{min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+.kz-1688-fields .kz-1688-full{grid-column:1 / -1}
+.kz-1688-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;min-width:0}
+.kz-1688-hd .kz-e-title{min-width:0;flex:1 1 220px}
+.kz-1688-hd .kz-e-title h2,.kz-1688-hd .kz-e-title span{overflow-wrap:anywhere;word-break:break-word}
+.kz-1688-banner{padding:10px 14px;font-size:12.5px;font-weight:750;overflow-wrap:anywhere;box-sizing:border-box;max-width:100%}
+.kz-1688-banner.err{border-color:rgba(239,68,68,.45);color:#f87171}
+.kz-1688-banner.ok{border-color:rgba(16,185,129,.42);color:#34d399}
+body:not(.kz-os-dark) .kz-1688-banner.err{color:#b91c1c}
+body:not(.kz-os-dark) .kz-1688-banner.ok{color:#047857}
+@media(max-width:860px){
+  .kz-1688-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+  .kz-1688-fields{grid-template-columns:minmax(0,1fr);padding:8px}
+  .kz-1688-card{padding:12px!important}
+  .kz-1688-card button[type="submit"]{width:100%;justify-content:center}
+  .kz-1688-hd .kz-e-title{flex:1 1 100%}
+}
 </style>
 <script id="klynzo-erp-b2b-control">
 (() => {
@@ -94,8 +116,59 @@ body.kz-os-dark .kz-b2b-pinp{background:#1e293b;border-color:#334155;color:#f8fa
   const loadPricingMap = () => readJSON(PRC_KEY, {});
 
   let b2bMsg = '', buyTab = 'All', buySel = 0, rfqTab = 'All', rfqSel = 0, prcQ = '';
+  let s1688Rows = [], s1688Loaded = false, s1688Loading = false, s1688Status = '', s1688Err = false;
+  const SYNC_1688_FN = 'https://qratwfobqkbdwkyvbxol.supabase.co/functions/v1/sync-1688-popular';
 
   const b2bIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 0 0 18M12 3a14.5 14.5 0 0 1 0 18"/></svg>';
+  const syncIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/></svg>';
+
+  const load1688Rows = async () => {
+    const sb = window.__kzErpClient;
+    const wrap = $('kz1688TableWrap');
+    if (!sb) { if (wrap) wrap.innerHTML = '<div style="padding:18px;color:#64748b;font-size:12.5px">Supabase cloud connection initializing — please verify internet connectivity.</div>'; return; }
+    s1688Loading = true;
+    try {
+      const { data, error } = await sb.from('products_1688').select('*').order('fetched_at', { ascending: false }).limit(60);
+      if (error) throw error;
+      s1688Rows = Array.isArray(data) ? data : [];
+      s1688Loaded = true;
+    } catch (e) {
+      s1688Err = true;
+      s1688Status = 'Could not load 1688 feed: ' + (e?.message || e);
+    } finally {
+      s1688Loading = false;
+      paint1688Table();
+    }
+  };
+
+  const paint1688Table = () => {
+    const wrap = $('kz1688TableWrap');
+    if (!wrap) return;
+    if (s1688Loading && !s1688Loaded) {
+      wrap.innerHTML = '<div style="padding:20px;color:#64748b;font-size:13px">Loading live 1688 catalog from Supabase…</div>';
+      return;
+    }
+    if (!s1688Rows.length) {
+      wrap.innerHTML = '<div style="padding:24px;text-align:center;color:#64748b;font-size:13px">No 1688 products synced yet. Paste an API key above or quick-add an offer below.</div>';
+      return;
+    }
+    wrap.innerHTML =
+      '<table class="kz-e-tbl"><thead><tr><th>Product</th><th>Feed</th><th>CNY / BDT Est.</th><th>MOQ</th><th>Link</th><th>Action</th></tr></thead><tbody>' +
+      s1688Rows.map(r => {
+        const cny = Number(r.price_cny || 0);
+        const bdt = cny ? Math.round(cny * 17) : 0;
+        const img = r.image_url ? '<img src="' + esc(r.image_url) + '" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:8px;background:#f1f5f9;flex-shrink:0">' : '<span style="width:40px;height:40px;border-radius:8px;background:#e0e7ff;color:#1d4ed8;display:grid;place-items:center;font-weight:800;font-size:11px;flex-shrink:0">1688</span>';
+        const pillCls = r.feed_type === 'bestseller' ? 'ok' : (r.feed_type === 'viral' ? 'warn' : '');
+        const lbl = r.feed_type === 'bestseller' ? 'Best Seller' : (r.feed_type === 'viral' ? 'Viral' : 'New');
+        return '<tr><td><div style="display:flex;align-items:center;gap:10px;min-width:190px">' + img + '<div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px">' + esc(r.title) + '</b><small style="color:#64748b">ID: ' + esc(r.offer_id) + '</small></div></div></td>' +
+          '<td><span class="kz-e-pill ' + pillCls + '">' + lbl + '</span></td>' +
+          '<td><b>¥' + cny.toFixed(2) + '</b><div style="font-size:11px;color:#64748b">≈ ৳' + bdt.toLocaleString('en-BD') + '</div></td>' +
+          '<td>' + Number(r.moq || 1) + '</td>' +
+          '<td><a href="' + esc(r.url) + '" target="_blank" rel="noopener" style="color:#2563eb;font-weight:750;font-size:12px;text-decoration:none">1688 ↗</a></td>' +
+          '<td><button type="button" class="kz-e-btn del" style="height:28px;font-size:11.5px" data-d1688="' + esc(r.offer_id + '|' + r.feed_type) + '">Delete</button></td></tr>';
+      }).join('') +
+      '</tbody></table>';
+  };
 
   E.register('b2b', {
     title: 'B2B Market Control',
@@ -104,6 +177,7 @@ body.kz-os-dark .kz-b2b-pinp{background:#1e293b;border-color:#334155;color:#f8fa
       ['pricing',   'Wholesale & MOQ',   IC.tag],
       ['buyers',    'B2B Dealers',       IC.bldg],
       ['rfq',       'RFQs & Quotes',     IC.doc],
+      ['s1688',     '1688 Auto-Sync',    syncIconSvg],
       ['analytics', 'B2B Analytics',     IC.chart],
     ],
     render(sub, main) {
@@ -236,6 +310,49 @@ body.kz-os-dark .kz-b2b-pinp{background:#1e293b;border-color:#334155;color:#f8fa
             '</div>' +
           '</div>';
 
+      } else if (sub === 's1688') {
+        const sBanner = s1688Status
+          ? '<div class="kz-e-card kz-1688-banner ' + (s1688Err ? 'err' : 'ok') + '">' + esc(s1688Status) + '</div>'
+          : '';
+        main.innerHTML =
+          '<div class="kz-1688-hd"><div class="kz-e-title"><h2>1688 China Sourcing Auto-Sync</h2><span>Auto-import popular, best-selling &amp; viral 1688.com wholesale products into B2B Market (#/sourcing)</span></div>' +
+            '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+              '<span class="kz-b2b-livebadge">Cron: Every 12h</span>' +
+              '<button type="button" class="kz-e-btn" id="kz1688RefreshBtn">Refresh Feed</button>' +
+            '</div></div>' + sBanner +
+          '<div class="kz-1688-grid">' +
+            '<form class="kz-e-card kz-1688-card" id="kz1688SyncForm" style="display:grid;gap:10px">' +
+              '<b style="font-size:14.5px">Live 1688 API Auto-Sync</b>' +
+              '<div class="kz-e-form kz-1688-fields">' +
+                '<label>API Provider<select name="provider"><option value="auto">Auto (Server Secret)</option><option value="apify">Apify 1688 ($5/mo Free)</option><option value="tmapi">TMAPI (tmapi.top)</option><option value="rapidapi">RapidAPI OTAPI 1688</option></select></label>' +
+                '<label>Feed Category<select name="feedType"><option value="bestseller">Best Seller</option><option value="viral">Viral Trending</option><option value="recent">New Arrivals</option></select></label>' +
+                '<label class="kz-1688-full">API Token (optional if saved in Secrets)<input name="apiKey" type="password" placeholder="Paste APIFY_1688_TOKEN / TMAPI / RapidAPI key…"></label>' +
+                '<label class="kz-1688-full">Keywords (comma-separated)<input name="keywords" value="smart watch, wireless earbuds, thermal printer, fast charger, sunglasses"></label>' +
+              '</div>' +
+              '<label class="kz-b2b-sw"><input type="checkbox" name="alsoPublishToMarket"> Also publish into B2B Market catalog (products)</label>' +
+              '<div style="display:flex;justify-content:flex-end;gap:8px">' +
+                '<button type="submit" class="kz-e-btn pri" id="kz1688SyncBtn" style="height:36px;padding:0 16px">Sync 1688 Popular Products Now</button>' +
+              '</div>' +
+            '</form>' +
+            '<form class="kz-e-card kz-1688-card" id="kz1688ManualForm" style="display:grid;gap:10px">' +
+              '<b style="font-size:14.5px">Quick Add 1688 Offer Manually</b>' +
+              '<div class="kz-e-form kz-1688-fields">' +
+                '<label class="kz-1688-full">1688 Offer URL or ID<input name="offerInput" placeholder="https://detail.1688.com/offer/1026765988170.html" required></label>' +
+                '<label class="kz-1688-full">Product Title<input name="title" placeholder="Portable 58mm Bluetooth Thermal Printer" required></label>' +
+                '<label>Price (CNY ¥)<input name="priceCny" type="number" step="0.01" min="0.01" placeholder="45.00" required></label>' +
+                '<label>MOQ (pcs)<input name="moq" type="number" min="1" value="5" required></label>' +
+                '<label>Feed Type<select name="feedType"><option value="bestseller">Best Seller</option><option value="viral">Viral</option><option value="recent">New</option></select></label>' +
+                '<label>Image URL (alicdn.com)<input name="imageUrl" type="url" placeholder="https://cbu01.alicdn.com/..."></label>' +
+              '</div>' +
+              '<div style="display:flex;justify-content:flex-end">' +
+                '<button type="submit" class="kz-e-btn ok" style="height:36px;padding:0 16px">+ Save to 1688 Feed</button>' +
+              '</div>' +
+            '</form>' +
+          '</div>' +
+          '<div class="kz-e-card kz-1688-card" style="overflow-x:auto"><b style="font-size:14px;display:block;margin-bottom:8px">Live 1688 Products Feed (public.products_1688)</b><div id="kz1688TableWrap"></div></div>';
+        paint1688Table();
+        if (!s1688Loaded && !s1688Loading) load1688Rows();
+
       } else {
         const buyers = loadBuyers();
         const rfqs = loadRfqs();
@@ -330,6 +447,50 @@ body.kz-os-dark .kz-b2b-pinp{background:#1e293b;border-color:#334155;color:#f8fa
         dlCSV('klynzo-b2b-report.csv', [['Dealer','Tier','Status','Credit','Lifetime Spend'], ...loadBuyers().map(b => [b.company, b.tier, b.status, b.credit, b.spent])]);
         return true;
       }
+      if (e.target.closest('#kz1688RefreshBtn')) {
+        s1688Status = '';
+        s1688Err = false;
+        s1688Loaded = false;
+        s1688Loading = false;
+        E.rerender();
+        return true;
+      }
+      const del1688 = e.target.closest('[data-d1688]');
+      if (del1688) {
+        const raw = del1688.dataset.d1688 || '';
+        const sep = raw.indexOf('|');
+        const oid = sep > -1 ? raw.slice(0, sep) : raw;
+        const ft = sep > -1 ? raw.slice(sep + 1) : '';
+        if (!oid || !ft) return true;
+        if (!confirm('Remove 1688 offer ' + oid + ' (' + ft + ') from live feed?')) return true;
+        const sb = window.__kzErpClient;
+        if (!sb) {
+          s1688Err = true;
+          s1688Status = 'Supabase connection unavailable — verify internet connectivity.';
+          E.rerender();
+          return true;
+        }
+        del1688.disabled = true;
+        sb.from('products_1688').delete().eq('offer_id', oid).eq('feed_type', ft)
+          .then(({ error }) => {
+            if (error) {
+              s1688Err = true;
+              s1688Status = 'Delete failed: ' + error.message;
+            } else {
+              s1688Err = false;
+              s1688Status = 'Removed offer ' + oid + ' (' + ft + ') from public.products_1688.';
+              s1688Rows = s1688Rows.filter(r => !(String(r.offer_id) === oid && String(r.feed_type) === ft));
+            }
+            E.rerender();
+            if (!error) load1688Rows();
+          })
+          .catch(err => {
+            s1688Err = true;
+            s1688Status = 'Delete error: ' + (err?.message || err);
+            E.rerender();
+          });
+        return true;
+      }
     },
     onInput(e) {
       if (e.target.id === 'kzB2bPrcQ') { prcQ = e.target.value; E.rerender(); setTimeout(() => { const el = $('kzB2bPrcQ'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 0); return true; }
@@ -369,6 +530,145 @@ body.kz-os-dark .kz-b2b-pinp{background:#1e293b;border-color:#334155;color:#f8fa
       if (e.target.id === 'kzB2bQuoteForm') {
         const all = loadRfqs(); const r = all[Number(e.target.dataset.ridx)];
         if (r) { r.offerPrice = Number(fd.get('offerPrice')) || r.targetPrice; r.note = String(fd.get('note') || ''); r.status = 'Quoted'; saveJSON(RFQ_KEY, all); b2bMsg = 'Counter-offer saved for ' + r.id + '!'; E.rerender(); }
+        return true;
+      }
+      if (e.target.id === 'kz1688SyncForm') {
+        const btn = $('kz1688SyncBtn');
+        const sb = window.__kzErpClient;
+        if (!sb) {
+          s1688Err = true;
+          s1688Status = 'Supabase connection unavailable — sign in online first.';
+          E.rerender();
+          return true;
+        }
+        const provider = String(fd.get('provider') || 'auto');
+        const apiKey = String(fd.get('apiKey') || '').trim();
+        const feedType = String(fd.get('feedType') || 'bestseller');
+        const keywords = String(fd.get('keywords') || '').split(',').map(s => s.trim()).filter(Boolean);
+        const alsoPublishToMarket = !!fd.get('alsoPublishToMarket');
+        if (provider === 'auto' && apiKey) {
+          s1688Err = true;
+          s1688Status = 'Select a specific API Provider (Apify, TMAPI, or RapidAPI) when pasting a token.';
+          E.rerender();
+          return true;
+        }
+        if (btn) { btn.disabled = true; btn.textContent = 'Syncing 1688…'; }
+        s1688Err = false;
+        s1688Status = 'Contacting live 1688 sync edge function…';
+        sb.auth.getSession()
+          .then(({ data }) => {
+            const token = data?.session?.access_token;
+            if (!token) throw new Error('Admin session expired. Please sign in again.');
+            return fetch(SYNC_1688_FN, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token,
+              },
+              body: JSON.stringify({ provider, apiKey, feedType, keywords, alsoPublishToMarket }),
+            });
+          })
+          .then(async res => {
+            const payload = await res.json().catch(() => ({}));
+            if (!res.ok || payload.ok === false) {
+              s1688Err = true;
+              s1688Status = payload.message || payload.error || ('Sync failed (HTTP ' + res.status + ')');
+              E.rerender();
+              return;
+            }
+            const pubNote = payload.marketPublished ? (' · Published ' + payload.marketPublished + ' to B2B Market catalog') : '';
+            s1688Err = false;
+            s1688Status = 'Synced ' + Number(payload.synced || 0) + ' products from ' + String(payload.provider || provider).toUpperCase() + pubNote + '!';
+            s1688Loaded = false;
+            E.rerender();
+            load1688Rows();
+          })
+          .catch(err => {
+            s1688Err = true;
+            s1688Status = 'Sync error: ' + (err?.message || err);
+            E.rerender();
+          })
+          .finally(() => {
+            const b2 = $('kz1688SyncBtn');
+            if (b2) { b2.disabled = false; b2.textContent = 'Sync 1688 Popular Products Now'; }
+          });
+        return true;
+      }
+      if (e.target.id === 'kz1688ManualForm') {
+        const sb = window.__kzErpClient;
+        if (!sb) {
+          s1688Err = true;
+          s1688Status = 'Supabase connection unavailable — sign in online first.';
+          E.rerender();
+          return true;
+        }
+        const offerRaw = String(fd.get('offerInput') || '').trim();
+        const mOffer = offerRaw.match(/offer\/(\d{6,})\.html/i) || offerRaw.match(/[?&]offerId=(\d{6,})/i) || offerRaw.match(/(\d{6,})/);
+        if (!mOffer) {
+          s1688Err = true;
+          s1688Status = 'Enter a valid 1688 offer URL or numeric Offer ID (6+ digits).';
+          E.rerender();
+          return true;
+        }
+        const offerId = mOffer[1];
+        const title = String(fd.get('title') || '').trim();
+        const priceCny = Number(fd.get('priceCny') || 0);
+        const moq = Math.max(1, Math.round(Number(fd.get('moq') || 1)));
+        const feedRaw = String(fd.get('feedType') || 'bestseller');
+        const feedType = (feedRaw === 'viral' || feedRaw === 'recent') ? feedRaw : 'bestseller';
+        let imageUrl = String(fd.get('imageUrl') || '').trim() || null;
+        if (imageUrl) {
+          try {
+            const u = new URL(imageUrl.startsWith('//') ? 'https:' + imageUrl : imageUrl);
+            if (u.protocol !== 'https:' || !/(^|\.)(alicdn\.com|1688\.com)$/i.test(u.hostname)) {
+              throw new Error('Image host must be alicdn.com or 1688.com (HTTPS)');
+            }
+            imageUrl = u.href;
+          } catch (err) {
+            s1688Err = true;
+            s1688Status = 'Invalid image URL: ' + (err?.message || 'must be HTTPS alicdn.com / 1688.com');
+            E.rerender();
+            return true;
+          }
+        }
+        if (!title || !(priceCny > 0)) {
+          s1688Err = true;
+          s1688Status = 'Product title and positive CNY price are required.';
+          E.rerender();
+          return true;
+        }
+        const nowIso = new Date().toISOString();
+        const row = {
+          offer_id: offerId,
+          feed_type: feedType,
+          title: title.slice(0, 220),
+          image_url: imageUrl,
+          price_cny: Number(priceCny.toFixed(2)),
+          moq,
+          url: 'https://detail.1688.com/offer/' + offerId + '.html',
+          listed_at: nowIso,
+          fetched_at: nowIso,
+        };
+        sb.from('products_1688').upsert(row, { onConflict: 'offer_id,feed_type' })
+          .then(({ error }) => {
+            if (error) {
+              s1688Err = true;
+              s1688Status = 'Manual save failed: ' + error.message;
+              E.rerender();
+              return;
+            }
+            s1688Err = false;
+            s1688Status = 'Saved 1688 offer ' + offerId + ' (' + feedType + ') to live feed!';
+            s1688Loaded = false;
+            e.target.reset();
+            E.rerender();
+            load1688Rows();
+          })
+          .catch(err => {
+            s1688Err = true;
+            s1688Status = 'Manual save error: ' + (err?.message || err);
+            E.rerender();
+          });
         return true;
       }
     }
