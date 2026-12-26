@@ -186,21 +186,22 @@ bridge_block = r"""<style id="klynzo-sf-b2b-bridge-style">
     } catch (e) {}
   };
 
-  // Show clear Separate B2B Login badge + link to separate ERP login on the B2B login view
+  // Show clear Separate B2B Login badge + link to separate ERP login cleanly on .sec card
   const enhanceB2bLoginCard = () => {
     const gbtn = document.querySelector('[data-act="google"]');
-    if (!gbtn || document.getElementById('kzB2bSepLoginNote')) return;
-    const box = gbtn.closest('form, .card, .auth, .login, section, div');
-    if (!box) return;
+    if (!gbtn) return;
+    const box = gbtn.closest('.sec') || gbtn.closest('form, section');
+    if (!box || box.dataset.kzB2bCardDone === '1' || document.getElementById('kzB2bSepLoginNote')) return;
+    box.dataset.kzB2bCardDone = '1';
     const badge = document.createElement('div');
     badge.id = 'kzB2bSepLoginNote';
     badge.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.28);color:#047857;font:800 11px/1 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.05em;margin-bottom:10px';
-    badge.textContent = '🛍 B2B MARKET LOGIN · SEPARATE FROM ERP';
+    badge.textContent = 'B2B MARKET LOGIN · SEPARATE FROM ERP';
     box.insertBefore(badge, box.firstChild);
 
     const foot = document.createElement('div');
     foot.style.cssText = 'margin-top:12px;padding-top:10px;border-top:1px solid rgba(148,163,184,.25);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#64748b';
-    foot.innerHTML = '<span>ERP / Seller ওয়ার্কস্পেস লগইন আলাদা:</span><a href="' + erpHref + '" target="_blank" rel="noopener" style="color:#2563eb;font-weight:800;text-decoration:none">🏢 ERP Login (Google) ↗</a>';
+    foot.innerHTML = '<span>ERP / Seller ওয়ার্কস্পেস লগইন আলাদা:</span><a href="' + erpHref + '" target="_blank" rel="noopener" style="color:#2563eb;font-weight:800;text-decoration:none">ERP Login (Google) ↗</a>';
     box.appendChild(foot);
   };
 
@@ -229,10 +230,20 @@ bridge_block = r"""<style id="klynzo-sf-b2b-bridge-style">
     });
   };
 
+  let mutRaf = 0;
+  const scheduleDomEnhance = () => {
+    if (mutRaf) return;
+    mutRaf = requestAnimationFrame(() => {
+      mutRaf = 0;
+      enhanceB2bLoginCard();
+      rewriteCrossLinks();
+    });
+  };
+
   hookB2bSb();
   enhanceB2bLoginCard();
   rewriteCrossLinks();
-  new MutationObserver(() => { enhanceB2bLoginCard(); rewriteCrossLinks(); }).observe(document.documentElement, { childList: true, subtree: true });
+  new MutationObserver(scheduleDomEnhance).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
 """
@@ -243,11 +254,183 @@ if 'id="klynzo-sf-b2b-bridge"' not in html:
     html = html.replace("</body>", bridge_block + "</body>", 1)
 p.write_text(html, encoding="utf-8")
 
-# Also isolate sibling app.js Supabase storageKey ('klynzo-b2b-auth-v1') & expose window.__kzB2bClient
+# Also isolate sibling app.js Supabase storageKey ('klynzo-b2b-auth-v1') & patch all B2B auth/OAuth/PKCE/boot race bugs
 app_js = p.parent / "app.js"
 if app_js.exists():
     js = app_js.read_text(encoding="utf-8")
+
+    # 1. Isolate Supabase auth client storageKey + expose window.__kzB2bClient
     old_sb = 'const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:"pkce",detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}});'
     new_sb = 'const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:"klynzo-b2b-auth-v1",flowType:"pkce",detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}});window.__kzB2bClient=sb;'
     if old_sb in js:
-        app_js.write_text(js.replace(old_sb, new_sb, 1), encoding="utf-8")
+        js = js.replace(old_sb, new_sb, 1)
+    elif 'window.__kzB2bClient=sb;' not in js:
+        raise SystemExit("Could not find B2B app.js Supabase createClient init")
+
+    # 2. Never show login form to an already-logged-in user
+    old_case_login = 'case"login":html=pLogin();break;'
+    new_case_login = 'case"login":if(S.user){const dest=S.pendingCheckout?"#/checkout":"#/me";S.pendingCheckout=false;history.replaceState(null,"",location.pathname+dest);html=dest==="#/checkout"?pCheckout():pMe();}else html=pLogin();break;'
+    if old_case_login in js:
+        js = js.replace(old_case_login, new_case_login, 1)
+    elif 'if(S.user){const dest=S.pendingCheckout?"#/checkout":"#/me";' not in js:
+        raise SystemExit("Could not find B2B app.js case\"login\"")
+
+    # 3. Reset error color & clean loading state inside submitAuth()
+    old_submit = (
+        'async function submitAuth(){\n'
+        ' const d=Object.fromEntries(new FormData($("#af"))),err=$("#aerr"),btn=$("#asub"),su=S.authMode==="signup";\n'
+        ' const email=(d.email||"").trim().toLowerCase();if(!email||!d.password){err.textContent="ইমেইল ও পাসওয়ার্ড দিন।";return}\n'
+        ' if(su&&!(d.name||"").trim()){err.textContent="আপনার নাম লিখুন।";return}\n'
+        ' btn.disabled=true;err.textContent="";\n'
+        ' try{\n'
+        '  const r=su?await sb.auth.signUp({email,password:d.password,options:{data:{full_name:d.name.trim()}}}):await sb.auth.signInWithPassword({email,password:d.password});\n'
+        '  if(r.error){err.textContent=authMsg(r.error);return}\n'
+        '  if(su&&!r.data.session){err.style.color="var(--ok)";err.textContent="ইমেইলে পাঠানো link চাপলে অ্যাকাউন্ট চালু হবে।";return}\n'
+        ' }catch(e){err.textContent=authMsg(e)}finally{btn.disabled=false}\n'
+        '}'
+    )
+    new_submit = (
+        'async function submitAuth(){\n'
+        ' const form=$("#af");if(!form)return;\n'
+        ' const d=Object.fromEntries(new FormData(form)),err=$("#aerr"),btn=$("#asub"),su=S.authMode==="signup";\n'
+        ' if(!err||!btn||btn.disabled)return;\n'
+        ' err.style.color="";\n'
+        ' const email=(d.email||"").trim().toLowerCase();if(!email||!d.password){err.textContent="ইমেইল ও পাসওয়ার্ড দিন।";return}\n'
+        ' if(su&&!(d.name||"").trim()){err.textContent="আপনার নাম লিখুন।";return}\n'
+        ' const prevTxt=btn.textContent;btn.disabled=true;btn.textContent="অপেক্ষা করুন…";err.textContent="";\n'
+        ' try{\n'
+        '  const r=su?await sb.auth.signUp({email,password:d.password,options:{data:{full_name:d.name.trim()}}}):await sb.auth.signInWithPassword({email,password:d.password});\n'
+        '  if(r.error){err.textContent=authMsg(r.error);return}\n'
+        '  if(su&&!r.data.session){err.style.color="var(--ok)";err.textContent="ইমেইলে পাঠানো link চাপলে অ্যাকাউন্ট চালু হবে।";return}\n'
+        ' }catch(e){err.textContent=authMsg(e)}finally{if(document.body.contains(btn)){btn.disabled=false;btn.textContent=prevTxt}}\n'
+        '}'
+    )
+    if old_submit in js:
+        js = js.replace(old_submit, new_submit, 1)
+    elif 'err.style.color="";' not in js:
+        raise SystemExit("Could not find B2B app.js submitAuth()")
+
+    # 4. Guard googleLogin() against PKCE double-clicks & reset button on pageshow (Back button)
+    old_google = (
+        'async function googleLogin(){\n'
+        ' try{\n'
+        '  const redirectTo=native?APP_SCHEME+"://auth":location.origin;\n'
+        '  const {data,error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo,skipBrowserRedirect:native}});\n'
+        '  if(error)throw error;if(native&&data?.url)await openExternal(data.url);\n'
+        ' }catch(e){const el=$("#aerr");if(el)el.textContent=authMsg(e)}\n'
+        '}'
+    )
+    new_google = (
+        'let _kzGoogleBusy=false;\n'
+        'const _kzUsedCodes=new Set();\n'
+        'function _kzResetGoogleBtn(){_kzGoogleBusy=false;const gb=$("[data-act=\\"google\\"]");if(gb){gb.disabled=false;gb.dataset.kzBusy="";if(gb.dataset.kzLabel)gb.lastChild&&(gb.lastChild.textContent=gb.dataset.kzLabel)}}\n'
+        'window.addEventListener("pageshow",_kzResetGoogleBtn);\n'
+        'async function googleLogin(){\n'
+        ' if(_kzGoogleBusy)return;\n'
+        ' _kzGoogleBusy=true;\n'
+        ' const gb=$("[data-act=\\"google\\"]");\n'
+        ' if(gb){gb.disabled=true;gb.dataset.kzBusy="1";if(!gb.dataset.kzLabel)gb.dataset.kzLabel=gb.lastChild?.textContent||"Google দিয়ে চালিয়ে যান";if(gb.lastChild)gb.lastChild.textContent="Google-এ সংযুক্ত হচ্ছে…"}\n'
+        ' try{\n'
+        '  const redirectTo=native?APP_SCHEME+"://auth":location.origin;\n'
+        '  const {data,error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo,skipBrowserRedirect:native}});\n'
+        '  if(error)throw error;if(native&&data?.url)await openExternal(data.url);\n'
+        ' }catch(e){_kzResetGoogleBtn();const el=$("#aerr");if(el){el.style.color="";el.textContent=authMsg(e)}}\n'
+        '}'
+    )
+    if old_google in js:
+        js = js.replace(old_google, new_google, 1)
+    elif 'let _kzGoogleBusy=false;' not in js:
+        raise SystemExit("Could not find B2B app.js googleLogin()")
+
+    # 5. Deduplicate Android handleDeepLink code exchange
+    old_dl = 'try{const u=new URL(url.replace(APP_SCHEME+"://","https://x/")),code=u.searchParams.get("code");if(code){const {error}=await sb.auth.exchangeCodeForSession(code);if(error)throw error;toast("লগইন সফল হয়েছে ✓")}}catch(e){toast("লগইন সম্পন্ন করা যায়নি")}'
+    new_dl = 'try{const u=new URL(url.replace(APP_SCHEME+"://","https://x/")),code=u.searchParams.get("code");if(code&&!_kzUsedCodes.has(code)){_kzUsedCodes.add(code);const {error}=await sb.auth.exchangeCodeForSession(code);if(error)throw error;toast("লগইন সফল হয়েছে ✓")}}catch(e){_kzResetGoogleBtn();toast("লগইন সম্পন্ন করা যায়নি")}'
+    if old_dl in js:
+        js = js.replace(old_dl, new_dl, 1)
+    elif '_kzUsedCodes.has(code)' not in js:
+        raise SystemExit("Could not find B2B app.js handleDeepLink()")
+
+    # 6. Fix handleWebOAuthReturn(): show clean loader & navigate to #/me or #/checkout (NEVER #/login on success!)
+    old_oauth = (
+        'async function handleWebOAuthReturn(){\n'
+        ' if(native)return;\n'
+        ' try{\n'
+        '  const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.replace(/^#\\/?/,"").replace(/^[^?]*\\?/,""));\n'
+        '  const code=q.get("code"),errD=q.get("error_description")||h.get("error_description")||q.get("error");\n'
+        '  if(!code&&!errD)return;\n'
+        '  const clean=()=>history.replaceState(null,"",location.pathname+(location.hash&&!/access_token|error/.test(location.hash)?location.hash:"#/login"));\n'
+        '  if(code){\n'
+        '   const {error}=await sb.auth.exchangeCodeForSession(code);\n'
+        '   clean();\n'
+        '   if(error)throw error;\n'
+        '   toast("লগইন সফল হয়েছে ✓");\n'
+        '  }else{clean();toast("Google লগইন ব্যর্থ: "+errD)}\n'
+        ' }catch(e){console.error("OAuth exchange failed",e);toast("লগইন সম্পন্ন করা যায়নি: "+(e.message||e))}\n'
+        '}'
+    )
+    new_oauth = (
+        'async function handleWebOAuthReturn(){\n'
+        ' if(native)return;\n'
+        ' try{\n'
+        '  const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.replace(/^#\\/?/,"").replace(/^[^?]*\\?/,""));\n'
+        '  const code=q.get("code"),errD=q.get("error_description")||h.get("error_description")||q.get("error")||h.get("error");\n'
+        '  if(!code&&!errD)return;\n'
+        '  const root=$("#app");\n'
+        '  if(code){\n'
+        '   if(_kzUsedCodes.has(code))return;\n'
+        '   _kzUsedCodes.add(code);\n'
+        '   if(root)root.innerHTML=\'<div style="min-height:70dvh;display:grid;place-items:center;padding:24px;text-align:center"><div><strong style="font-size:16px">Google দিয়ে লগইন যাচাই হচ্ছে…</strong><p style="color:var(--muted,#64748b);font-size:13px;margin:6px 0 0">অনুগ্রহ করে এক মুহূর্ত অপেক্ষা করুন</p></div></div>\';\n'
+        '   const {error}=await sb.auth.exchangeCodeForSession(code);\n'
+        '   if(error){history.replaceState(null,"",location.pathname+"#/login");throw error;}\n'
+        '   const dest=S.pendingCheckout?"#/checkout":"#/me";S.pendingCheckout=false;\n'
+        '   history.replaceState(null,"",location.pathname+dest);\n'
+        '   toast("লগইন সফল হয়েছে ✓");\n'
+        '  }else{\n'
+        '   history.replaceState(null,"",location.pathname+"#/login");\n'
+        '   _kzResetGoogleBtn();\n'
+        '   toast("Google লগইন ব্যর্থ: "+errD);\n'
+        '  }\n'
+        ' }catch(e){console.error("OAuth exchange failed",e);_kzResetGoogleBtn();history.replaceState(null,"",location.pathname+"#/login");toast("লগইন সম্পন্ন করা যায়নি: "+(e.message||e))}\n'
+        '}'
+    )
+    if old_oauth in js:
+        js = js.replace(old_oauth, new_oauth, 1)
+    elif 'Google দিয়ে লগইন যাচাই হচ্ছে…' not in js:
+        raise SystemExit("Could not find B2B app.js handleWebOAuthReturn()")
+
+    # 7. Gate onAuthStateChange routing until booted=true & ignore TOKEN_REFRESHED (same user ID)
+    old_boot = (
+        'async function boot(){\n'
+        ' const th=ls.get("kz.theme",null);if(th)document.documentElement.dataset.theme=th;\n'
+        ' sb.auth.onAuthStateChange((_ev,session)=>{\n'
+        '  const was=S.user?.id;S.user=session?.user||null;\n'
+        '  if(S.user&&!was){S.ordersCache=null;if(location.hash==="#/login"||location.hash==="#/checkout"){history.replaceState(null,"",S.pendingCheckout||location.hash==="#/checkout"?"#/checkout":"#/me");S.pendingCheckout=false;route()}else if(S.pendingCheckout){S.pendingCheckout=false;go("#/checkout")}else route(true)}\n'
+        '  else if(!S.user&&was)route(true);\n'
+        ' });\n'
+        ' await handleWebOAuthReturn();\n'
+        ' await refreshUser();\n'
+        ' route();'
+    )
+    new_boot = (
+        'async function boot(){\n'
+        ' const th=ls.get("kz.theme",null);if(th)document.documentElement.dataset.theme=th;\n'
+        ' let booted=false;\n'
+        ' sb.auth.onAuthStateChange((_ev,session)=>{\n'
+        '  const was=S.user?.id;S.user=session?.user||null;\n'
+        '  if(!booted)return;\n'
+        '  if(S.user?.id===was)return;\n'
+        '  if(S.user&&!was){S.ordersCache=null;if(location.hash==="#/login"||location.hash==="#/checkout"){history.replaceState(null,"",S.pendingCheckout||location.hash==="#/checkout"?"#/checkout":"#/me");S.pendingCheckout=false;route()}else if(S.pendingCheckout){S.pendingCheckout=false;go("#/checkout")}else route(true)}\n'
+        '  else if(!S.user&&was)route(true);\n'
+        ' });\n'
+        ' await handleWebOAuthReturn();\n'
+        ' await refreshUser();\n'
+        ' booted=true;\n'
+        ' route();'
+    )
+    if old_boot in js:
+        js = js.replace(old_boot, new_boot, 1)
+    elif 'let booted=false;' not in js:
+        raise SystemExit("Could not find B2B app.js boot()")
+
+    app_js.write_text(js, encoding="utf-8")
+
