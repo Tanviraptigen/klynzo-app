@@ -1,0 +1,42 @@
+name: Sync GitHub Public APIs Products
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: "Comma-separated sources (onefindme,fakestore,glowjakt,dummyjson)"
+        required: false
+        default: "onefindme,fakestore,glowjakt,dummyjson"
+      keywords:
+        description: "Comma-separated keywords for OneFindMe AliExpress/eBay search"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sync verified products from GitHub public-apis sources
+        env:
+          SUPABASE_PROJECT_REF: qratwfobqkbdwkyvbxol
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          INPUT_SOURCES: ${{ github.event.inputs.sources }}
+          INPUT_KEYWORDS: ${{ github.event.inputs.keywords }}
+        run: |
+          ARGS=("--limit-per-source" "35")
+          if [ -n "$INPUT_SOURCES" ]; then
+            ARGS+=("--sources" "$INPUT_SOURCES")
+          fi
+          if [ -n "$INPUT_KEYWORDS" ]; then
+            ARGS+=("--keywords" "$INPUT_KEYWORDS")
+          fi
+          python3 scripts/sync_public_apis.py "${ARGS[@]}"

@@ -51,11 +51,17 @@ body.kz-os-dark .kz-b2b-pinp{background:#1e293b;border-color:#334155;color:#f8fa
 .kz-1688-banner.ok{border-color:rgba(16,185,129,.42);color:#34d399}
 body:not(.kz-os-dark) .kz-1688-banner.err{color:#b91c1c}
 body:not(.kz-os-dark) .kz-1688-banner.ok{color:#047857}
+.kz-pub-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:8px;min-width:0}
+.kz-pub-chip{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(148,163,184,.28);background:rgba(148,163,184,.06);font-size:12.5px;font-weight:700;cursor:pointer;min-width:0;box-sizing:border-box}
+.kz-pub-chip input{width:16px;height:16px;accent-color:#10b981;cursor:pointer;flex:none}
+.kz-pub-chip span{overflow-wrap:anywhere;line-height:1.25}
+.kz-pub-row{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;min-width:0;align-items:end}
 @media(max-width:860px){
   .kz-1688-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:600px){
   .kz-1688-fields{grid-template-columns:minmax(0,1fr);padding:8px}
+  .kz-pub-row{grid-template-columns:minmax(0,1fr)}
   .kz-1688-card{padding:12px!important}
   .kz-1688-card button[type="submit"]{width:100%;justify-content:center}
   .kz-1688-hd .kz-e-title{flex:1 1 100%}
@@ -118,6 +124,7 @@ body:not(.kz-os-dark) .kz-1688-banner.ok{color:#047857}
   let b2bMsg = '', buyTab = 'All', buySel = 0, rfqTab = 'All', rfqSel = 0, prcQ = '';
   let s1688Rows = [], s1688Loaded = false, s1688Loading = false, s1688Status = '', s1688Err = false;
   const SYNC_1688_FN = 'https://qratwfobqkbdwkyvbxol.supabase.co/functions/v1/sync-1688-popular';
+  const SYNC_PUBLIC_FN = 'https://qratwfobqkbdwkyvbxol.supabase.co/functions/v1/sync-public-apis';
 
   const b2bIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 0 0 18M12 3a14.5 14.5 0 0 1 0 18"/></svg>';
   const syncIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/></svg>';
@@ -177,7 +184,7 @@ body:not(.kz-os-dark) .kz-1688-banner.ok{color:#047857}
       ['pricing',   'Wholesale & MOQ',   IC.tag],
       ['buyers',    'B2B Dealers',       IC.bldg],
       ['rfq',       'RFQs & Quotes',     IC.doc],
-      ['s1688',     '1688 Auto-Sync',    syncIconSvg],
+      ['s1688',     'API Auto-Sync',     syncIconSvg],
       ['analytics', 'B2B Analytics',     IC.chart],
     ],
     render(sub, main) {
@@ -315,11 +322,30 @@ body:not(.kz-os-dark) .kz-1688-banner.ok{color:#047857}
           ? '<div class="kz-e-card kz-1688-banner ' + (s1688Err ? 'err' : 'ok') + '">' + esc(s1688Status) + '</div>'
           : '';
         main.innerHTML =
-          '<div class="kz-1688-hd"><div class="kz-e-title"><h2>1688 China Sourcing Auto-Sync</h2><span>Auto-import popular, best-selling &amp; viral 1688.com wholesale products into B2B Market (#/sourcing)</span></div>' +
+          '<div class="kz-1688-hd"><div class="kz-e-title"><h2>Global &amp; 1688 API Auto-Sync</h2><span>One-click sync from free GitHub public APIs (AliExpress, eBay, DummyJSON, FakeStore, Glowjakt) plus 1688.com wholesale sourcing</span></div>' +
             '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
-              '<span class="kz-b2b-livebadge">Cron: Every 12h</span>' +
+              '<span class="kz-b2b-livebadge">Auto-Sync Active</span>' +
               '<button type="button" class="kz-e-btn" id="kz1688RefreshBtn">Refresh Feed</button>' +
             '</div></div>' + sBanner +
+          '<form class="kz-e-card kz-1688-card" id="kzPubApiForm" style="display:grid;gap:12px">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+              '<div><b style="font-size:15px;display:block">GitHub Public APIs Auto-Sync — Free, No API Key Required</b><small style="color:#64748b;font-size:12px">Synced directly to B2B Market catalog (public.products) with live photos &amp; daily cron (03:00 UTC)</small></div>' +
+              '<span class="kz-e-pill ok">No Key Needed</span>' +
+            '</div>' +
+            '<div class="kz-pub-checks">' +
+              '<label class="kz-pub-chip"><input type="checkbox" name="src_onefindme" checked><span>OneFindMe (AliExpress &amp; eBay)</span></label>' +
+              '<label class="kz-pub-chip"><input type="checkbox" name="src_dummyjson" checked><span>DummyJSON</span></label>' +
+              '<label class="kz-pub-chip"><input type="checkbox" name="src_fakestore" checked><span>FakeStoreAPI</span></label>' +
+              '<label class="kz-pub-chip"><input type="checkbox" name="src_glowjakt" checked><span>Glowjakt Beauty</span></label>' +
+            '</div>' +
+            '<div class="kz-e-form kz-pub-row" style="padding:10px">' +
+              '<label>Search Keywords (OneFindMe AliExpress &amp; eBay)<input name="pubKeywords" value="smart watch, wireless earbuds, thermal printer, led desk lamp, mens sneakers, leather backpack"></label>' +
+              '<label>Limit per source<select name="limitPerSource"><option value="15">15</option><option value="25" selected>25</option><option value="40">40</option></select></label>' +
+            '</div>' +
+            '<div style="display:flex;justify-content:flex-end;gap:8px">' +
+              '<button type="submit" class="kz-e-btn pri" id="kzPubApiSyncBtn" style="height:38px;padding:0 18px">Sync GitHub Public APIs to B2B Now</button>' +
+            '</div>' +
+          '</form>' +
           '<div class="kz-1688-grid">' +
             '<form class="kz-e-card kz-1688-card" id="kz1688SyncForm" style="display:grid;gap:10px">' +
               '<b style="font-size:14.5px">Live 1688 API Auto-Sync</b>' +
@@ -530,6 +556,65 @@ body:not(.kz-os-dark) .kz-1688-banner.ok{color:#047857}
       if (e.target.id === 'kzB2bQuoteForm') {
         const all = loadRfqs(); const r = all[Number(e.target.dataset.ridx)];
         if (r) { r.offerPrice = Number(fd.get('offerPrice')) || r.targetPrice; r.note = String(fd.get('note') || ''); r.status = 'Quoted'; saveJSON(RFQ_KEY, all); b2bMsg = 'Counter-offer saved for ' + r.id + '!'; E.rerender(); }
+        return true;
+      }
+      if (e.target.id === 'kzPubApiForm') {
+        const btn = $('kzPubApiSyncBtn');
+        const sb = window.__kzErpClient;
+        if (!sb) {
+          s1688Err = true;
+          s1688Status = 'Supabase connection unavailable — sign in online first.';
+          E.rerender();
+          return true;
+        }
+        const sources = ['onefindme', 'dummyjson', 'fakestore', 'glowjakt'].filter(s => !!fd.get('src_' + s));
+        if (!sources.length) {
+          s1688Err = true;
+          s1688Status = 'Select at least one GitHub Public API source before syncing.';
+          E.rerender();
+          return true;
+        }
+        const keywords = String(fd.get('pubKeywords') || '').split(',').map(s => s.trim()).filter(Boolean);
+        const limitPerSource = Math.max(5, Math.min(60, Number(fd.get('limitPerSource') || 25)));
+        if (btn) { btn.disabled = true; btn.textContent = 'Syncing GitHub APIs…'; }
+        s1688Err = false;
+        s1688Status = 'Syncing ' + sources.join(', ') + ' live to B2B Market…';
+        sb.auth.getSession()
+          .then(({ data }) => {
+            const token = data?.session?.access_token;
+            if (!token) throw new Error('Admin session expired. Please sign in again.');
+            return fetch(SYNC_PUBLIC_FN, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token,
+              },
+              body: JSON.stringify({ sources, keywords, limitPerSource }),
+            });
+          })
+          .then(async res => {
+            const payload = await res.json().catch(() => ({}));
+            if (!res.ok || payload.ok === false) {
+              s1688Err = true;
+              s1688Status = payload.error || payload.message || ('Sync failed (HTTP ' + res.status + ')');
+              E.rerender();
+              return;
+            }
+            const bs = payload.bySource || {};
+            const summary = 'OneFindMe: ' + (bs.onefindme || 0) + ', FakeStore: ' + (bs.fakestore || 0) + ', Glowjakt: ' + (bs.glowjakt || 0) + ', DummyJSON: ' + (bs.dummyjson || 0);
+            s1688Err = false;
+            s1688Status = 'Synced ' + Number(payload.added || 0) + ' new products (' + summary + ') live to B2B Market!';
+            E.rerender();
+          })
+          .catch(err => {
+            s1688Err = true;
+            s1688Status = 'Sync error: ' + (err?.message || err);
+            E.rerender();
+          })
+          .finally(() => {
+            const b2 = $('kzPubApiSyncBtn');
+            if (b2) { b2.disabled = false; b2.textContent = 'Sync GitHub Public APIs to B2B Now'; }
+          });
         return true;
       }
       if (e.target.id === 'kz1688SyncForm') {
