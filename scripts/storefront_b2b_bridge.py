@@ -199,6 +199,7 @@ html[data-theme="dark"] .kz-srch-clr:hover{background:rgba(255,255,255,.26)}
 .kz-srch-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 2px;font-size:12.5px;color:var(--muted,#64748b)}
 .kz-srch-meta b{color:var(--ink,#0f172a);font-weight:800}
 html[data-theme="dark"] .kz-srch-meta b{color:#f8fafc}
+.trust .kz-svg-ico{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:15px!important;height:15px!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;vertical-align:0!important;color:var(--accent,#0f5c46)!important}
 </style>
 <script id="klynzo-sf-b2b-bridge">
 (() => {
@@ -994,12 +995,28 @@ if app_js.exists():
         'const applySearch=',
     )
 
-    # 22. Synchronous focus on #/search tap for iOS / iPad Safari
+    # 22. Synchronous focus on #/search tap for iOS / iPad Safari + mark forward navigation
     must_replace(
         'const go=h=>{location.hash=h};',
-        'const go=h=>{if(h==="#/search"&&location.hash!=="#/search"){history.pushState(null,"",location.pathname+location.search+h);route();const q=$("#q");if(q){q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch{}}return}location.hash=h};',
+        'const go=h=>{window._kzNavFwd=true;if(h==="#/home"&&(location.hash==="#/home"||!location.hash)){$("#app")?.scrollTo({top:0,behavior:"smooth"});return}if(h==="#/search"&&location.hash!=="#/search"){history.pushState(null,"",location.pathname+location.search+h);route();const q=$("#q");if(q){q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch{}}return}location.hash=h};',
         'go() sync search focus',
-        'h==="#/search"&&location.hash!=="#/search"',
+        'window._kzNavFwd=true;',
+    )
+
+    # 23. Never jump to stale scroll offset on fresh open, reload, or forward navigation
+    must_replace(
+        'if(soft)root.scrollTo(0,y);else root.scrollTo(0,ls.get("kz.sc."+h,0)||0);',
+        'if(soft)root.scrollTo(0,y);else{const fwd=window._kzNavFwd;window._kzNavFwd=false;root.scrollTo(0,fwd?0:((window._kzScMem&&window._kzScMem[h])||0));}',
+        'route() session scroll memory',
+        'window._kzScMem',
+    )
+
+    # 24. Store scroll offsets in-memory only & purge legacy kz.sc.* localStorage entries
+    must_replace(
+        '$("#app").addEventListener("scroll",()=>{if(!window._scT)window._scT=setTimeout(()=>{window._scT=0;try{ls.set("kz.sc."+(location.hash||"#/home"),$("#app").scrollTop)}catch{}},300)},{passive:true});',
+        'window._kzScMem={};try{Object.keys(localStorage).forEach(k=>{if(k.startsWith("kz.sc."))localStorage.removeItem(k)})}catch{}\n$("#app").addEventListener("scroll",()=>{if(!window._scT)window._scT=setTimeout(()=>{window._scT=0;window._kzScMem[location.hash||"#/home"]=$("#app").scrollTop},200)},{passive:true});',
+        'scroll listener in-memory only',
+        'window._kzScMem={}',
     )
 
     app_js.write_text(js, encoding="utf-8")
