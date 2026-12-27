@@ -20,6 +20,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -82,33 +83,37 @@ def hash_stock(key: str) -> int:
 
 def infer_category(text: str) -> str:
     s = text.lower()
-    if re.search(r"(drone|quadcopter|fpv|gimbal|uav|smart\s?watch|smart\s?ring|earbud|headphone|printer|phone|laptop|tablet|charger|cable|power\s?bank|power\s?station|speaker|camera|dash\s?cam|projector|shaver|trimmer|usb|keyboard|mouse|bluetooth|ssd|monitor)", s):
+    if re.search(r"(baby|stroller|diaper|infant|toddler|kids\s?toy|montessori|kids\s?smart\s?watch|bottle\s?warmer|balance\s?bike|drawing\s?tablet|rc\s?stunt)", s):
+        return "Baby & Kids"
+    if re.search(r"(pet\s|dog\s|cat\s|collar|leash|litter|scratcher|pet\s?bed|pet\s?feeder|water\s?fountain|grooming\s?clipper|grooming\s?vacuum|dog\s?harness)", s):
+        return "Pet supplies"
+    if re.search(r"(car\s?charger|car\s?mount|tire\s?inflator|car\s?vacuum|car\s?seat|motorcycle|helmet\s?bluetooth|jump\s?starter|obd2|windshield)", s):
+        return "Automotive"
+    if re.search(r"(office\s?chair|laptop\s?stand|ergonomic\s?mouse|label\s?printer|desk\s?organizer|cable\s?organizer|document\s?scanner|docking\s?station|standing\s?desk|barcode\s?scanner|receipt\s?printer|presentation\s?clicker|mechanical\s?numpad|notebook|stapler|whiteboard|desk\s?mat)", s):
+        return "Office & Business"
+    if re.search(r"(drone|quadcopter|fpv|gimbal|uav|smart\s?watch|smart\s?ring|earbud|headphone|printer|phone|laptop|tablet|charger|cable|power\s?bank|power\s?station|speaker|camera|dash\s?cam|projector|shaver|trimmer|usb|keyboard|mouse|bluetooth|ssd|monitor|wifi|router|microphone)", s):
         return "Electronics"
-    if re.search(r"(women|handbag|tote|clutch|heel|blouse|skirt|scarf|earring|pendant|abaya|kurti|crossbody|sling\s?bag|sneaker|shoe|shirt|jacket|dress|hoodie|backpack|bag|wallet|sunglass|jean|t-shirt|clothing|fashion|jewelry|jewellery|ring|bracelet|necklace|wristwatch|quartz\s?watch|watch\s?strap)", s):
+    if re.search(r"(women|handbag|tote|clutch|heel|blouse|skirt|scarf|earring|pendant|abaya|kurti|crossbody|sling\s?bag|sneaker|shoe|shirt|jacket|dress|hoodie|backpack|bag|wallet|sunglass|jean|t-shirt|clothing|fashion|jewelry|jewellery|ring|bracelet|necklace|wristwatch|quartz\s?watch|watch\s?strap|blazer|cardigan|trench|boots|oxford|belt|leggings|duffle)", s):
         return "Fashion"
     if re.search(r"(gadget|electronics|watch)", s):
         return "Electronics"
-    if re.search(r"(lamp|chair|table|sofa|pillow|curtain|bed|decor|clock|organizer|storage|mirror|rug|shelf|furniture)", s):
+    if re.search(r"(lamp|chair|table|sofa|pillow|curtain|bed|decor|clock|organizer|storage|mirror|rug|shelf|shelves|furniture|blanket|vase|soap\s?dispenser|door\s?lock|cabinet\s?light)", s):
         return "Home & Living"
-    if re.search(r"(espresso|coffee|blender|humidifier|purifier|steamer|kettle|toaster|iron|fan|heater|vacuum|air\s?fryer|microwave|kitchen|cooker|pan|pot|knife)", s):
+    if re.search(r"(espresso|coffee|blender|humidifier|purifier|steamer|kettle|toaster|iron|fan|heater|vacuum|air\s?fryer|microwave|kitchen|cooker|pan|pot|knife|milk\s?frother|cooktop)", s):
         return "Home appliances"
     if re.search(r"(serum|cream|moisturiz|cleanser|lipstick|mascara|perfume|fragrance|skin|beauty|hair|shampoo|makeup|spf|sunscreen|retinol|niacinamide)", s):
         return "Beauty & Health"
-    if re.search(r"(lantern|camping|tent|yoga|bottle|flask|treadmill|dumbbell|gloves|fitness|sport|football|cricket|tennis|cycling|bike|gym|running)", s):
+    if re.search(r"(lantern|camping|tent|trekking|bike\s?pump|jump\s?rope|yoga|bottle|flask|treadmill|dumbbell|gloves|fitness|sport|football|cricket|tennis|cycling|bike|gym|running|fishing|golf|resistance\s?band|hiking)", s):
         return "Sports & Outdoors"
-    if re.search(r"(baby|stroller|diaper|infant|toddler|kids\s?toy)", s):
-        return "Baby & Kids"
-    if re.search(r"(pet\s|dog\s|cat\s|collar|leash|litter|scratcher|pet\s?bed)", s):
-        return "Pet supplies"
-    if re.search(r"(laptop\s?stand|ergonomic|label\s?printer|desk\s?organizer|notebook|pen|stapler|scanner|office|desk\s?mat|tripod|whiteboard|label)", s):
-        return "Office & Business"
     return "Electronics"
 
 
-def map_dummy_category(cat: str) -> str | None:
+def map_dummy_category(cat: str) -> str:
     c = cat.lower()
-    if c in ("groceries", "vehicle", "motorcycle"):
-        return None
+    if c == "groceries":
+        return "Groceries"
+    if c in ("vehicle", "motorcycle"):
+        return "Automotive"
     if c in ("smartphones", "laptops", "tablets", "mobile-accessories"):
         return "Electronics"
     if c in (
@@ -125,7 +130,7 @@ def map_dummy_category(cat: str) -> str | None:
         return "Home appliances"
     if c == "sports-accessories":
         return "Sports & Outdoors"
-    return None
+    return "Electronics"
 
 
 def curl_json(url: str, method: str = "GET", headers: dict[str, str] | None = None, body: str | None = None, timeout: int = 25) -> object:
@@ -142,23 +147,36 @@ def curl_json(url: str, method: str = "GET", headers: dict[str, str] | None = No
 
 
 def check_image_ok(url: str) -> bool:
-    try:
-        code = subprocess.check_output(
-            ["curl", "-sSL", "-I", "-o", "/dev/null", "-w", "%{http_code}", "--max-time", "8", "-A", UA, url],
-            text=True,
-            stderr=subprocess.DEVNULL,
-        ).strip()
-        if code == "200":
-            return True
-        # Some CDNs block HEAD requests; fall back to a 1-byte ranged GET
-        code2 = subprocess.check_output(
-            ["curl", "-sSL", "-r", "0-1024", "-o", "/dev/null", "-w", "%{http_code}", "--max-time", "10", "-A", UA, url],
-            text=True,
-            stderr=subprocess.DEVNULL,
-        ).strip()
-        return code2 in ("200", "206")
-    except Exception:
-        return False
+    for attempt in range(2):
+        try:
+            code = subprocess.check_output(
+                ["curl", "-sSL", "-I", "-o", "/dev/null", "-w", "%{http_code}", "--max-time", "8", "-A", UA, url],
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+            if code == "200":
+                return True
+            if code == "429" and attempt == 0:
+                time.sleep(0.6)
+                continue
+            # Some CDNs block HEAD requests; fall back to a 1-byte ranged GET
+            code2 = subprocess.check_output(
+                ["curl", "-sSL", "-r", "0-1024", "-o", "/dev/null", "-w", "%{http_code}", "--max-time", "10", "-A", UA, url],
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+            if code2 in ("200", "206"):
+                return True
+            if code2 == "429" and attempt == 0:
+                time.sleep(0.6)
+                continue
+            return False
+        except Exception:
+            if attempt == 0:
+                time.sleep(0.6)
+                continue
+            return False
+    return False
 
 
 def fetch_onefindme(keywords: list[str], limit: int, max_per_keyword: int = 16, aliexpress_only: bool = False) -> list[dict]:
@@ -283,15 +301,13 @@ def fetch_onefindme(keywords: list[str], limit: int, max_per_keyword: int = 16, 
 
 
 def fetch_dummyjson(limit: int) -> list[dict]:
-    data = curl_json("https://dummyjson.com/products?limit=200")
+    data = curl_json("https://dummyjson.com/products?limit=250")
     rows = (data.get("products") if isinstance(data, dict) else []) or []
     out: list[dict] = []
     for p in rows:
         if len(out) >= limit:
             break
         cat = map_dummy_category(str(p.get("category") or ""))
-        if not cat:
-            continue
         title = str(p.get("title") or "").strip()[:140]
         imgs = p.get("images") or []
         img = clean_https_url(p.get("thumbnail") or (imgs[0] if imgs else None))
@@ -369,13 +385,30 @@ def fetch_fakestore(limit: int) -> list[dict]:
 
 
 def fetch_glowjakt(limit: int, pages: int = 2) -> list[dict]:
+    total_pages = max(1, int(pages))
+
+    def _fetch_pg(pg: int) -> tuple[int, list[dict]]:
+        try:
+            data = curl_json(f"https://api.glowjakt.fi/api/products?size=30&page={pg}&sort=popular", timeout=25)
+            rows = (data.get("products") if isinstance(data, dict) else []) or []
+            return (pg, rows)
+        except Exception as e:
+            print(f"[SYNC WARN] Glowjakt page {pg} failed: {e}", file=sys.stderr)
+            return (pg, [])
+
+    pages_data: list[tuple[int, list[dict]]] = []
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        futs = [pool.submit(_fetch_pg, pg) for pg in range(1, total_pages + 1)]
+        for fut in futs:
+            try:
+                pages_data.append(fut.result())
+            except Exception:
+                pass
+    pages_data.sort(key=lambda x: x[0])
+
     out: list[dict] = []
-    for pg in range(1, max(1, int(pages)) + 1):
+    for _pg, rows in pages_data:
         if len(out) >= limit:
-            break
-        data = curl_json(f"https://api.glowjakt.fi/api/products?size=30&page={pg}&sort=popular")
-        rows = (data.get("products") if isinstance(data, dict) else []) or []
-        if not rows:
             break
         for p in rows:
             if len(out) >= limit:
@@ -458,7 +491,7 @@ def main() -> int:
     if not sources:
         sources = list(DEFAULT_SOURCES)
     keywords = [k.strip() for k in args.keywords.split(",") if k.strip()] or list(DEFAULT_KEYWORDS)
-    limit = max(5, min(2500, int(args.limit_per_source)))
+    limit = max(5, min(5000, int(args.limit_per_source)))
 
     access_token = os.environ.get("SUPABASE_ACCESS_TOKEN", "").strip()
     service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
@@ -539,7 +572,7 @@ def main() -> int:
             check_list = unique_imgs[:8]
         else:
             check_list = unique_imgs
-        with ThreadPoolExecutor(max_workers=24) as pool:
+        with ThreadPoolExecutor(max_workers=16) as pool:
             futs = {pool.submit(check_image_ok, u): u for u in check_list}
             for fut in as_completed(futs):
                 u = futs[fut]

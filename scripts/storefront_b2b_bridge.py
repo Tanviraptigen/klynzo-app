@@ -685,7 +685,7 @@ if app_js.exists():
         '  route(true,"bg");\n'
         '  if(all.length===1000){\n'
         '   const seen=new Set(all.map(r=>String(r.id)));\n'
-        '   for(let off=1000;off<5000;off+=1000){\n'
+        '   for(let off=1000;off<10000;off+=1000){\n'
         '    const pn=await fetchPg(off);\n'
         '    if(pn.error||!Array.isArray(pn.data)||!pn.data.length)break;\n'
         '    for(const r of pn.data){const k=String(r.id);if(!seen.has(k)){seen.add(k);all.push(r);}}\n'
