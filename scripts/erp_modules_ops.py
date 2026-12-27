@@ -7,7 +7,7 @@ ops_block = r"""
   const E = window.KlynzoEnt;
   if (!E || document.documentElement.dataset.kzOpsEnt) return;
   document.documentElement.dataset.kzOpsEnt = '1';
-  const { $, esc, taka, readJSON, saveJSON, getProducts, getAllSales, loadPOs, dlCSV, makeBarcodeSvg, IC } = E.h;
+  const { $, esc, taka, readJSON, saveJSON, getProducts, getAllSales, liveOrders, loadPOs, dlCSV, makeBarcodeSvg, IC } = E.h;
 
   // ═══════════════════════════════════════════════════════════
   // 1. EXECUTIVE DASHBOARD (overview)
@@ -293,7 +293,40 @@ ops_block = r"""
   // ═══════════════════════════════════════════════════════════
   // 4. ORDERS MANAGEMENT — MASTER-DETAIL (orders)
   // ═══════════════════════════════════════════════════════════
-  let ordTab = 'All', ordQ = '', ordSel = 0;
+  let ordTab = 'All', ordQ = '', ordSelId = null, ordLoaded = false, ordLoading = false, ordBusy = false, ordMsg = '', ordErr = '';
+  const ordFetch = async () => {
+    ordLoading = true; ordErr = '';
+    const { error } = await liveOrders.fetch();
+    ordLoading = false; ordLoaded = true;
+    if (error) ordErr = 'Could not load online orders: ' + (error.message || error);
+    E.rerender();
+  };
+  const ordUpdateStatus = async (rawId, dbStatus, isOnline, label) => {
+    if (ordBusy) return;
+    ordMsg = ''; ordErr = '';
+    if (!isOnline) {
+      const lblMap = { pending: 'Pending', confirmed: 'Confirmed', processing: 'Processing', shipped: 'Shipping', completed: 'Completed', cancelled: 'Cancelled' };
+      liveOrders.updatePosStatus(rawId, lblMap[dbStatus] || 'Pending');
+      ordMsg = 'POS order ' + rawId + ' updated to ' + label + '!';
+      E.rerender();
+      return;
+    }
+    ordBusy = true; E.rerender();
+    const { error } = await liveOrders.update(rawId, { status: dbStatus });
+    ordBusy = false;
+    if (error) ordErr = 'Update failed: ' + (error.message || error);
+    else ordMsg = 'Order #' + String(rawId).slice(0, 8).toUpperCase() + ' updated to ' + label + '!';
+    E.rerender();
+  };
+  const ordUpdatePatch = async (rawId, patch, okMsg) => {
+    if (ordBusy) return;
+    ordBusy = true; ordMsg = ''; ordErr = ''; E.rerender();
+    const { error } = await liveOrders.update(rawId, patch);
+    ordBusy = false;
+    if (error) ordErr = 'Update failed: ' + (error.message || error);
+    else ordMsg = okMsg;
+    E.rerender();
+  };
   E.register('orders', {
     title: 'Orders Management',
     items: [
@@ -302,30 +335,77 @@ ops_block = r"""
       ['cod',       'COD Tracker',  IC.cash],
     ],
     render(sub, main) {
+      if (!ordLoaded && !ordLoading) ordFetch();
       const all = getAllSales();
       if (sub === 'all') {
-        const list = all.filter(o => (ordTab === 'All' || o.status === ordTab) && (!ordQ || (o.id + ' ' + o.customer).toLowerCase().includes(ordQ.toLowerCase())));
-        if (ordSel >= list.length) ordSel = 0;
-        const cur = list[ordSel];
+        const q = ordQ.trim().toLowerCase();
+        const list = all.filter(o => {
+          if (ordTab !== 'All' && o.status !== ordTab) return false;
+          if (q && !(String(o.id) + ' ' + String(o.rawId || '') + ' ' + String(o.customer) + ' ' + String(o.phone || '')).toLowerCase().includes(q)) return false;
+          return true;
+        });
+        let cur = list.find(o => String(o.rawId || o.id) === String(ordSelId)) || list[0] || null;
+        if (cur && String(cur.rawId || cur.id) !== String(ordSelId)) ordSelId = cur.rawId || cur.id;
+        const pendCnt = all.filter(o => o.status === 'Pending').length;
+        const filters = [['All','All'],['Pending','Pending (' + pendCnt + ')'],['Confirmed','Confirmed'],['Processing','Processing'],['Shipping','Shipping'],['Completed','Delivered'],['Cancelled','Cancelled']];
+        const banner = (ordMsg ? '<div style="padding:9px 12px;border-radius:10px;background:#dcfce7;border:1px solid #86efac;color:#15803d;font-size:12.5px;font-weight:750">' + esc(ordMsg) + '</div>' : '') +
+          (ordErr ? '<div style="padding:9px 12px;border-radius:10px;background:#fee2e2;border:1px solid #fca5a5;color:#b91c1c;font-size:12.5px;font-weight:750">' + esc(ordErr) + '</div>' : '');
+        const dis = ordBusy ? ' disabled' : '';
         main.innerHTML =
-          '<div class="kz-epo-split">' +
+          banner +
+          '<div class="kz-epo-split kz-ord-split">' +
             '<div class="kz-epo-left">' +
-              '<div class="kz-e-hd"><b style="font-size:15px">Orders (' + all.length + ')</b><button type="button" class="kz-e-btn pri" style="height:30px;font-size:12px" data-ordpos="1">+ New POS</button></div>' +
-              '<div class="kz-e-seg" style="width:100%;justify-content:space-between">' + ['All','Completed','Pending','Cancelled'].map(t => '<button type="button" class="' + (ordTab===t?'active':'') + '" data-ordtab="' + t + '">' + t + '</button>').join('') + '</div>' +
-              '<input id="kzOrdQ" type="search" value="' + esc(ordQ) + '" placeholder="Search order ID or customer…" style="height:36px;padding:0 12px;border-radius:10px;border:1px solid #cbd5e1;font-size:13px">' +
-              '<div style="display:grid;gap:4px">' +
-                list.map((o, i) => '<button type="button" class="kz-epo-row' + (i===ordSel?' active':'') + '" data-ordsel="' + i + '" style="grid-template-columns:1fr 1fr auto"><span>' + esc(o.id) + '</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(o.customer) + '</span><b>' + taka(o.total) + '</b></button>').join('') +
+              '<div class="kz-e-hd"><b style="font-size:15px">Orders (' + all.length + ')</b><div style="display:flex;gap:6px"><button type="button" class="kz-e-btn" style="height:30px;font-size:12px" id="kzOrdRefresh">Refresh</button><button type="button" class="kz-e-btn pri" style="height:30px;font-size:12px" data-ordpos="1">+ New POS</button></div></div>' +
+              '<div class="kz-e-seg" style="width:100%;flex-wrap:wrap">' + filters.map(([k, lbl]) => '<button type="button" class="' + (ordTab===k?'active':'') + '" data-ordtab="' + k + '">' + lbl + '</button>').join('') + '</div>' +
+              '<input id="kzOrdQ" type="search" value="' + esc(ordQ) + '" placeholder="Search order ID, name, phone…" style="height:36px;padding:0 12px;border-radius:10px;border:1px solid #cbd5e1;font-size:13px">' +
+              '<div style="display:grid;gap:6px;max-height:560px;overflow-y:auto">' +
+                (list.length ? list.map(o => {
+                  const key = String(o.rawId || o.id);
+                  const active = cur && String(cur.rawId || cur.id) === key;
+                  const pCls = liveOrders.pillClass(o.status);
+                  const sLbl = liveOrders.displayLabel(o.status);
+                  return '<div class="kz-epo-row' + (active?' active':'') + '" data-ordsel="' + esc(key) + '" role="button" tabindex="0" style="grid-template-columns:1fr auto;gap:4px;text-align:left;cursor:pointer">' +
+                    '<div style="min-width:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b>' + esc(o.id) + '</b><span class="kz-e-pill ' + pCls + '" style="font-size:10px;padding:2px 7px">' + esc(sLbl) + '</span></div>' +
+                    '<b>' + taka(o.total) + '</b>' +
+                    '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;opacity:.85">' + esc(o.customer) + ' · ' + esc(o.channel) + '</span>' +
+                    (o.status === 'Pending'
+                      ? '<button type="button" class="kz-ord-inline-cf" data-ordst="' + esc(key) + ':confirmed:' + (o.isOnline ? 'online' : 'pos') + '"' + dis + '>Confirm</button>'
+                      : '<span style="font-size:11px;opacity:.7">' + esc(o.paymentStatus === 'paid' ? 'PAID' : 'UNPAID') + '</span>') +
+                  '</div>';
+                }).join('') : '<div style="text-align:center;padding:24px;color:#94a3b8;font-size:13px">' + (ordLoading ? 'Loading orders…' : 'No orders match this filter.') + '</div>') +
               '</div>' +
             '</div>' +
             '<div class="kz-epo-right">' +
-              (cur ? (
-                '<div class="kz-e-hd"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:18px">' + esc(cur.id) + '</b><span class="kz-e-pill ' + (cur.status==='Completed'?'ok':'warn') + '">' + esc(cur.status) + '</span><span class="kz-e-pill">' + esc(cur.channel) + '</span></div>' +
-                  '<div style="display:flex;gap:8px"><button type="button" class="kz-e-btn pri" data-ordship="' + esc(cur.id) + '">📦 Send to Shipment</button><button type="button" class="kz-e-btn" data-ordprt="' + esc(cur.id) + '">🖨 Invoice</button></div></div>' +
-                '<div class="kz-epo-kpis"><div class="kz-epo-kpi"><small>Customer</small><b style="font-size:15px">' + esc(cur.customer) + '</b></div><div class="kz-epo-kpi"><small>Payment</small><b style="font-size:15px">' + esc(cur.payment) + '</b></div><div class="kz-epo-kpi"><small>Order Date</small><b style="font-size:15px">' + esc(String(cur.date).slice(0,10)) + '</b></div><div class="kz-epo-kpi"><small>Total</small><b>' + taka(cur.total) + '</b></div></div>' +
+              (cur ? (() => {
+                const key = String(cur.rawId || cur.id);
+                const kind = cur.isOnline ? 'online' : 'pos';
+                const pCls = liveOrders.pillClass(cur.status);
+                const sLbl = liveOrders.displayLabel(cur.status);
+                const isPaid = cur.paymentStatus === 'paid';
+                return '<div class="kz-e-hd" style="flex-wrap:wrap;gap:8px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:18px">' + esc(cur.id) + '</b><span class="kz-e-pill ' + pCls + '">' + esc(sLbl) + '</span><span class="kz-e-pill ' + (isPaid?'ok':'warn') + '">' + (isPaid?'Paid':'Unpaid') + '</span><span class="kz-e-pill">' + esc(cur.channel) + '</span></div>' +
+                  '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="kz-e-btn pri" data-ordship="' + esc(key) + '">Send to Shipment</button><button type="button" class="kz-e-btn" data-ordprt="' + esc(key) + '">Invoice</button></div></div>' +
+                '<div class="kz-e-card" style="display:grid;gap:8px">' +
+                  '<b style="font-size:12.5px">Order Status Controls' + (cur.isOnline ? ' (Live to Customer App)' : ' (POS Local)') + '</b>' +
+                  '<div class="kz-ord-actbar">' +
+                    '<button type="button" class="kz-ord-btn conf" data-ordst="' + esc(key) + ':confirmed:' + kind + '"' + (dis || (cur.status==='Confirmed'?' disabled':'')) + '>Confirm Order</button>' +
+                    '<button type="button" class="kz-ord-btn proc" data-ordst="' + esc(key) + ':processing:' + kind + '"' + (dis || (cur.status==='Processing'?' disabled':'')) + '>Processing</button>' +
+                    '<button type="button" class="kz-ord-btn ship" data-ordst="' + esc(key) + ':shipped:' + kind + '"' + (dis || (cur.status==='Shipping'?' disabled':'')) + '>Mark Shipping</button>' +
+                    '<button type="button" class="kz-ord-btn deliv" data-ordst="' + esc(key) + ':completed:' + kind + '"' + (dis || (cur.status==='Completed'?' disabled':'')) + '>Mark Delivered</button>' +
+                    '<button type="button" class="kz-ord-btn canc" data-ordst="' + esc(key) + ':cancelled:' + kind + '"' + (dis || (cur.status==='Cancelled'?' disabled':'')) + '>Cancel</button>' +
+                    (cur.isOnline ? '<button type="button" class="kz-ord-btn pay" data-ordpay="' + esc(key) + ':' + (isPaid?'unpaid':'paid') + '"' + dis + '>' + (isPaid?'Mark Unpaid':'Mark Paid') + '</button>' : '') +
+                  '</div>' +
+                  (cur.isOnline ? '<form id="kzOrdTrackForm" data-oid="' + esc(key) + '" style="display:flex;gap:8px;flex-wrap:wrap"><input name="tracking_note" value="' + esc(cur.trackingNote || '') + '" placeholder="Courier / Tracking note (e.g. SteadFast #SF12345 · With rider)" style="flex:1 1 200px;height:34px;padding:0 10px;border-radius:9px;border:1px solid #cbd5e1;font-size:12.5px"><button type="submit" class="kz-e-btn pri" style="height:34px"' + dis + '>Save Note</button></form>' : '') +
+                '</div>' +
+                '<div class="kz-epo-kpis"><div class="kz-epo-kpi"><small>Customer</small><b style="font-size:15px">' + esc(cur.customer) + '</b><div style="font-size:11.5px;color:#64748b">' + esc(cur.phone || '—') + '</div></div><div class="kz-epo-kpi"><small>Payment</small><b style="font-size:15px">' + esc(cur.payment) + '</b><div style="font-size:11.5px;color:#64748b">' + (isPaid?'Paid':'Unpaid') + '</div></div><div class="kz-epo-kpi"><small>Order Date</small><b style="font-size:15px">' + esc(String(cur.date).slice(0,10)) + '</b></div><div class="kz-epo-kpi"><small>Total</small><b>' + taka(cur.total) + '</b></div></div>' +
+                (cur.address ? '<div style="font-size:12.5px;color:#64748b;padding:0 2px"><b>Delivery Address:</b> ' + esc(cur.address) + '</div>' : '') +
                 '<div style="overflow-x:auto"><table class="kz-e-tbl"><thead><tr><th>Item</th><th>Qty</th><th>Unit Price</th><th>Line Total</th></tr></thead><tbody>' +
-                  (cur.items.length ? cur.items.map(it => '<tr><td><b>' + esc(it.name) + '</b></td><td>' + it.qty + '</td><td>' + taka(it.price) + '</td><td><b>' + taka(it.qty * it.price) + '</b></td></tr>').join('') : '<tr><td colspan="4">Order summary: ' + taka(cur.total) + '</td></tr>') +
-                '</tbody></table></div>'
-              ) : '<div style="text-align:center;padding:40px;color:#94a3b8">No orders match this filter.</div>') +
+                  (cur.items.length ? cur.items.map(it => {
+                    const qty = Number(it.quantity ?? it.qty ?? 1);
+                    const up = Number(it.unit_price ?? it.price ?? 0);
+                    return '<tr><td><b>' + esc(it.name || 'Item') + '</b></td><td>' + qty + '</td><td>' + taka(up) + '</td><td><b>' + taka(qty * up) + '</b></td></tr>';
+                  }).join('') : '<tr><td colspan="4">Order summary: ' + taka(cur.total) + '</td></tr>') +
+                '</tbody></table></div>';
+              })() : '<div style="text-align:center;padding:40px;color:#94a3b8">No orders match this filter.</div>') +
             '</div>' +
           '</div>';
       } else if (sub === 'analytics') {
@@ -346,14 +426,36 @@ ops_block = r"""
     },
     onClick(e) {
       if (e.target.closest('[data-ordpos]')) { E.open('sales', 'pos'); return true; }
-      const t = e.target.closest('[data-ordtab]'); if (t) { ordTab = t.dataset.ordtab; ordSel = 0; E.rerender(); return true; }
-      const s = e.target.closest('[data-ordsel]'); if (s) { ordSel = Number(s.dataset.ordsel); E.rerender(); return true; }
+      if (e.target.closest('#kzOrdRefresh')) { ordMsg = ''; ordErr = ''; ordFetch(); return true; }
+      const stBtn = e.target.closest('[data-ordst]');
+      if (stBtn) {
+        const parts = String(stBtn.dataset.ordst || '').split(':');
+        const rawId = parts[0], dbSt = parts[1], kind = parts[2];
+        const lbl = liveOrders.displayLabel(dbSt);
+        if (rawId && dbSt) {
+          ordSelId = rawId;
+          ordUpdateStatus(rawId, dbSt, kind === 'online', lbl);
+        }
+        return true;
+      }
+      const payBtn = e.target.closest('[data-ordpay]');
+      if (payBtn) {
+        const parts = String(payBtn.dataset.ordpay || '').split(':');
+        const rawId = parts[0], ps = parts[1];
+        if (rawId && ps) {
+          ordUpdatePatch(rawId, { payment_status: ps, paid_at: ps === 'paid' ? new Date().toISOString() : null }, 'Payment marked ' + ps.toUpperCase() + '!');
+        }
+        return true;
+      }
+      const t = e.target.closest('[data-ordtab]'); if (t) { ordTab = t.dataset.ordtab; ordSelId = null; E.rerender(); return true; }
+      const s = e.target.closest('[data-ordsel]'); if (s) { ordSelId = s.dataset.ordsel; ordMsg = ''; ordErr = ''; E.rerender(); return true; }
       const sh = e.target.closest('[data-ordship]');
       if (sh) {
-        const o = getAllSales().find(x => x.id === sh.dataset.ordship);
+        const key = String(sh.dataset.ordship);
+        const o = getAllSales().find(x => String(x.rawId || x.id) === key || String(x.id) === key);
         if (o) {
           const shps = readJSON('klynzo-erp-shipments-v1', []);
-          shps.unshift({ id: 'KZ-SHP-' + (8801 + shps.length), ref: o.id, customer: o.customer, courier: 'Steadfast', dest: 'Dhaka', cod: Math.max(0, o.total - o.paid), status: 'Pending' });
+          shps.unshift({ id: 'KZ-SHP-' + (8801 + shps.length), ref: o.id, customer: o.customer, courier: 'Steadfast', dest: o.address || 'Dhaka', cod: Math.max(0, o.total - o.paid), status: 'Pending' });
           saveJSON('klynzo-erp-shipments-v1', shps);
           E.open('shipment', 'tracking');
         }
@@ -361,7 +463,8 @@ ops_block = r"""
       }
       const pr = e.target.closest('[data-ordprt]');
       if (pr) {
-        const o = getAllSales().find(x => x.id === pr.dataset.ordprt);
+        const key = String(pr.dataset.ordprt);
+        const o = getAllSales().find(x => String(x.rawId || x.id) === key || String(x.id) === key);
         const m = $('kzPosModal'), b = $('kzRcptBody');
         if (o && m && b) {
           b.innerHTML = '<div class="kz-rcpt-hd"><h3>Klynzo</h3><p>Order Invoice</p></div><div class="kz-rcpt-meta"><span>' + esc(o.id) + '</span><span>' + esc(o.customer) + '</span></div><div class="kz-rcpt-items"><div><span>Total Items</span><b>' + taka(o.total) + '</b></div></div><div class="kz-rcpt-tot"><span>Total</span><b>' + taka(o.total) + '</b></div>';
@@ -371,7 +474,21 @@ ops_block = r"""
       }
     },
     onInput(e) {
-      if (e.target.id === 'kzOrdQ') { ordQ = e.target.value; E.rerender(); setTimeout(() => { const el = $('kzOrdQ'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 0); return true; }
+      if (e.target.id === 'kzOrdQ') {
+        const pos = e.target.selectionStart;
+        ordQ = e.target.value;
+        E.rerender();
+        setTimeout(() => { const el = $('kzOrdQ'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch {} } }, 0);
+        return true;
+      }
+    },
+    onSubmit(e, fd) {
+      if (e.target.id === 'kzOrdTrackForm') {
+        const oid = e.target.dataset.oid;
+        const note = String(fd.get('tracking_note') || '').trim() || null;
+        if (oid) ordUpdatePatch(oid, { tracking_note: note }, 'Courier / tracking note saved!');
+        return true;
+      }
     }
   });
 

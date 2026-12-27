@@ -243,9 +243,40 @@ body.kz-os-dark .kz-e-form label{color:#94a3b8}
 .kz-e-form input,.kz-e-form select{height:36px;padding:0 10px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-family:inherit;font-size:13px}
 body.kz-os-dark .kz-e-form input,body.kz-os-dark .kz-e-form select{background:#1e293b;border-color:#334155;color:#f8fafc}
 
+.kz-e-pill.info{background:#dbeafe;color:#1d4ed8}
+.kz-e-pill.proc{background:#e0e7ff;color:#4338ca}
+.kz-e-pill.ship{background:#cffafe;color:#0e7490}
+body.kz-os-dark .kz-e-pill.ok{background:rgba(16,185,129,.22);color:#6ee7b7}
+body.kz-os-dark .kz-e-pill.warn{background:rgba(245,158,11,.22);color:#fcd34d}
+body.kz-os-dark .kz-e-pill.bad{background:rgba(239,68,68,.22);color:#fca5a5}
+body.kz-os-dark .kz-e-pill.info{background:rgba(59,130,246,.22);color:#93c5fd}
+body.kz-os-dark .kz-e-pill.proc{background:rgba(99,102,241,.22);color:#c7d2fe}
+body.kz-os-dark .kz-e-pill.ship{background:rgba(6,182,212,.22);color:#67e8f9}
+.kz-ord-actbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.kz-ord-btn{height:32px;padding:0 11px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font:750 11.5px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.kz-ord-btn:disabled{opacity:.5;cursor:not-allowed}
+.kz-ord-btn.conf{background:#2563eb;border-color:#2563eb;color:#fff}
+.kz-ord-btn.proc{background:#4f46e5;border-color:#4f46e5;color:#fff}
+.kz-ord-btn.ship{background:#0891b2;border-color:#0891b2;color:#fff}
+.kz-ord-btn.deliv{background:#059669;border-color:#059669;color:#fff}
+.kz-ord-btn.canc{background:#fef2f2;border-color:#fca5a5;color:#b91c1c}
+.kz-ord-btn.pay{background:#0f172a;border-color:#0f172a;color:#fff}
+.kz-ord-btn.sm{height:24px;padding:0 8px;font-size:11px;border-radius:7px}
+body.kz-os-dark .kz-ord-btn{background:#1e293b;border-color:#334155;color:#f1f5f9}
+body.kz-os-dark .kz-ord-btn.conf{background:#2563eb;border-color:#2563eb}
+body.kz-os-dark .kz-ord-btn.proc{background:#4f46e5;border-color:#4f46e5}
+body.kz-os-dark .kz-ord-btn.ship{background:#0891b2;border-color:#0891b2}
+body.kz-os-dark .kz-ord-btn.deliv{background:#059669;border-color:#059669}
+body.kz-os-dark .kz-ord-btn.canc{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.45);color:#fca5a5}
+body.kz-os-dark .kz-ord-btn.pay{background:#334155;border-color:#475569;color:#f8fafc}
+.kz-ord-inline-cf{height:24px;padding:0 8px;border-radius:7px;border:0;background:#2563eb;color:#fff;font:800 11px/1 inherit;cursor:pointer;white-space:nowrap}
+.kz-ord-inline-cf:hover{background:#1d4ed8}
+.kz-ord-inline-cf:disabled{opacity:.5;cursor:not-allowed}
+
 @media(max-width:1080px){
   .kz-kpi-matrix{grid-template-columns:repeat(2,minmax(0,1fr))}
   .kz-e-2col,.kz-epos-layout,.kz-epo-split{grid-template-columns:1fr}
+  .kz-ord-split .kz-epo-right{order:-1}
   .kz-epo-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:720px){
@@ -280,7 +311,10 @@ body.kz-os-dark .kz-e-form input,body.kz-os-dark .kz-e-form select{background:#1
       { id: 106, name: 'Atelier Leather Tote', price: 3890, stock: 12, category: 'Bags' },
     ];
   };
-  const getOnlineOrders = () => (typeof orders !== 'undefined' && Array.isArray(orders)) ? orders : [];
+  const getOnlineOrders = () => {
+    if (Array.isArray(window.__kzLiveOrders)) return window.__kzLiveOrders;
+    return (typeof orders !== 'undefined' && Array.isArray(orders)) ? orders : [];
+  };
 
   const POS_KEY = 'klynzo-erp-pos-sales-v1';
   const HELD_KEY = 'klynzo-erp-held-sales-v1';
@@ -409,33 +443,145 @@ body.kz-os-dark .kz-e-form input,body.kz-os-dark .kz-e-form select{background:#1
     return pos;
   };
 
+  const liveOrders = {
+    STATUS_MAP: {
+      pending: 'Pending',
+      confirmed: 'Confirmed',
+      processing: 'Processing',
+      shipped: 'Shipping',
+      completed: 'Completed',
+      delivered: 'Completed',
+      cancelled: 'Cancelled',
+    },
+    LABEL_TO_DB: {
+      Pending: 'pending',
+      Confirmed: 'confirmed',
+      Processing: 'processing',
+      Shipping: 'shipped',
+      Completed: 'completed',
+      Delivered: 'completed',
+      Cancelled: 'cancelled',
+    },
+    pillClass(statusLabel) {
+      const s = String(statusLabel || '').toLowerCase();
+      if (s === 'completed' || s === 'delivered') return 'ok';
+      if (s === 'confirmed') return 'info';
+      if (s === 'processing') return 'proc';
+      if (s === 'shipping' || s === 'shipped') return 'ship';
+      if (s === 'cancelled') return 'bad';
+      return 'warn';
+    },
+    displayLabel(statusLabel) {
+      const s = String(statusLabel || '').toLowerCase();
+      if (s === 'completed' || s === 'delivered') return 'Delivered';
+      if (s === 'shipped' || s === 'shipping') return 'Shipping';
+      if (s === 'confirmed') return 'Confirmed';
+      if (s === 'processing') return 'Processing';
+      if (s === 'cancelled') return 'Cancelled';
+      return 'Pending';
+    },
+    list() {
+      return getOnlineOrders();
+    },
+    syncGlobal(rows) {
+      const arr = Array.isArray(rows) ? rows : [];
+      window.__kzLiveOrders = arr;
+      try {
+        if (typeof orders !== 'undefined' && Array.isArray(orders)) {
+          orders.splice(0, orders.length, ...arr);
+        }
+      } catch (e) {}
+      return arr;
+    },
+    async fetch() {
+      const sb = window.__kzErpClient;
+      if (!sb) return { data: null, error: new Error('Supabase connection unavailable — sign in online first.') };
+      const { data, error } = await sb.from('orders').select('*').order('created_at', { ascending: false }).limit(200);
+      if (error) return { data: null, error };
+      return { data: liveOrders.syncGlobal(data || []), error: null };
+    },
+    async update(rawId, patch) {
+      const sb = window.__kzErpClient;
+      if (!sb) return { data: null, error: new Error('Supabase connection unavailable — sign in online first.') };
+      const { data, error } = await sb.from('orders').update(patch).eq('id', rawId).select().single();
+      if (error) return { data: null, error };
+      const cur = [...liveOrders.list()];
+      const idx = cur.findIndex(o => String(o.id) === String(rawId));
+      if (idx >= 0 && data) cur[idx] = { ...cur[idx], ...data };
+      else if (data) cur.unshift(data);
+      liveOrders.syncGlobal(cur);
+      return { data: idx >= 0 ? cur[idx] : data, error: null };
+    },
+    updatePosStatus(id, statusLabel) {
+      const pos = ensureSeedSales();
+      const idx = pos.findIndex(s => String(s.id) === String(id));
+      if (idx < 0) return null;
+      pos[idx].status = statusLabel;
+      if (statusLabel === 'Completed') pos[idx].paid = Number(pos[idx].total) || 0;
+      saveJSON(POS_KEY, pos);
+      return pos[idx];
+    },
+  };
+
   const getAllSales = () => {
     const pos = ensureSeedSales().map(s => ({
       id: s.id || 'POS-' + Math.random().toString(36).slice(2,6),
+      rawId: s.id,
+      isOnline: false,
       date: s.date || s.created_at || new Date().toISOString(),
       channel: 'POS',
       customer: s.customer || 'Walk-in customer',
+      phone: s.phone || '',
+      address: s.address || '',
       payment: s.payment || 'Cash',
-      status: s.status || 'Completed',
+      paymentStatus: (s.paid != null && Number(s.paid) >= Number(s.total || 0)) ? 'paid' : 'unpaid',
+      status: liveOrders.STATUS_MAP[String(s.status || 'completed').toLowerCase()] || (s.status || 'Completed'),
+      rawStatus: String(s.status || 'completed').toLowerCase(),
       discount: Number(s.discount) || 0,
       tax: Number(s.tax) || 0,
       total: Number(s.total) || 0,
       paid: s.paid != null ? Number(s.paid) : (Number(s.total) || 0),
-      items: Array.isArray(s.items) ? s.items : [],
+      deliveryZone: 0,
+      subtotal: Number(s.total) || 0,
+      trackingNote: '',
+      items: (Array.isArray(s.items) ? s.items : []).map(it => ({
+        ...it,
+        name: it.name || 'Item',
+        qty: Number(it.quantity ?? it.qty ?? 1),
+        price: Number(it.unit_price ?? it.price ?? 0),
+      })),
     }));
-    const onl = getOnlineOrders().map(o => ({
-      id: o.order_number || ('ORD-' + o.id),
-      date: o.created_at || new Date().toISOString(),
-      channel: 'Online',
-      customer: o.customer_name || o.email || 'Online Buyer',
-      payment: o.payment_method || 'COD',
-      status: (o.status === 'delivered' || o.status === 'completed') ? 'Completed' : (o.status === 'cancelled' ? 'Cancelled' : 'Pending'),
-      discount: Number(o.discount) || 0,
-      tax: 0,
-      total: Number(o.total) || 0,
-      paid: (o.status === 'delivered' || o.status === 'completed') ? (Number(o.total) || 0) : 0,
-      items: Array.isArray(o.items) ? o.items : [],
-    }));
+    const onl = getOnlineOrders().map(o => {
+      const rawSt = String(o.status || 'pending').toLowerCase();
+      const rawItems = Array.isArray(o.items) ? o.items : (typeof o.items === 'string' ? (() => { try { return JSON.parse(o.items); } catch { return []; } })() : []);
+      return {
+        id: o.order_number || ('ORD-' + String(o.id || '').slice(0, 8).toUpperCase()),
+        rawId: o.id,
+        isOnline: true,
+        date: o.created_at || new Date().toISOString(),
+        channel: 'Online',
+        customer: o.customer_name || o.email || 'Online Buyer',
+        phone: o.phone || '',
+        address: o.address || '',
+        payment: o.payment_method || 'COD',
+        paymentStatus: o.payment_status || 'unpaid',
+        status: liveOrders.STATUS_MAP[rawSt] || 'Pending',
+        rawStatus: rawSt,
+        discount: Number(o.discount) || 0,
+        tax: 0,
+        deliveryZone: Number(o.delivery_zone || 60),
+        subtotal: Number(o.subtotal || 0),
+        total: Number(o.total) || 0,
+        paid: (o.payment_status === 'paid' || rawSt === 'completed' || rawSt === 'delivered') ? (Number(o.total) || 0) : 0,
+        trackingNote: o.tracking_note || '',
+        items: rawItems.map(it => ({
+          ...it,
+          name: it.name || 'Item',
+          qty: Number(it.quantity ?? it.qty ?? 1),
+          price: Number(it.unit_price ?? it.price ?? 0),
+        })),
+      };
+    });
     return [...pos, ...onl].sort((a, b) => new Date(b.date) - new Date(a.date));
   };
 
@@ -1151,7 +1297,8 @@ body.kz-os-dark .kz-e-form input,body.kz-os-dark .kz-e-form select{background:#1
     exit: exitEnterprise,
     rerender: renderEnt,
     setSub: s => { curSub = s; renderEnt(); },
-    h: { $, esc, taka, readJSON, saveJSON, getProducts, getOnlineOrders, getAllSales, loadPOs, dlCSV, makeBarcodeSvg, IC }
+    liveOrders,
+    h: { $, esc, taka, readJSON, saveJSON, getProducts, getOnlineOrders, getAllSales, liveOrders, loadPOs, dlCSV, makeBarcodeSvg, IC }
   };
 })();
 </script>
