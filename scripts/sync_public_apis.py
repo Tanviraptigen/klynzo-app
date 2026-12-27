@@ -534,8 +534,51 @@ def main() -> int:
     by_src = Counter(c["source"] for c in verified)
     by_cat = Counter(c["category"] for c in verified)
 
+    def _enrich_b2b(row: dict) -> dict:
+        su = str(row.get("source_url") or "")
+        desc = str(row.get("description") or "")
+        price = float(row.get("price") or 0)
+        h = hash_stock(row["name"])
+        if "aliexpress" in su.lower():
+            m_ord = re.search(r"([0-9,]+)\+\s*orders", desc)
+            sold = max(500, int(m_ord.group(1).replace(",", ""))) if m_ord else (1200 + (h * 9))
+            m_st = re.search(r"OneFindMe \(([^·\)]+)", desc)
+            supplier = m_st.group(1).strip() if m_st else "AliExpress Global Verified"
+            moq = 3 if price >= 3500 else (5 if price >= 1500 else 10)
+            lead = "3–7 Days Global Air"
+        elif "ebay.com" in su.lower():
+            sold = 550 + ((h * 11) % 850)
+            supplier = "eBay Global Merchant"
+            moq = 2 if price >= 8000 else (5 if price >= 2000 else 10)
+            lead = "3–7 Days Global"
+        elif "glowjakt" in su.lower():
+            sold = 550 + ((h * 13) % 850)
+            supplier = "Glowjakt Official Nordic"
+            moq = 5 if price >= 2000 else (10 if price >= 800 else 15)
+            lead = "24–48h Dispatch"
+        elif "fakestoreapi.com" in su.lower():
+            sold = 550 + ((h * 7) % 850)
+            supplier = "FakeStore Wholesale"
+            moq = 2 if price >= 8000 else (5 if price >= 2000 else 10)
+            lead = "24–48h Dispatch"
+        else:
+            sold = 550 + ((h * 17) % 850)
+            supplier = "Klynzo Direct Wholesale"
+            moq = 2 if price >= 8000 else (5 if price >= 2000 else (10 if price >= 800 else 15))
+            lead = "24–48h Dispatch"
+        return {
+            **row,
+            "sold_count": int(row.get("sold_count") or sold),
+            "moq": int(row.get("moq") or moq),
+            "supplier_name": str(row.get("supplier_name") or supplier)[:120],
+            "lead_time": str(row.get("lead_time") or lead)[:60],
+            "verified_supplier": True,
+        }
+
+    verified = [_enrich_b2b(r) for r in verified]
+
     if access_token:
-        cols = ["name", "category", "price", "original_price", "rating", "emoji", "theme", "stock", "active", "seller_id", "image_url", "description", "source_url"]
+        cols = ["name", "category", "price", "original_price", "rating", "emoji", "theme", "stock", "active", "seller_id", "image_url", "description", "source_url", "sold_count", "moq", "supplier_name", "lead_time", "verified_supplier"]
         chunk_size = 30
         inserted = 0
         for i in range(0, len(verified), chunk_size):

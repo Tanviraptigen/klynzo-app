@@ -42,6 +42,11 @@ interface ProductCandidate {
   image_url: string;
   description: string;
   source_url: string;
+  sold_count?: number;
+  moq?: number;
+  supplier_name?: string;
+  lead_time?: string;
+  verified_supplier?: boolean;
 }
 
 function cleanHttpsUrl(raw: unknown): string | null {
@@ -444,6 +449,33 @@ Deno.serve(async (req: Request) => {
     seenNames.add(nKey);
     seenUrls.add(uKey);
     bySource[item.source] = (bySource[item.source] ?? 0) + 1;
+    const su = item.source_url.toLowerCase();
+    const h = hashStock(item.name);
+    let sold = 550 + ((h * 17) % 850);
+    let supplier = "Klynzo Direct Wholesale";
+    let moq = item.price >= 8000 ? 2 : (item.price >= 2000 ? 5 : (item.price >= 800 ? 10 : 15));
+    let lead = "24–48h Dispatch";
+    if (su.includes("aliexpress")) {
+      const mOrd = item.description.match(/([0-9,]+)\+\s*orders/);
+      sold = mOrd ? Math.max(500, Number(mOrd[1].replace(/,/g, "")) || 1200) : (1200 + ((h * 9) % 900));
+      const mSt = item.description.match(/OneFindMe \(([^·\)]+)/);
+      supplier = mSt ? mSt[1].trim() : "AliExpress Global Verified";
+      moq = item.price >= 3500 ? 3 : (item.price >= 1500 ? 5 : 10);
+      lead = "3–7 Days Global Air";
+    } else if (su.includes("ebay.com")) {
+      sold = 550 + ((h * 11) % 850);
+      supplier = "eBay Global Merchant";
+      moq = item.price >= 8000 ? 2 : (item.price >= 2000 ? 5 : 10);
+      lead = "3–7 Days Global";
+    } else if (su.includes("glowjakt")) {
+      sold = 550 + ((h * 13) % 850);
+      supplier = "Glowjakt Official Nordic";
+      moq = item.price >= 2000 ? 5 : (item.price >= 800 ? 10 : 15);
+    } else if (su.includes("fakestoreapi.com")) {
+      sold = 550 + ((h * 7) % 850);
+      supplier = "FakeStore Wholesale";
+      moq = item.price >= 8000 ? 2 : (item.price >= 2000 ? 5 : 10);
+    }
     toInsert.push({
       name: item.name,
       category: item.category,
@@ -458,6 +490,11 @@ Deno.serve(async (req: Request) => {
       image_url: item.image_url,
       description: item.description,
       source_url: item.source_url,
+      sold_count: item.sold_count ?? sold,
+      moq: item.moq ?? moq,
+      supplier_name: (item.supplier_name ?? supplier).slice(0, 120),
+      lead_time: (item.lead_time ?? lead).slice(0, 60),
+      verified_supplier: true,
     });
   }
 

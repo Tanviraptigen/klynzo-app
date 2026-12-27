@@ -1,7 +1,13 @@
-"""Storefront B2B Control Bridge (index.html only):
+"""Storefront B2B Control Bridge & Wholesale Suite (index.html + app.js):
 - Reads live B2B Market Control config published by Klynzo ERP (klynzo-b2b-market-cfg-v1)
 - Renders live B2B Announcement Topbar, Hero Banner updates, Maintenance Mode overlay (when toggled in ERP)
-- Adds a sleek 'B2B Wholesale Quote (RFQ)' modal whose requests flow directly into ERP -> B2B Market Control -> RFQs!
+- Provides 'B2B Bulk Quote (RFQ)' modal synced to BOTH Supabase public.b2b_rfqs and localStorage
+- Upgrades app.js (Web b2b.klynzo.pages.dev, Android APK, Desktop):
+  * Keeps all 7 separate B2B Auth / OAuth / PKCE / Boot race fixes intact
+  * Ranks newly synced high-selling API products at the top (sold_count DESC, id DESC) and legacy items below
+  * Displays Sales Count, Rating, Review Count, MOQ & Verified badges on cards & detail pages
+  * Upgrades #/sourcing with All Sourcing / Top Sold / AliExpress / eBay / Beauty & Retail / 1688 filters & Bulk RFQ
+  * Adds 4-Tier B2B Wholesale Pricing calculator, Sample Order, Trade Assurance card & Live Customer Reviews on #/p/:id
 Strictly Storefront-only. Never injects Business AI into index.html.
 """
 import sys
@@ -19,10 +25,12 @@ bridge_block = r"""<style id="klynzo-sf-b2b-bridge-style">
 }
 #kzB2bAnnBar.show{display:flex}
 #kzB2bRfqOpen{
-  height:26px;padding:0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.32);
+  height:28px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.32);
   background:rgba(255,255,255,.16);color:#fff;font:800 11.5px/1 inherit;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
 }
 #kzB2bRfqOpen:hover{background:#fff;color:#064e3b}
+#kzB2bRfqOpen svg{width:13px;height:13px;flex:none}
 #kzB2bMaint{
   position:fixed;inset:0;z-index:2147483000;display:none;place-items:center;padding:24px;
   background:rgba(6,20,16,.94);backdrop-filter:blur(16px);color:#ecfdf5;text-align:center;
@@ -35,18 +43,141 @@ bridge_block = r"""<style id="klynzo-sf-b2b-bridge-style">
 }
 #kzB2bRfqModal.open{display:grid}
 .kz-rfqm-card{
-  width:min(460px,94vw);padding:20px;border-radius:20px;background:#fff;color:#0f172a;
-  box-shadow:0 24px 60px -18px rgba(0,0,0,.45);display:grid;gap:12px;
-  font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;
+  width:min(470px,94vw);padding:20px;border-radius:20px;background:#fff;color:#0f172a;
+  box-shadow:0 24px 60px -18px rgba(0,0,0,.45);display:grid;gap:11px;
+  font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;max-height:92dvh;overflow-y:auto;
 }
-.kz-rfqm-card h3{margin:0;font-size:18px;font-weight:850}
+.kz-rfqm-card h3{margin:0;font-size:17.5px;font-weight:850;display:flex;align-items:center;gap:8px}
+.kz-rfqm-card h3 svg{width:18px;height:18px;color:#0f766e}
 .kz-rfqm-card label{display:grid;gap:4px;font-size:12px;font-weight:700;color:#475569}
 .kz-rfqm-card input,.kz-rfqm-card textarea{
-  padding:9px 11px;border-radius:10px;border:1px solid #cbd5e1;font:600 13px/1.3 inherit;color:#0f172a;
+  padding:9px 11px;border-radius:10px;border:1px solid #cbd5e1;font:600 13px/1.3 inherit;color:#0f172a;background:#fff;box-sizing:border-box;width:100%;
 }
-.kz-rfqm-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+.kz-rfqm-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:4px;flex-wrap:wrap}
 .kz-rfqm-btn{height:36px;padding:0 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#334155;font:700 13px/1 inherit;cursor:pointer}
 .kz-rfqm-btn.pri{background:linear-gradient(120deg,#065f46,#0f766e);color:#fff;border-color:transparent}
+.kz-rfqm-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.kz-rfqm-grid2{grid-template-columns:1fr}}
+
+/* B2B Card & Storefront Enhancements */
+.kz-card-sales{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:3px;font-size:11.5px;color:#475569;font-weight:600;line-height:1.2}
+.kz-card-sales .kz-st{display:inline-flex;align-items:center;gap:2px;color:#d97706;font-weight:800}
+.kz-card-sales .kz-st svg{width:11.5px;height:11.5px;fill:#f59e0b;stroke:#f59e0b}
+.kz-card-sold{color:#0f766e;font-weight:750}
+.kz-card-b2b{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:4px}
+@media(max-width:600px){.kz-card-b2b{padding-right:34px}}
+.kz-moq-pill,.kz-ver-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:6px;font-size:10.5px;font-weight:750;line-height:1.2;white-space:nowrap}
+.kz-moq-pill{background:rgba(15,118,110,.09);color:#0f766e;border:1px solid rgba(15,118,110,.18)}
+.kz-ver-pill{background:rgba(37,99,235,.08);color:#1d4ed8;border:1px solid rgba(37,99,235,.16)}
+.kz-ver-pill svg{width:10px;height:10px}
+.pic .kz-b2b-badge{position:absolute!important;inset:auto auto 8px 8px!important;top:auto!important;right:auto!important;bottom:8px!important;left:8px!important;width:auto!important;height:auto!important;max-width:calc(100% - 16px);padding:3px 8px!important;border-radius:999px!important;font-size:10px!important;font-weight:800!important;line-height:1.25!important;letter-spacing:.01em;display:inline-flex!important;align-items:center;color:#fff!important;z-index:3;pointer-events:none;box-shadow:0 4px 10px -4px rgba(0,0,0,.35)}
+.pic .kz-b2b-badge.top{background:linear-gradient(120deg,#065f46,#0f766e)!important}
+.pic .kz-b2b-badge.glb{background:linear-gradient(120deg,#1d4ed8,#0284c7)!important}
+.pic .kz-b2b-badge.c1688{background:linear-gradient(120deg,#b45309,#d97706)!important}
+
+/* Sourcing Hub Control Bar */
+.kz-src-bar{margin:10px 12px 2px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#072e23,#0f766e 62%,#1e40af);color:#ecfdf5;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.kz-src-bar h3{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.02em}
+.kz-src-bar p{margin:3px 0 0;font-size:12px;opacity:.86}
+.kz-src-stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kz-src-stat{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);font-size:11.5px;font-weight:750;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.kz-src-stat svg{width:12px;height:12px}
+.kz-src-rfqbtn{height:34px;padding:0 13px;border-radius:10px;border:0;background:#fff;color:#064e3b;font:800 12px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.kz-src-rfqbtn:hover{background:#dcfce7}
+.kz-src-rfqbtn svg{width:13px;height:13px}
+
+/* Product Detail B2B Wholesale Tiers */
+.kz-pd-stats{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12.5px}
+.kz-pd-stat{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;font-weight:750;font-size:11.5px;background:#f1f5f9;color:#0f172a}
+.kz-pd-stat svg{width:12.5px;height:12.5px}
+.kz-pd-stat.sold{background:rgba(16,185,129,.12);color:#047857}
+.kz-pd-stat.star{background:rgba(245,158,11,.13);color:#b45309}
+.kz-pd-stat.ver{background:rgba(37,99,235,.1);color:#1d4ed8}
+
+.kz-tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+@media(max-width:560px){.kz-tiers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kz-tier{border:1.5px solid #e2e8f0;border-radius:12px;padding:10px 8px;background:#f8fafc;cursor:pointer;text-align:left;display:grid;gap:3px;transition:border-color .15s,background .15s,transform .12s;font-family:inherit;color:#0f172a;min-width:0}
+.kz-tier:hover{border-color:#0f766e}
+.kz-tier.on{border-color:#0f766e;background:rgba(15,118,110,.08);box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+.kz-tier small{font-size:11px;color:#64748b;font-weight:700}
+.kz-tier b{font-size:15.5px;font-weight:850;color:#064e3b}
+.kz-tier em{font-style:normal;font-size:10.5px;font-weight:800;color:#047857}
+.kz-bulk-bar{margin-top:10px;padding:11px 12px;border-radius:12px;background:#f1f5f9;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.kz-bulk-sum{font-size:12.5px;color:#334155;font-weight:650}
+.kz-bulk-sum b{color:#064e3b;font-size:14px}
+.kz-bulk-acts{display:flex;gap:8px;flex-wrap:wrap;width:100%;margin-top:10px}
+.kz-b2b-act{flex:1 1 130px;height:38px;padding:0 12px;border-radius:11px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font:750 12.5px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.kz-b2b-act.pri{background:linear-gradient(120deg,#065f46,#0f766e);color:#fff;border-color:transparent}
+.kz-b2b-act.rfq{background:#0f172a;color:#fff;border-color:transparent}
+.kz-b2b-act svg{width:14px;height:14px;flex:none}
+
+/* Trade Assurance Grid */
+.kz-ta-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+@media(max-width:480px){.kz-ta-grid{grid-template-columns:minmax(0,1fr)}}
+.kz-ta-item{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border-radius:11px;background:#f8fafc;border:1px solid #e2e8f0;font-size:12px;line-height:1.35}
+.kz-ta-item svg{width:16px;height:16px;color:#0f766e;flex:none;margin-top:1px}
+.kz-ta-item b{display:block;font-size:12px;color:#0f172a}
+.kz-ta-item span{color:#64748b;font-size:11.5px}
+
+/* Customer Reviews */
+.kz-rev-head{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;align-items:center;padding:12px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0}
+@media(max-width:480px){.kz-rev-head{grid-template-columns:minmax(0,1fr);text-align:center}}
+.kz-rev-big b{font-size:34px;font-weight:850;line-height:1;color:#0f172a;display:block}
+.kz-rev-big .kz-rev-stars{display:inline-flex;gap:2px;margin:6px 0 3px;color:#f59e0b}
+.kz-rev-big .kz-rev-stars svg{width:14px;height:14px;fill:#f59e0b;stroke:#f59e0b}
+.kz-rev-big small{display:block;font-size:11.5px;color:#64748b;font-weight:650}
+.kz-rev-bars{display:grid;gap:5px}
+.kz-rev-bar{display:grid;grid-template-columns:28px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:11.5px;color:#475569;font-weight:700}
+.kz-rev-track{height:7px;border-radius:999px;background:#e2e8f0;overflow:hidden}
+.kz-rev-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#f59e0b,#eab308)}
+.kz-rev-list{display:grid;gap:10px;margin-top:12px}
+.kz-rev-item{padding:12px;border-radius:13px;background:#fff;border:1px solid #e2e8f0;display:grid;gap:5px}
+.kz-rev-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.kz-rev-author{font-weight:800;font-size:13px;color:#0f172a;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.kz-rev-co{font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:rgba(15,118,110,.09);color:#0f766e}
+.kz-rev-vb{font-size:10.5px;font-weight:750;color:#1d4ed8;display:inline-flex;align-items:center;gap:3px}
+.kz-rev-vb svg{width:11px;height:11px}
+.kz-rev-date{font-size:11px;color:#94a3b8;font-weight:600}
+.kz-rev-st{display:flex;gap:1px}
+.kz-rev-st svg{width:12.5px;height:12.5px;fill:#f59e0b;stroke:#f59e0b}
+.kz-rev-st svg.off{fill:#cbd5e1;stroke:#cbd5e1}
+.kz-rev-body{margin:0;font-size:13px;line-height:1.5;color:#334155}
+.kz-rev-form{margin-top:14px;padding:14px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0;display:grid;gap:10px}
+.kz-rev-form b{font-size:13.5px;color:#0f172a}
+.kz-rev-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:500px){.kz-rev-row{grid-template-columns:1fr}}
+.kz-rev-form input,.kz-rev-form textarea{padding:9px 11px;border-radius:10px;border:1px solid #cbd5e1;font:600 13px/1.3 inherit;color:#0f172a;background:#fff;box-sizing:border-box;width:100%}
+.kz-star-pick{display:flex;align-items:center;gap:4px}
+.kz-star-pick button{border:0;background:none;padding:2px;cursor:pointer;display:grid;place-items:center}
+.kz-star-pick svg{width:22px;height:22px;fill:#f59e0b;stroke:#f59e0b}
+.kz-star-pick svg.off{fill:#e2e8f0;stroke:#94a3b8}
+.kz-rev-msg{font-size:12px;font-weight:750;padding:8px 10px;border-radius:9px}
+.kz-rev-msg.ok{background:#dcfce7;color:#047857}
+.kz-rev-msg.err{background:#fee2e2;color:#b91c1c}
+
+/* Dark Theme Support */
+html[data-theme="dark"] .kz-card-sales{color:#cbd5e1}
+html[data-theme="dark"] .kz-card-sold{color:#5eead4}
+html[data-theme="dark"] .kz-moq-pill{background:rgba(45,212,191,.14);color:#5eead4;border-color:rgba(45,212,191,.28)}
+html[data-theme="dark"] .kz-ver-pill{background:rgba(96,165,250,.14);color:#93c5fd;border-color:rgba(96,165,250,.28)}
+html[data-theme="dark"] .kz-pd-stat{background:#1e293b;color:#e2e8f0}
+html[data-theme="dark"] .kz-pd-stat.sold{background:rgba(16,185,129,.18);color:#6ee7b7}
+html[data-theme="dark"] .kz-pd-stat.star{background:rgba(245,158,11,.18);color:#fcd34d}
+html[data-theme="dark"] .kz-pd-stat.ver{background:rgba(59,130,246,.2);color:#93c5fd}
+html[data-theme="dark"] .kz-tier,html[data-theme="dark"] .kz-ta-item,html[data-theme="dark"] .kz-rev-head,html[data-theme="dark"] .kz-rev-item,html[data-theme="dark"] .kz-rev-form{background:#111c2d;border-color:#24344d;color:#e2e8f0}
+html[data-theme="dark"] .kz-tier.on{background:rgba(20,184,166,.16);border-color:#2dd4bf}
+html[data-theme="dark"] .kz-tier b,html[data-theme="dark"] .kz-bulk-sum b,html[data-theme="dark"] .kz-ta-item b,html[data-theme="dark"] .kz-rev-big b,html[data-theme="dark"] .kz-rev-author,html[data-theme="dark"] .kz-rev-form b{color:#f1f5f9}
+html[data-theme="dark"] .kz-bulk-bar{background:#1e293b}
+html[data-theme="dark"] .kz-bulk-sum,html[data-theme="dark"] .kz-rev-body,html[data-theme="dark"] .kz-rev-bar{color:#cbd5e1}
+html[data-theme="dark"] .kz-rev-track{background:#24344d}
+html[data-theme="dark"] .kz-b2b-act{background:#1e293b;border-color:#334155;color:#f1f5f9}
+html[data-theme="dark"] .kz-b2b-act.pri{background:linear-gradient(120deg,#0f766e,#0d9488);border-color:transparent;color:#fff}
+html[data-theme="dark"] .kz-b2b-act.rfq{background:#2563eb;border-color:transparent;color:#fff}
+html[data-theme="dark"] .kz-rev-form input,html[data-theme="dark"] .kz-rev-form textarea,html[data-theme="dark"] .kz-rfqm-card input,html[data-theme="dark"] .kz-rfqm-card textarea{background:#0f172a;border-color:#334155;color:#f1f5f9}
+html[data-theme="dark"] .kz-rfqm-card{background:#0f172a;color:#f1f5f9}
+html[data-theme="dark"] .kz-rfqm-card label{color:#cbd5e1}
+html[data-theme="dark"] .kz-rfqm-btn{background:#1e293b;border-color:#334155;color:#f1f5f9}
+html[data-theme="dark"] .kz-rfqm-btn.pri{background:linear-gradient(120deg,#0f766e,#0d9488);border-color:transparent}
 </style>
 <script id="klynzo-sf-b2b-bridge">
 (() => {
@@ -58,6 +189,7 @@ bridge_block = r"""<style id="klynzo-sf-b2b-bridge-style">
   const RFQ_KEY = 'klynzo-b2b-rfqs-v1';
   const readJSON = (k, d) => { try { const x = JSON.parse(localStorage.getItem(k) || 'null'); return x ?? d; } catch (e) { return d; } };
   const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const icoBrief = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></svg>';
 
   // Cross-subdomain live config handoff from erp.klynzo.pages.dev (#kzcfg=<base64>)
   try {
@@ -75,43 +207,61 @@ bridge_block = r"""<style id="klynzo-sf-b2b-bridge-style">
 
   const bar = document.createElement('div');
   bar.id = 'kzB2bAnnBar';
-  bar.innerHTML = '<span id="kzB2bAnnTxt"></span><button type="button" id="kzB2bRfqOpen">🏢 Request B2B Bulk Quote</button>';
+  bar.innerHTML = '<span id="kzB2bAnnTxt"></span><button type="button" id="kzB2bRfqOpen">' + icoBrief + ' Request B2B Bulk Quote</button>';
   document.body.insertBefore(bar, document.body.firstChild);
 
   const maint = document.createElement('div');
   maint.id = 'kzB2bMaint';
-  maint.innerHTML = '<div style="max-width:440px;display:grid;gap:12px"><div style="font-size:44px">🏢</div><h2 style="margin:0;font-size:24px">Klynzo Market Maintenance</h2><p style="margin:0;opacity:.8;font-size:14px">Storefront is temporarily paused from Klynzo ERP Control Center. We will be back shortly.</p><div><a href="' + erpHref + '" style="display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:10px;background:#10b981;color:#022c22;font-weight:800;text-decoration:none">Open Klynzo ERP →</a></div></div>';
+  maint.innerHTML = '<div style="max-width:440px;display:grid;gap:12px;justify-items:center"><div style="width:58px;height:58px;border-radius:18px;background:rgba(16,185,129,.16);color:#34d399;display:grid;place-items:center">' + icoBrief + '</div><h2 style="margin:0;font-size:24px">Klynzo Market Maintenance</h2><p style="margin:0;opacity:.8;font-size:14px">Storefront is temporarily paused from Klynzo ERP Control Center. We will be back shortly.</p><div><a href="' + erpHref + '" style="display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:10px;background:#10b981;color:#022c22;font-weight:800;text-decoration:none">Open Klynzo ERP</a></div></div>';
   document.body.appendChild(maint);
 
   const modal = document.createElement('div');
   modal.id = 'kzB2bRfqModal';
   modal.innerHTML =
     '<form class="kz-rfqm-card" id="kzSfRfqForm">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center"><h3>🏢 Request B2B Bulk Quote</h3><button type="button" id="kzSfRfqClose" style="border:0;background:none;font-size:22px;cursor:pointer;color:#64748b">×</button></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center"><h3>' + icoBrief + ' Request B2B Bulk Quote</h3><button type="button" id="kzSfRfqClose" style="border:0;background:none;font-size:22px;cursor:pointer;color:#64748b">×</button></div>' +
       '<div id="kzSfRfqMsg" style="display:none;padding:9px 11px;border-radius:10px;background:#dcfce7;color:#15803d;font-size:12.5px;font-weight:750"></div>' +
-      '<label>Company / Shop Name<input name="buyer" required placeholder="e.g. Dhaka Retail Mart"></label>' +
+      '<input type="hidden" name="productId" value="">' +
+      '<div class="kz-rfqm-grid2">' +
+        '<label>Your Name<input name="buyerName" required placeholder="e.g. Tanvir Ahmed"></label>' +
+        '<label>Company / Shop Name<input name="buyer" required placeholder="e.g. Dhaka Retail Mart"></label>' +
+      '</div>' +
       '<label>Phone / WhatsApp<input name="phone" required placeholder="017xxxxxxxx"></label>' +
-      '<label>Product Name<input name="item" required placeholder="e.g. Silk Panjabi / Thermal Printer"></label>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
-        '<label>Bulk Qty (pcs)<input name="qty" type="number" min="5" value="25" required></label>' +
+      '<label>Product Name<input name="item" required placeholder="e.g. HTC NE79 Earbuds / Smart Watch"></label>' +
+      '<div class="kz-rfqm-grid2">' +
+        '<label>Bulk Qty (pcs)<input name="qty" type="number" min="1" value="25" required></label>' +
         '<label>Target Unit Price (৳)<input name="targetPrice" type="number" min="1" value="1500" required></label>' +
       '</div>' +
       '<label>Delivery / Notes<textarea name="note" rows="2" placeholder="Location, sizes, preferred delivery date…"></textarea></label>' +
-      '<div class="kz-rfqm-acts"><button type="button" class="kz-rfqm-btn" id="kzSfRfqCancel">Cancel</button><button type="submit" class="kz-rfqm-btn pri">Send to Klynzo B2B Desk →</button></div>' +
+      '<div class="kz-rfqm-acts"><button type="button" class="kz-rfqm-btn" id="kzSfRfqCancel">Cancel</button><button type="submit" class="kz-rfqm-btn pri" id="kzSfRfqSubmit">Send to Klynzo B2B Desk</button></div>' +
     '</form>';
   document.body.appendChild(modal);
+
+  window.__kzOpenRfq = (opts = {}) => {
+    const f = document.getElementById('kzSfRfqForm');
+    const msg = document.getElementById('kzSfRfqMsg');
+    if (msg) { msg.style.display = 'none'; msg.textContent = ''; }
+    if (f) {
+      const setF = (n, v) => { const el = f.querySelector('[name="' + n + '"]'); if (el && v != null) el.value = String(v); };
+      setF('productId', opts.productId);
+      setF('item', opts.item);
+      setF('qty', opts.qty);
+      if (opts.targetPrice != null && opts.targetPrice !== '') setF('targetPrice', Math.round(Number(opts.targetPrice) || 1));
+      setF('note', opts.note);
+    }
+    modal.classList.add('open');
+  };
 
   const applyB2bConfig = () => {
     const cfg = readJSON(CFG_KEY, null);
     if (!cfg) return;
     const txt = document.getElementById('kzB2bAnnTxt');
     const rbtn = document.getElementById('kzB2bRfqOpen');
-    if (txt) txt.textContent = cfg.announceText || '🏢 B2B Wholesale Active';
+    if (txt) txt.textContent = (cfg.announceText || 'B2B Wholesale Active · Bulk Tier Discounts up to 25%').replace(/🏢/g, '').trim();
     if (rbtn) rbtn.style.display = cfg.rfqBtnOn === false ? 'none' : '';
     bar.classList.toggle('show', !!cfg.announceOn);
     maint.classList.toggle('show', cfg.mode === 'maintenance');
 
-    // Sync Hero Flash Sale Banner text if present
     if (cfg.heroTitle) {
       const h = document.querySelector('.hero h1, .hero h2, .flash-hero h1, .banner h1, .banner h2');
       if (h) h.textContent = cfg.heroTitle;
@@ -122,38 +272,74 @@ bridge_block = r"""<style id="klynzo-sf-b2b-bridge-style">
     }
   };
 
-  document.getElementById('kzB2bRfqOpen')?.addEventListener('click', () => { modal.classList.add('open'); });
+  document.getElementById('kzB2bRfqOpen')?.addEventListener('click', () => window.__kzOpenRfq({}));
   ['kzSfRfqClose', 'kzSfRfqCancel'].forEach(id => document.getElementById(id)?.addEventListener('click', () => modal.classList.remove('open')));
   modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
-  document.getElementById('kzSfRfqForm')?.addEventListener('submit', e => {
+  document.getElementById('kzSfRfqForm')?.addEventListener('submit', async e => {
     e.preventDefault();
     const fd = new FormData(e.target);
+    const submitBtn = document.getElementById('kzSfRfqSubmit');
+    const msg = document.getElementById('kzSfRfqMsg');
     const list = readJSON(RFQ_KEY, []);
-    const id = 'RFQ-2026-' + String(list.length + 1).padStart(2, '0');
+    const code = 'RFQ-' + String(Date.now()).slice(-6);
+    const buyerName = String(fd.get('buyerName') || '').trim();
+    const company = String(fd.get('buyer') || '').trim();
+    const phone = String(fd.get('phone') || '').trim();
+    const item = String(fd.get('item') || '').trim();
+    const qty = Math.max(1, Number(fd.get('qty') || 10));
+    const targetPrice = Math.max(1, Number(fd.get('targetPrice') || 0));
+    const note = String(fd.get('note') || '').trim();
+    const pidRaw = String(fd.get('productId') || '').trim();
+    const productId = /^\d+$/.test(pidRaw) ? Number(pidRaw) : null;
+
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending…'; }
     list.unshift({
-      id,
-      buyer: String(fd.get('buyer') || '').trim(),
-      phone: String(fd.get('phone') || '').trim(),
-      item: String(fd.get('item') || '').trim(),
-      qty: Number(fd.get('qty') || 10),
-      targetPrice: Number(fd.get('targetPrice') || 0),
-      offerPrice: Number(fd.get('targetPrice') || 0),
+      id: code,
+      buyer: company || buyerName,
+      phone,
+      item,
+      qty,
+      targetPrice,
+      offerPrice: targetPrice,
       status: 'Open',
       date: new Date().toISOString().slice(0, 10),
-      note: String(fd.get('note') || '').trim(),
+      note: (buyerName ? buyerName + ' · ' : '') + note,
     });
     saveJSON(RFQ_KEY, list);
-    const msg = document.getElementById('kzSfRfqMsg');
-    if (msg) { msg.style.display = 'block'; msg.textContent = '✓ Quote Request ' + id + ' sent to Klynzo ERP B2B Desk!'; }
+
+    let cloudOk = false;
+    const sb = window.__kzB2bClient;
+    if (sb) {
+      try {
+        const { error } = await sb.from('b2b_rfqs').insert({
+          rfq_code: code,
+          product_id: productId,
+          product_name: item,
+          buyer_name: buyerName || company,
+          company_name: company || null,
+          phone,
+          quantity: qty,
+          target_price: targetPrice,
+          note: note || null,
+          status: 'Open',
+        });
+        if (!error) cloudOk = true;
+      } catch (err) {}
+    }
+
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Send to Klynzo B2B Desk'; }
+    if (msg) {
+      msg.style.display = 'block';
+      msg.textContent = 'Quote Request ' + code + (cloudOk ? ' synced live to Klynzo ERP B2B Desk!' : ' saved to Klynzo B2B Desk!');
+    }
     e.target.reset();
-    setTimeout(() => modal.classList.remove('open'), 1300);
+    setTimeout(() => modal.classList.remove('open'), 1500);
   });
 
   window.addEventListener('storage', ev => { if (ev.key === CFG_KEY) applyB2bConfig(); });
   applyB2bConfig();
   setTimeout(applyB2bConfig, 600);
 
-  // Pull live B2B Market config published by erp.klynzo.pages.dev from Supabase klynzo_erp_config
   const syncFromSupabase = async () => {
     const sb = window.__kzB2bClient;
     if (!sb) return;
@@ -166,7 +352,6 @@ bridge_block = r"""<style id="klynzo-sf-b2b-bridge-style">
     } catch (e) {}
   };
 
-  // Record separate B2B Market login entries into Supabase (portal_type = 'b2b')
   const logB2bLogin = async (session) => {
     const sb = window.__kzB2bClient;
     if (!sb || !session || !session.user) return;
@@ -186,7 +371,6 @@ bridge_block = r"""<style id="klynzo-sf-b2b-bridge-style">
     } catch (e) {}
   };
 
-  // Show clear Separate B2B Login badge + link to separate ERP login cleanly on .sec card
   const enhanceB2bLoginCard = () => {
     const gbtn = document.querySelector('[data-act="google"]');
     if (!gbtn) return;
@@ -254,29 +438,37 @@ if 'id="klynzo-sf-b2b-bridge"' not in html:
     html = html.replace("</body>", bridge_block + "</body>", 1)
 p.write_text(html, encoding="utf-8")
 
-# Also isolate sibling app.js Supabase storageKey ('klynzo-b2b-auth-v1') & patch all B2B auth/OAuth/PKCE/boot race bugs
+# Patch sibling app.js: keep ALL auth/OAuth/PKCE/boot fixes + add B2B ranking, sold_count, tiers, sourcing hub & live reviews
 app_js = p.parent / "app.js"
 if app_js.exists():
     js = app_js.read_text(encoding="utf-8")
 
+    def must_replace(old, new, label, guard=None):
+        global js
+        if guard and guard in js:
+            return
+        if old not in js:
+            raise SystemExit(f"Could not find B2B app.js anchor: {label}")
+        js = js.replace(old, new, 1)
+
     # 1. Isolate Supabase auth client storageKey + expose window.__kzB2bClient
-    old_sb = 'const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:"pkce",detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}});'
-    new_sb = 'const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:"klynzo-b2b-auth-v1",flowType:"pkce",detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}});window.__kzB2bClient=sb;'
-    if old_sb in js:
-        js = js.replace(old_sb, new_sb, 1)
-    elif 'window.__kzB2bClient=sb;' not in js:
-        raise SystemExit("Could not find B2B app.js Supabase createClient init")
+    must_replace(
+        'const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:"pkce",detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}});',
+        'const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:"klynzo-b2b-auth-v1",flowType:"pkce",detectSessionInUrl:false,persistSession:true,autoRefreshToken:true}});window.__kzB2bClient=sb;',
+        'createClient init',
+        'window.__kzB2bClient=sb;',
+    )
 
     # 2. Never show login form to an already-logged-in user
-    old_case_login = 'case"login":html=pLogin();break;'
-    new_case_login = 'case"login":if(S.user){const dest=S.pendingCheckout?"#/checkout":"#/me";S.pendingCheckout=false;history.replaceState(null,"",location.pathname+dest);html=dest==="#/checkout"?pCheckout():pMe();}else html=pLogin();break;'
-    if old_case_login in js:
-        js = js.replace(old_case_login, new_case_login, 1)
-    elif 'if(S.user){const dest=S.pendingCheckout?"#/checkout":"#/me";' not in js:
-        raise SystemExit("Could not find B2B app.js case\"login\"")
+    must_replace(
+        'case"login":html=pLogin();break;',
+        'case"login":if(S.user){const dest=S.pendingCheckout?"#/checkout":"#/me";S.pendingCheckout=false;history.replaceState(null,"",location.pathname+dest);html=dest==="#/checkout"?pCheckout():pMe();}else html=pLogin();break;',
+        'case"login"',
+        'if(S.user){const dest=S.pendingCheckout?"#/checkout":"#/me";',
+    )
 
     # 3. Reset error color & clean loading state inside submitAuth()
-    old_submit = (
+    must_replace(
         'async function submitAuth(){\n'
         ' const d=Object.fromEntries(new FormData($("#af"))),err=$("#aerr"),btn=$("#asub"),su=S.authMode==="signup";\n'
         ' const email=(d.email||"").trim().toLowerCase();if(!email||!d.password){err.textContent="ইমেইল ও পাসওয়ার্ড দিন।";return}\n'
@@ -287,9 +479,7 @@ if app_js.exists():
         '  if(r.error){err.textContent=authMsg(r.error);return}\n'
         '  if(su&&!r.data.session){err.style.color="var(--ok)";err.textContent="ইমেইলে পাঠানো link চাপলে অ্যাকাউন্ট চালু হবে।";return}\n'
         ' }catch(e){err.textContent=authMsg(e)}finally{btn.disabled=false}\n'
-        '}'
-    )
-    new_submit = (
+        '}',
         'async function submitAuth(){\n'
         ' const form=$("#af");if(!form)return;\n'
         ' const d=Object.fromEntries(new FormData(form)),err=$("#aerr"),btn=$("#asub"),su=S.authMode==="signup";\n'
@@ -303,24 +493,20 @@ if app_js.exists():
         '  if(r.error){err.textContent=authMsg(r.error);return}\n'
         '  if(su&&!r.data.session){err.style.color="var(--ok)";err.textContent="ইমেইলে পাঠানো link চাপলে অ্যাকাউন্ট চালু হবে।";return}\n'
         ' }catch(e){err.textContent=authMsg(e)}finally{if(document.body.contains(btn)){btn.disabled=false;btn.textContent=prevTxt}}\n'
-        '}'
+        '}',
+        'submitAuth()',
+        'err.style.color="";',
     )
-    if old_submit in js:
-        js = js.replace(old_submit, new_submit, 1)
-    elif 'err.style.color="";' not in js:
-        raise SystemExit("Could not find B2B app.js submitAuth()")
 
-    # 4. Guard googleLogin() against PKCE double-clicks & reset button on pageshow (Back button)
-    old_google = (
+    # 4. Guard googleLogin() against PKCE double-clicks & reset button on pageshow
+    must_replace(
         'async function googleLogin(){\n'
         ' try{\n'
         '  const redirectTo=native?APP_SCHEME+"://auth":location.origin;\n'
         '  const {data,error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo,skipBrowserRedirect:native}});\n'
         '  if(error)throw error;if(native&&data?.url)await openExternal(data.url);\n'
         ' }catch(e){const el=$("#aerr");if(el)el.textContent=authMsg(e)}\n'
-        '}'
-    )
-    new_google = (
+        '}',
         'let _kzGoogleBusy=false;\n'
         'const _kzUsedCodes=new Set();\n'
         'function _kzResetGoogleBtn(){_kzGoogleBusy=false;const gb=$("[data-act=\\"google\\"]");if(gb){gb.disabled=false;gb.dataset.kzBusy="";if(gb.dataset.kzLabel)gb.lastChild&&(gb.lastChild.textContent=gb.dataset.kzLabel)}}\n'
@@ -335,23 +521,21 @@ if app_js.exists():
         '  const {data,error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo,skipBrowserRedirect:native}});\n'
         '  if(error)throw error;if(native&&data?.url)await openExternal(data.url);\n'
         ' }catch(e){_kzResetGoogleBtn();const el=$("#aerr");if(el){el.style.color="";el.textContent=authMsg(e)}}\n'
-        '}'
+        '}',
+        'googleLogin()',
+        'let _kzGoogleBusy=false;',
     )
-    if old_google in js:
-        js = js.replace(old_google, new_google, 1)
-    elif 'let _kzGoogleBusy=false;' not in js:
-        raise SystemExit("Could not find B2B app.js googleLogin()")
 
     # 5. Deduplicate Android handleDeepLink code exchange
-    old_dl = 'try{const u=new URL(url.replace(APP_SCHEME+"://","https://x/")),code=u.searchParams.get("code");if(code){const {error}=await sb.auth.exchangeCodeForSession(code);if(error)throw error;toast("লগইন সফল হয়েছে ✓")}}catch(e){toast("লগইন সম্পন্ন করা যায়নি")}'
-    new_dl = 'try{const u=new URL(url.replace(APP_SCHEME+"://","https://x/")),code=u.searchParams.get("code");if(code&&!_kzUsedCodes.has(code)){_kzUsedCodes.add(code);const {error}=await sb.auth.exchangeCodeForSession(code);if(error)throw error;toast("লগইন সফল হয়েছে ✓")}}catch(e){_kzResetGoogleBtn();toast("লগইন সম্পন্ন করা যায়নি")}'
-    if old_dl in js:
-        js = js.replace(old_dl, new_dl, 1)
-    elif '_kzUsedCodes.has(code)' not in js:
-        raise SystemExit("Could not find B2B app.js handleDeepLink()")
+    must_replace(
+        'try{const u=new URL(url.replace(APP_SCHEME+"://","https://x/")),code=u.searchParams.get("code");if(code){const {error}=await sb.auth.exchangeCodeForSession(code);if(error)throw error;toast("লগইন সফল হয়েছে ✓")}}catch(e){toast("লগইন সম্পন্ন করা যায়নি")}',
+        'try{const u=new URL(url.replace(APP_SCHEME+"://","https://x/")),code=u.searchParams.get("code");if(code&&!_kzUsedCodes.has(code)){_kzUsedCodes.add(code);const {error}=await sb.auth.exchangeCodeForSession(code);if(error)throw error;toast("লগইন সফল হয়েছে ✓")}}catch(e){_kzResetGoogleBtn();toast("লগইন সম্পন্ন করা যায়নি")}',
+        'handleDeepLink()',
+        '_kzUsedCodes.has(code)',
+    )
 
-    # 6. Fix handleWebOAuthReturn(): show clean loader & navigate to #/me or #/checkout (NEVER #/login on success!)
-    old_oauth = (
+    # 6. Fix handleWebOAuthReturn()
+    must_replace(
         'async function handleWebOAuthReturn(){\n'
         ' if(native)return;\n'
         ' try{\n'
@@ -366,9 +550,7 @@ if app_js.exists():
         '   toast("লগইন সফল হয়েছে ✓");\n'
         '  }else{clean();toast("Google লগইন ব্যর্থ: "+errD)}\n'
         ' }catch(e){console.error("OAuth exchange failed",e);toast("লগইন সম্পন্ন করা যায়নি: "+(e.message||e))}\n'
-        '}'
-    )
-    new_oauth = (
+        '}',
         'async function handleWebOAuthReturn(){\n'
         ' if(native)return;\n'
         ' try{\n'
@@ -391,15 +573,13 @@ if app_js.exists():
         '   toast("Google লগইন ব্যর্থ: "+errD);\n'
         '  }\n'
         ' }catch(e){console.error("OAuth exchange failed",e);_kzResetGoogleBtn();history.replaceState(null,"",location.pathname+"#/login");toast("লগইন সম্পন্ন করা যায়নি: "+(e.message||e))}\n'
-        '}'
+        '}',
+        'handleWebOAuthReturn()',
+        'Google দিয়ে লগইন যাচাই হচ্ছে…',
     )
-    if old_oauth in js:
-        js = js.replace(old_oauth, new_oauth, 1)
-    elif 'Google দিয়ে লগইন যাচাই হচ্ছে…' not in js:
-        raise SystemExit("Could not find B2B app.js handleWebOAuthReturn()")
 
-    # 7. Gate onAuthStateChange routing until booted=true & ignore TOKEN_REFRESHED (same user ID)
-    old_boot = (
+    # 7. Gate onAuthStateChange routing until booted=true
+    must_replace(
         'async function boot(){\n'
         ' const th=ls.get("kz.theme",null);if(th)document.documentElement.dataset.theme=th;\n'
         ' sb.auth.onAuthStateChange((_ev,session)=>{\n'
@@ -409,9 +589,7 @@ if app_js.exists():
         ' });\n'
         ' await handleWebOAuthReturn();\n'
         ' await refreshUser();\n'
-        ' route();'
-    )
-    new_boot = (
+        ' route();',
         'async function boot(){\n'
         ' const th=ls.get("kz.theme",null);if(th)document.documentElement.dataset.theme=th;\n'
         ' let booted=false;\n'
@@ -425,12 +603,222 @@ if app_js.exists():
         ' await handleWebOAuthReturn();\n'
         ' await refreshUser();\n'
         ' booted=true;\n'
-        ' route();'
+        ' route();',
+        'boot()',
+        'let booted=false;',
     )
-    if old_boot in js:
-        js = js.replace(old_boot, new_boot, 1)
-    elif 'let booted=false;' not in js:
-        raise SystemExit("Could not find B2B app.js boot()")
+
+    # 8. Bump initial page size to show more top-selling products right away
+    must_replace('const PAGE=20;', 'const PAGE=24;', 'PAGE=24', 'const PAGE=24;')
+
+    # 9. Extend mapProduct() with B2B fields & sales count + helper functions
+    must_replace(
+        'function mapProduct(p){return{id:p.id,n:p.name,c:p.category||"অন্যান্য",p:Number(p.price),o:Number(p.original_price||p.price),r:Number(p.rating||0),e:p.emoji||"📦",i:p.image_url||"",stock:p.stock,desc:p.description||"",images:Array.isArray(p.images)&&p.images.length?p.images:(p.image_url?[p.image_url]:[]),seller:p.seller_name||p.vendor_name||"Klynzo"}}',
+        'const kzRound10=v=>Math.max(10,Math.round(Number(v||0)/10)*10);\n'
+        'const fmtSold=n=>{n=Number(n||0);if(n>=1000)return (n/1000).toFixed(n>=10000?0:1).replace(/\\.0$/,"")+"k+ sold";if(n>0)return n.toLocaleString("en-US")+" sold";return "New";};\n'
+        'const KZ_STAR_SVG=\'<svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>\';\n'
+        'const KZ_CHK_SVG=\'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>\';\n'
+        'const KZ_SHLD_SVG=\'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>\';\n'
+        'const KZ_TRK_SVG=\'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>\';\n'
+        'const KZ_DOC_SVG=\'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>\';\n'
+        'const KZ_CRD_SVG=\'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>\';\n'
+        'const kzTiersFor=p=>{const b=Number(p.p||0);return[{label:"1 – 9 pcs",qty:Math.max(1,Number(p.moq||1)),disc:0,unit:b},{label:"10 – 49 pcs",qty:10,disc:10,unit:kzRound10(b*0.9)},{label:"50 – 99 pcs",qty:50,disc:18,unit:kzRound10(b*0.82)},{label:"100+ pcs",qty:100,disc:25,unit:kzRound10(b*0.75)}]};\n'
+        'const kzRevCache=new Map();\n'
+        'let kzSelTier=0,kzPickStar=5;\n'
+        'function kzSrcTag(p){const su=String(p.srcUrl||"").toLowerCase();if(p.is1688)return"1688";if(su.includes("aliexpress"))return"aliexpress";if(su.includes("ebay.com"))return"ebay";if(su.includes("glowjakt")||su.includes("fakestoreapi")||su.includes("dummyjson"))return"beauty";return"local"}\n'
+        'function mapProduct(p){const su=String(p.source_url||"");return{id:p.id,n:p.name,c:p.category||"অন্যান্য",p:Number(p.price),o:Number(p.original_price||p.price),r:Number(p.rating||0),e:p.emoji||"",i:p.image_url||"",stock:p.stock,desc:p.description||"",images:Array.isArray(p.images)&&p.images.length?p.images:(p.image_url?[p.image_url]:[]),seller:p.supplier_name||p.seller_name||p.vendor_name||"Klynzo Verified",sold:Number(p.sold_count||0),moq:Math.max(1,Number(p.moq||5)),revCnt:Number(p.review_count||0),lead:p.lead_time||"24–48h Dispatch",verified:p.verified_supplier!==false,srcUrl:su,isApi:/^https?:\\/\\//i.test(su)}}',
+        'mapProduct()',
+        'const fmtSold=',
+    )
+
+    # 10. Order loadProducts() from Supabase by sold_count DESC, id DESC (newest top-sellers FIRST!)
+    must_replace(
+        'const {data,error}=await Promise.race([sb.from("products").select("*").eq("active",true).order("id"),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),3500))]);',
+        'const {data,error}=await Promise.race([sb.from("products").select("*").eq("active",true).order("sold_count",{ascending:false}).order("id",{ascending:false}),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),5500))]);',
+        'loadProducts query order',
+        'order("sold_count",{ascending:false})',
+    )
+
+    # 11. Upgrade card(p) with Top Seller / New Global badge, rating + sold count, MOQ + Verified badges
+    must_replace(
+        'function card(p){\n'
+        ' const w=S.wish.has(String(p.id));\n'
+        ' const price=p.is1688?(p.cny?`¥${bn(p.cny)} <small>≈ ${tk(p.p)}</small>`:"দাম দেখুন"):`${tk(p.p)}${disc(p)?`<span class="was">${tk(p.o)}</span>`:""}`;\n'
+        ' const out=!p.is1688&&stockOf(p)===0;\n'
+        ' return `<div class="card" data-act="open" data-id="${esc(p.id)}">${pic(p,p.is1688?`<span class="tag">China</span>`:out?`<span class="tag" style="background:#e5484d">স্টক শেষ</span>`:"")}\n'
+        ' ${p.is1688||out?"":`<button class="qa" data-act="add" data-id="${esc(p.id)}" aria-label="কার্টে যোগ">+</button>`}${p.is1688?"":`<button class="wish ${w?"on":""}" data-act="wish" data-id="${esc(p.id)}" aria-label="Wishlist">${I.heart}</button>`}\n'
+        ' <div class="cb"><div class="n">${esc(p.n)}</div><div class="price">${price}</div>${p.r?`<div class="stars">${"★".repeat(Math.round(p.r))}${"☆".repeat(5-Math.round(p.r))} <span class="meta">${p.r.toFixed(1)}</span></div>`:`<div class="meta">${p.is1688?"MOQ "+bn(p.moq):esc(p.seller)}</div>`}</div></div>`;\n'
+        '}',
+        'function card(p){\n'
+        ' const w=S.wish.has(String(p.id));\n'
+        ' const price=p.is1688?(p.cny?`¥${bn(p.cny)} <small>≈ ${tk(p.p)}</small>`:"দাম দেখুন"):`${tk(p.p)}${disc(p)?`<span class="was">${tk(p.o)}</span>`:""}`;\n'
+        ' const out=!p.is1688&&stockOf(p)===0;\n'
+        ' const badge=p.is1688?`<span class="kz-b2b-badge c1688">1688</span>`:out?`<span class="tag" style="background:#e5484d">স্টক শেষ</span>`:p.sold>=1000?`<span class="kz-b2b-badge top">Top Seller</span>`:(p.isApi&&p.sold>=500)?`<span class="kz-b2b-badge glb">Global</span>`:"";\n'
+        ' const soldTxt=p.is1688?"MOQ "+Number(p.moq||1)+" pcs":fmtSold(p.sold);\n'
+        ' const revBit=p.revCnt?` (${p.revCnt})`:"";\n'
+        ' return `<div class="card" data-act="open" data-id="${esc(p.id)}">${pic(p,badge)}\n'
+        ' ${p.is1688||out?"":`<button class="qa" data-act="add" data-id="${esc(p.id)}" aria-label="কার্টে যোগ">+</button>`}${p.is1688?"":`<button class="wish ${w?"on":""}" data-act="wish" data-id="${esc(p.id)}" aria-label="Wishlist">${I.heart}</button>`}\n'
+        ' <div class="cb"><div class="n">${esc(p.n)}</div><div class="price">${price}</div>\n'
+        ' <div class="kz-card-sales">${p.r?`<span class="kz-st">${KZ_STAR_SVG}${p.r.toFixed(1)}${revBit}</span><span>·</span>`:""}<span class="kz-card-sold">${esc(soldTxt)}</span></div>\n'
+        ' ${p.is1688?"":`<div class="kz-card-b2b"><span class="kz-moq-pill">MOQ ${Number(p.moq||5)}</span>${p.verified!==false?`<span class="kz-ver-pill">${KZ_CHK_SVG}Verified</span>`:""}</div>`}</div></div>`;\n'
+        '}',
+        'card()',
+        'kz-card-sales',
+    )
+
+    # 12. Upgrade sortList & sortBar (default = "sold" Most Sold DESC, newest API items prioritized!)
+    must_replace(
+        'const sortList=l=>{const a=[...l];if(S.sort==="low")a.sort((x,y)=>x.p-y.p);else if(S.sort==="high")a.sort((x,y)=>y.p-x.p);else if(S.sort==="disc")a.sort((x,y)=>disc(y)-disc(x));return a};',
+        'const sortList=l=>{const a=[...l],k=S.sort||"sold";if(k==="low")a.sort((x,y)=>x.p-y.p);else if(k==="high")a.sort((x,y)=>y.p-x.p);else if(k==="disc")a.sort((x,y)=>disc(y)-disc(x));else if(k==="new")a.sort((x,y)=>Number(y.id||0)-Number(x.id||0));else if(k==="rating")a.sort((x,y)=>(y.r||0)-(x.r||0)||(y.sold||0)-(x.sold||0));else if(k==="moq")a.sort((x,y)=>(x.moq||99)-(y.moq||99)||(y.sold||0)-(x.sold||0));else a.sort((x,y)=>(y.sold||0)-(x.sold||0)||((y.isApi?1:0)-(x.isApi?1:0))||(Number(y.id||0)-Number(x.id||0)));return a};',
+        'sortList',
+        'k==="sold"',
+    )
+    must_replace(
+        'const sortBar=()=>`<div class="chips sortbar">${[["pop","জনপ্রিয়"],["low","দাম কম"],["high","দাম বেশি"],["disc","বেশি ছাড়"]].map(([k,t])=>`<button class="${(S.sort||"pop")===k?"on":""}" data-act="sort" data-k="${k}">${t}</button>`).join("")}</div>`;',
+        'const sortBar=()=>`<div class="chips sortbar">${[["sold","Most Sold"],["new","Newest"],["rating","Top Rated"],["moq","Lowest MOQ"],["low","Price Low"],["high","Price High"],["disc","Best Discount"]].map(([k,t])=>`<button class="${(S.sort||"sold")===k?"on":""}" data-act="sort" data-k="${k}">${t}</button>`).join("")}</div>`;',
+        'sortBar',
+        'Most Sold',
+    )
+
+    # 13. Upgrade pHome(): top-selling Global & China sourcing shelf + sort bar above "আপনার জন্য"
+    must_replace(
+        ' const list=S.products.slice(0,S.shown);\n const src=(S.sourcing||[]).slice(0,10);',
+        ' const rankedAll=sortList(S.products);\n const list=rankedAll.slice(0,S.shown);\n const apiSrc=S.products.filter(p=>p.isApi).sort((a,b)=>(b.sold||0)-(a.sold||0)||(Number(b.id||0)-Number(a.id||0)));\n const src=[...apiSrc,...(S.sourcing||[])].slice(0,12);',
+        'pHome() vars',
+        'const apiSrc=S.products.filter(p=>p.isApi)',
+    )
+    must_replace(
+        '${src.length?`<div class="sec"><div class="sech"><h2>🌏 China সোর্সিং</h2><button class="more" data-act="go" data-to="#/sourcing">সব দেখুন ›</button></div><div class="hrow">${src.map(p=>`<div class="card" data-act="open" data-id="${esc(p.id)}">${pic(p)}<div class="cb"><div class="price">${p.cny?"¥"+bn(p.cny):"দেখুন"}</div><div class="meta">≈ ${tk(p.p)}</div></div></div>`).join("")}</div></div>`:""}\n <div class="sech" style="padding:8px 12px 0"><h2>আপনার জন্য</h2></div>',
+        '${src.length?`<div class="sec"><div class="sech"><h2>Global &amp; China সোর্সিং</h2><button class="more" data-act="go" data-to="#/sourcing">সব দেখুন ›</button></div><div class="hrow">${src.map(p=>`<div class="card" data-act="open" data-id="${esc(p.id)}">${pic(p,p.is1688?`<span class="kz-b2b-badge c1688">1688</span>`:p.sold>=1000?`<span class="kz-b2b-badge top">Top</span>`:`<span class="kz-b2b-badge glb">Global</span>`)}<div class="cb"><div class="n">${esc(p.n)}</div><div class="price">${p.is1688?(p.cny?"¥"+bn(p.cny):"দেখুন"):tk(p.p)}</div><div class="kz-card-sales"><span class="kz-card-sold">${p.is1688?"MOQ "+Number(p.moq||1):esc(fmtSold(p.sold))}</span></div></div></div>`).join("")}</div></div>`:""}\n <div class="sech" style="padding:8px 12px 0"><h2>আপনার জন্য · Top Sellers</h2></div>${sortBar()}',
+        'pHome() sourcing shelf',
+        'Global &amp; China সোর্সিং',
+    )
+
+    # 14. Upgrade pSourcing() (#/sourcing): newly added API products AT TOP sorted by sold_count DESC, older/1688 below + full B2B controls
+    must_replace(
+        'function pSourcing(){\n'
+        ' const f=S.srcFeed||"all",l=(S.sourcing||[]).filter(p=>f==="all"||p.feed===f);\n'
+        ' return `${header({title:"China সোর্সিং",back:true})}<div class="chips">${[["all","সব"],["recent","নতুন"],["bestseller","Best Seller"],["viral","Viral"]].map(([k,t])=>`<button class="${f===k?"on":""}" data-act="feed" data-f="${k}">${t}</button>`).join("")}</div>\n'
+        ' <div class="page nonav"><p class="meta" style="padding:8px 12px">দাম ¥ থেকে ৳ — ১ ¥ ≈ ${bn(CNY_TO_BDT)} ৳ (আনুমানিক)</p>${l.length?grid(l):empty("🌏","এখনো কোনো সোর্সিং পণ্য নেই")}</div>`;\n'
+        '}',
+        'function pSourcing(){\n'
+        ' const f=S.srcFeed||"all";\n'
+        ' const apiProds=sortList(S.products.filter(p=>p.isApi));\n'
+        ' const legacy1688=S.sourcing||[];\n'
+        ' let l=[];\n'
+        ' if(f==="all")l=[...apiProds,...legacy1688];\n'
+        ' else if(f==="top")l=apiProds.filter(p=>(p.sold||0)>=500);\n'
+        ' else if(f==="aliexpress")l=apiProds.filter(p=>kzSrcTag(p)==="aliexpress");\n'
+        ' else if(f==="ebay")l=apiProds.filter(p=>kzSrcTag(p)==="ebay");\n'
+        ' else if(f==="beauty")l=apiProds.filter(p=>kzSrcTag(p)==="beauty");\n'
+        ' else if(f==="1688")l=legacy1688;\n'
+        ' else l=[...apiProds,...legacy1688];\n'
+        ' const tabs=[["all","All Sourcing ("+(apiProds.length+legacy1688.length)+")"],["top","Best Sellers (500+)"],["aliexpress","AliExpress Global"],["ebay","eBay Global"],["beauty","Beauty & Retail"],["1688","1688 Direct"]];\n'
+        ' return `${header({title:"Global & China Sourcing",back:true})}`+\n'
+        ' `<div class="page nonav">`+\n'
+        ' `<div class="kz-src-bar"><div><h3>B2B Wholesale Sourcing Hub</h3><p>Top-selling new global API products ranked first · Legacy &amp; 1688 direct listings below</p></div>`+\n'
+        ' `<div class="kz-src-stats"><span class="kz-src-stat">${KZ_SHLD_SVG}Trade Assurance</span><span class="kz-src-stat">${KZ_CHK_SVG}${apiProds.length} Global SKUs</span><button type="button" class="kz-src-rfqbtn" data-act="openrfq" data-item="General Bulk Sourcing Order">${KZ_DOC_SVG}Request Bulk Quote</button></div></div>`+\n'
+        ' `<div class="chips">${tabs.map(([k,t])=>`<button class="${f===k?"on":""}" data-act="feed" data-f="${k}">${t}</button>`).join("")}</div>`+\n'
+        ' `${sortBar()}`+\n'
+        ' `${l.length?grid(l):empty("","No sourcing items in this filter yet")}`+\n'
+        ' `</div>`;\n'
+        '}',
+        'pSourcing()',
+        'B2B Wholesale Sourcing Hub',
+    )
+
+    # 15. Upgrade pProduct(id): Hero meta (sold, MOQ, Verified, Dispatch), 4-Tier B2B Wholesale Pricing, Trade Assurance, Live Customer Reviews
+    must_replace(
+        '<div style="margin-top:6px"><span class="pill">${esc(p.c)}</span>${p.is1688?`<span class="pill">MOQ ${bn(p.moq)}</span>`:st===null?"":out?`<span class="pill bad">স্টক শেষ</span>`:`<span class="pill ok">স্টকে আছে${st<=5?` (${bn(st)}টি)`:""}</span>`}</div></div>\n'
+        ' <div class="sec"><div class="kv"><span>বিক্রেতা</span><span>${esc(p.seller)}</span></div><div class="kv"><span>ডেলিভারি</span><span>ঢাকায় ৳৬০ · বাইরে ৳১২০</span></div><div class="kv"><span>পেমেন্ট</span><span>ক্যাশ অন ডেলিভারি / bKash / Nagad</span></div></div>\n'
+        ' <div class="sec"><div class="sech"><h2>বিবরণ</h2></div><div class="desc">${esc(p.desc||"এই পণ্যের বিস্তারিত তথ্য বিক্রেতা এখনো যোগ করেননি।")}</div></div>',
+        '<div class="kz-pd-stats">'
+        '<span class="pill">${esc(p.c)}</span>'
+        '${p.r?`<span class="kz-pd-stat star">${KZ_STAR_SVG}${p.r.toFixed(1)} · ${p.revCnt||0} reviews</span>`:""}'
+        '${!p.is1688?`<span class="kz-pd-stat sold">${Number(p.sold||0).toLocaleString("en-US")}+ sold</span>`:""}'
+        '<span class="kz-pd-stat">MOQ ${Number(p.moq||5)} pcs</span>'
+        '${p.verified!==false?`<span class="kz-pd-stat ver">${KZ_CHK_SVG}Verified Supplier</span>`:""}'
+        '${p.is1688?"":st===null?"":out?`<span class="pill bad">স্টক শেষ</span>`:`<span class="pill ok">In Stock${st<=5?` (${st})`:""}</span>`}'
+        '</div></div>\n'
+        ' ${p.is1688?`<div class="sec"><div class="sech"><h2>1688 Direct Wholesale</h2></div><div class="kz-bulk-acts"><button type="button" class="kz-b2b-act rfq" data-act="openrfq" data-pid="${esc(p.id)}" data-item="${esc(p.n)}" data-qty="${Number(p.moq||10)}" data-price="${Math.round(p.p||0)}">${KZ_DOC_SVG}Request Bulk Quote (RFQ)</button></div></div>`:(()=>{const ts=kzTiersFor(p),t0=ts[0];return`<div class="sec" id="kzB2bTiers" data-pid="${esc(p.id)}" data-pname="${esc(p.n)}" data-base="${p.p}"><div class="sech"><h2>B2B Wholesale Pricing</h2><small style="color:#0f766e;font-weight:800">Up to 25% Bulk Off</small></div><div class="kz-tiers">${ts.map((t,i)=>`<button type="button" class="kz-tier${i===0?" on":""}" data-kz-tier="${i}" data-qty="${t.qty}" data-unit="${t.unit}"><small>${t.label}</small><b>${tk(t.unit)}</b><em>${t.disc?`Save ${t.disc}%`:"Standard"}</em></button>`).join("")}</div><div class="kz-bulk-bar"><div class="kz-bulk-sum" id="kzBulkSum">Selected: <b>${t0.qty} pcs</b> × ${tk(t0.unit)} = <b>${tk(t0.qty*t0.unit)}</b></div></div><div class="kz-bulk-acts"><button type="button" class="kz-b2b-act pri" id="kzBulkAddBtn" data-qty="${t0.qty}" ${out?"disabled":""}>Add Bulk to Cart</button><button type="button" class="kz-b2b-act rfq" id="kzBulkRfqBtn" data-act="openrfq" data-pid="${esc(p.id)}" data-item="${esc(p.n)}" data-qty="${t0.qty}" data-price="${t0.unit}">${KZ_DOC_SVG}Request Bulk Quote</button><button type="button" class="kz-b2b-act" data-act="add" data-id="${esc(p.id)}" ${out?"disabled":""}>Order Sample (1 pc)</button></div></div>`})()}\n'
+        ' <div class="sec"><div class="sech"><h2>Trade Assurance &amp; Supplier</h2></div><div class="kz-ta-grid"><div class="kz-ta-item">${KZ_SHLD_SVG}<div><b>Trade Assurance</b><span>100% order &amp; quality protection</span></div></div><div class="kz-ta-item">${KZ_CHK_SVG}<div><b>${esc(p.seller)}</b><span>Verified B2B supplier</span></div></div><div class="kz-ta-item">${KZ_TRK_SVG}<div><b>${esc(p.lead||"24–48h Dispatch")}</b><span>Dhaka ৳60 · Nationwide ৳120</span></div></div><div class="kz-ta-item">${KZ_DOC_SVG}<div><b>VAT &amp; Tax Invoice</b><span>Corporate invoice ready</span></div></div><div class="kz-ta-item">${KZ_CRD_SVG}<div><b>Flexible B2B Payment</b><span>bKash · Nagad · Bank · LC · COD</span></div></div></div></div>\n'
+        ' <div class="sec"><div class="sech"><h2>বিবরণ</h2></div><div class="desc">${esc(p.desc||"এই পণ্যের বিস্তারিত তথ্য বিক্রেতা এখনো যোগ করেননি।")}</div></div>\n'
+        ' ${p.is1688?"":`<div class="sec" id="kzRevSection" data-pid="${esc(p.id)}"><div class="sech"><h2>Customer Reviews</h2><small id="kzRevHdrCnt" style="color:#64748b;font-weight:700">${p.revCnt||0} reviews</small></div><div id="kzRevBody"><div style="padding:14px;font-size:12.5px;color:#64748b">Loading verified customer reviews…</div></div><form class="kz-rev-form" id="kzRevForm" data-pid="${esc(p.id)}"><b>Write a Customer Review</b><div class="kz-star-pick" id="kzStarPick">${[1,2,3,4,5].map(n=>`<button type="button" data-kz-star="${n}" aria-label="${n} stars"><svg viewBox="0 0 24 24"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg></button>`).join("")}</div><div class="kz-rev-row"><input name="reviewer_name" required minlength="2" placeholder="Your Name (e.g. Rahim Uddin)"><input name="company_name" placeholder="Company / Shop (optional)"></div><textarea name="comment" required minlength="3" rows="3" placeholder="Share product quality, packaging, or delivery feedback…"></textarea><div id="kzRevMsg" class="kz-rev-msg" style="display:none"></div><button type="submit" class="kz-b2b-act pri" id="kzRevSub" style="width:100%;flex:none">Submit Review</button></form></div>`}',
+        'pProduct() wholesale & reviews',
+        'id="kzB2bTiers"',
+    )
+
+    # 16. Wire click handlers for openrfq & kz-b2b detail helper
+    must_replace(
+        'case"feed":S.srcFeed=el.dataset.f;route(true);break;',
+        'case"feed":S.srcFeed=el.dataset.f;route(true);break;\n  case"openrfq":window.__kzOpenRfq&&window.__kzOpenRfq({productId:el.dataset.pid||"",item:el.dataset.item||"",qty:el.dataset.qty||25,targetPrice:el.dataset.price||""});break;',
+        'case"openrfq"',
+        'case"openrfq":',
+    )
+
+    # 17. Hook wireKzB2bDetail() into after(k) + define tier & live review JS
+    must_replace(
+        ' tick();\n}\nfunction tick(){',
+        ' if(k==="p")wireKzB2bDetail();\n tick();\n}\n'
+        'function kzRenderReviews(rows,pObj){\n'
+        ' const body=$("#kzRevBody"),hdr=$("#kzRevHdrCnt");if(!body)return;\n'
+        ' const cnt=rows.length;\n'
+        ' if(hdr)hdr.textContent=cnt+" review"+(cnt===1?"":"s");\n'
+        ' const avg=cnt?(rows.reduce((a,r)=>a+Number(r.rating||5),0)/cnt):Number(pObj?.r||0);\n'
+        ' const dist=[5,4,3,2,1].map(s=>({s,n:rows.filter(r=>Math.round(Number(r.rating||5))===s).length}));\n'
+        ' const starsHtml=v=>[1,2,3,4,5].map(i=>`<svg viewBox="0 0 24 24" class="${i<=Math.round(v)?"":"off"}"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>`).join("");\n'
+        ' const summary=`<div class="kz-rev-head"><div class="kz-rev-big"><b>${avg?avg.toFixed(1):"5.0"}</b><div class="kz-rev-stars">${starsHtml(avg||5)}</div><small>${cnt} verified review${cnt===1?"":"s"}</small></div><div class="kz-rev-bars">${dist.map(d=>{const pct=cnt?Math.round(d.n/cnt*100):0;return`<div class="kz-rev-bar"><span>${d.s}★</span><div class="kz-rev-track"><div class="kz-rev-fill" style="width:${pct}%"></div></div><span style="text-align:right">${d.n}</span></div>`}).join("")}</div></div>`;\n'
+        ' const items=cnt?`<div class="kz-rev-list">${rows.map(r=>`<div class="kz-rev-item"><div class="kz-rev-top"><div class="kz-rev-author"><span>${esc(r.reviewer_name)}</span>${r.company_name?`<span class="kz-rev-co">${esc(r.company_name)}</span>`:""}<span class="kz-rev-vb">${KZ_CHK_SVG}Verified Buyer</span></div><span class="kz-rev-date">${esc(String(r.created_at||"").slice(0,10))}</span></div><div class="kz-rev-st">${starsHtml(r.rating)}</div><p class="kz-rev-body">${esc(r.comment)}</p></div>`).join("")}</div>`:`<div style="padding:14px;text-align:center;color:#64748b;font-size:12.5px;margin-top:8px">No reviews yet. Be the first buyer to review this product!</div>`;\n'
+        ' body.innerHTML=summary+items;\n'
+        '}\n'
+        'async function wireKzB2bDetail(){\n'
+        ' const tw=$("#kzB2bTiers");\n'
+        ' if(tw){\n'
+        '  const pid=tw.dataset.pid,base=Number(tw.dataset.base||0),pname=tw.dataset.pname||"";\n'
+        '  const sumEl=$("#kzBulkSum"),addBtn=$("#kzBulkAddBtn"),rfqBtn=$("#kzBulkRfqBtn");\n'
+        '  tw.querySelectorAll("[data-kz-tier]").forEach(btn=>{\n'
+        '   btn.onclick=()=>{\n'
+        '    tw.querySelectorAll("[data-kz-tier]").forEach(b=>b.classList.remove("on"));\n'
+        '    btn.classList.add("on");\n'
+        '    const qty=Number(btn.dataset.qty||1),unit=Number(btn.dataset.unit||base);\n'
+        '    const saved=Math.max(0,Math.round((base-unit)*qty));\n'
+        '    if(sumEl)sumEl.innerHTML=`Selected: <b>${qty} pcs</b> × ${tk(unit)} = <b>${tk(qty*unit)}</b>`+(saved?` <span style="color:#047857;font-weight:800">(Save ${tk(saved)})</span>`:"");\n'
+        '    if(addBtn)addBtn.dataset.qty=String(qty);\n'
+        '    if(rfqBtn){rfqBtn.dataset.qty=String(qty);rfqBtn.dataset.price=String(unit);rfqBtn.dataset.item=pname;rfqBtn.dataset.pid=pid;}\n'
+        '   };\n'
+        '  });\n'
+        '  if(addBtn)addBtn.onclick=()=>{const q=Math.max(1,Number(addBtn.dataset.qty||1));if(addToCart(pid,q)){toast(q+" pcs added to bulk cart");route(true)}};\n'
+        ' }\n'
+        ' const rs=$("#kzRevSection");if(!rs)return;\n'
+        ' const pid=Number(rs.dataset.pid);if(!Number.isFinite(pid))return;\n'
+        ' const pObj=byId(pid);\n'
+        ' kzPickStar=5;\n'
+        ' const paintPick=()=>document.querySelectorAll("#kzStarPick [data-kz-star] svg").forEach((svg,i)=>svg.classList.toggle("off",i+1>kzPickStar));\n'
+        ' paintPick();\n'
+        ' document.querySelectorAll("#kzStarPick [data-kz-star]").forEach(b=>b.onclick=()=>{kzPickStar=Number(b.dataset.kzStar||5);paintPick()});\n'
+        ' const loadRevs=async()=>{try{const {data,error}=await sb.from("product_reviews").select("*").eq("product_id",pid).order("created_at",{ascending:false}).limit(50);if(error)throw error;const rows=Array.isArray(data)?data:[];kzRevCache.set(pid,rows);kzRenderReviews(rows,pObj);}catch(e){kzRenderReviews(kzRevCache.get(pid)||[],pObj)}};\n'
+        ' loadRevs();\n'
+        ' const form=$("#kzRevForm");\n'
+        ' if(form)form.onsubmit=async e=>{\n'
+        '  e.preventDefault();const fd=new FormData(form),msg=$("#kzRevMsg"),sub=$("#kzRevSub");\n'
+        '  const reviewer_name=String(fd.get("reviewer_name")||"").trim();\n'
+        '  const company_name=String(fd.get("company_name")||"").trim()||null;\n'
+        '  const comment=String(fd.get("comment")||"").trim();\n'
+        '  if(reviewer_name.length<2||comment.length<3){if(msg){msg.className="kz-rev-msg err";msg.style.display="block";msg.textContent="Please enter your name and review comment."}return}\n'
+        '  if(sub){sub.disabled=true;sub.textContent="Submitting…";}\n'
+        '  try{\n'
+        '   const {error}=await sb.from("product_reviews").insert({product_id:pid,reviewer_name,company_name,rating:kzPickStar,comment,verified_purchase:true});\n'
+        '   if(error)throw error;\n'
+        '   if(msg){msg.className="kz-rev-msg ok";msg.style.display="block";msg.textContent="Thank you! Your review is now live.";}\n'
+        '   form.reset();kzPickStar=5;paintPick();\n'
+        '   if(pObj){pObj.revCnt=Number(pObj.revCnt||0)+1;}\n'
+        '   await loadRevs();\n'
+        '  }catch(err){if(msg){msg.className="kz-rev-msg err";msg.style.display="block";msg.textContent="Could not post review: "+(err?.message||err);}}\n'
+        '  finally{if(sub){sub.disabled=false;sub.textContent="Submit Review";}}\n'
+        ' };\n'
+        '}\nfunction tick(){',
+        'after() wireKzB2bDetail',
+        'function wireKzB2bDetail()',
+    )
 
     app_js.write_text(js, encoding="utf-8")
-

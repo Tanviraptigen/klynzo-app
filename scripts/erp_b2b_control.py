@@ -125,6 +125,50 @@ body:not(.kz-os-dark) .kz-1688-banner.ok{color:#047857}
   let s1688Rows = [], s1688Loaded = false, s1688Loading = false, s1688Status = '', s1688Err = false;
   const SYNC_1688_FN = 'https://qratwfobqkbdwkyvbxol.supabase.co/functions/v1/sync-1688-popular';
   const SYNC_PUBLIC_FN = 'https://qratwfobqkbdwkyvbxol.supabase.co/functions/v1/sync-public-apis';
+  let rfqCloudLoaded = false, rfqCloudLoading = false;
+  const loadCloudRfqs = async () => {
+    const sb = window.__kzErpClient;
+    if (!sb || rfqCloudLoading) return;
+    rfqCloudLoading = true;
+    try {
+      const { data, error } = await sb.from('b2b_rfqs').select('*').order('created_at', { ascending: false }).limit(50);
+      if (error) throw error;
+      if (Array.isArray(data) && data.length) {
+        const local = loadRfqs();
+        const seen = new Set(local.map(x => String(x.id || '')));
+        let added = 0;
+        for (const r of data) {
+          const code = String(r.rfq_code || ('RFQ-SB-' + r.id));
+          if (seen.has(code)) continue;
+          seen.add(code);
+          local.unshift({
+            id: code,
+            buyer: r.company_name || r.buyer_name || 'B2B Buyer',
+            phone: r.phone || '',
+            item: r.product_name || 'Bulk Order',
+            qty: Number(r.quantity || 1),
+            targetPrice: Number(r.target_price || 0),
+            offerPrice: Number(r.target_price || 0),
+            status: r.status || 'Open',
+            date: String(r.created_at || '').slice(0, 10) || new Date().toISOString().slice(0, 10),
+            note: (r.buyer_name ? r.buyer_name + ' · ' : '') + (r.note || ''),
+          });
+          added++;
+        }
+        if (added > 0) {
+          saveJSON(RFQ_KEY, local);
+          rfqCloudLoaded = true;
+          E.rerender();
+          return;
+        }
+      }
+      rfqCloudLoaded = true;
+    } catch (e) {
+      rfqCloudLoaded = true;
+    } finally {
+      rfqCloudLoading = false;
+    }
+  };
 
   const b2bIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 0 0 18M12 3a14.5 14.5 0 0 1 0 18"/></svg>';
   const syncIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/></svg>';
@@ -287,6 +331,7 @@ body:not(.kz-os-dark) .kz-1688-banner.ok{color:#047857}
           '</div>';
 
       } else if (sub === 'rfq') {
+        if (!rfqCloudLoaded && !rfqCloudLoading) loadCloudRfqs();
         const all = loadRfqs();
         const list = all.map((r, idx) => ({ ...r, idx })).filter(r => rfqTab === 'All' || r.status === rfqTab);
         if (rfqSel >= list.length) rfqSel = 0;
