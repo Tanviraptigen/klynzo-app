@@ -82,17 +82,19 @@ def hash_stock(key: str) -> int:
 
 def infer_category(text: str) -> str:
     s = text.lower()
-    if re.search(r"(earbud|headphone|smart\s?watch|watch|printer|phone|laptop|tablet|charger|cable|power\s?bank|speaker|camera|usb|keyboard|mouse|bluetooth|gadget|electronics|ssd|monitor)", s):
+    if re.search(r"(drone|quadcopter|fpv|gimbal|uav|smart\s?watch|smart\s?ring|earbud|headphone|printer|phone|laptop|tablet|charger|cable|power\s?bank|power\s?station|speaker|camera|dash\s?cam|projector|shaver|trimmer|usb|keyboard|mouse|bluetooth|ssd|monitor)", s):
         return "Electronics"
-    if re.search(r"(sneaker|shoe|shirt|jacket|dress|hoodie|backpack|bag|wallet|sunglass|jean|t-shirt|clothing|fashion|jewelry|jewellery|ring|bracelet|necklace|watch\s?strap)", s):
+    if re.search(r"(women|handbag|tote|clutch|heel|blouse|skirt|scarf|earring|pendant|abaya|kurti|crossbody|sling\s?bag|sneaker|shoe|shirt|jacket|dress|hoodie|backpack|bag|wallet|sunglass|jean|t-shirt|clothing|fashion|jewelry|jewellery|ring|bracelet|necklace|wristwatch|quartz\s?watch|watch\s?strap)", s):
         return "Fashion"
+    if re.search(r"(gadget|electronics|watch)", s):
+        return "Electronics"
     if re.search(r"(lamp|chair|table|sofa|pillow|curtain|bed|decor|clock|organizer|storage|mirror|rug|shelf|furniture)", s):
         return "Home & Living"
-    if re.search(r"(blender|kettle|toaster|iron|fan|heater|vacuum|air\s?fryer|coffee|microwave|kitchen|cooker|pan|pot|knife)", s):
+    if re.search(r"(espresso|coffee|blender|humidifier|purifier|steamer|kettle|toaster|iron|fan|heater|vacuum|air\s?fryer|microwave|kitchen|cooker|pan|pot|knife)", s):
         return "Home appliances"
     if re.search(r"(serum|cream|moisturiz|cleanser|lipstick|mascara|perfume|fragrance|skin|beauty|hair|shampoo|makeup|spf|sunscreen|retinol|niacinamide)", s):
         return "Beauty & Health"
-    if re.search(r"(dumbbell|yoga|fitness|sport|football|cricket|tennis|cycling|bike|camping|tent|gym|running)", s):
+    if re.search(r"(lantern|camping|tent|yoga|bottle|flask|treadmill|dumbbell|gloves|fitness|sport|football|cricket|tennis|cycling|bike|gym|running)", s):
         return "Sports & Outdoors"
     if re.search(r"(notebook|pen|stapler|scanner|office|desk\s?mat|tripod|whiteboard|label)", s):
         return "Office & Business"
@@ -155,10 +157,11 @@ def check_image_ok(url: str) -> bool:
         return False
 
 
-def fetch_onefindme(keywords: list[str], limit: int) -> list[dict]:
+def fetch_onefindme(keywords: list[str], limit: int, max_per_keyword: int = 16) -> list[dict]:
     out: list[dict] = []
     idx = 0
-    for kw in keywords[:8]:
+    per_kw = max(1, min(20, int(max_per_keyword)))
+    for kw in keywords:
         if len(out) >= limit:
             break
         payload = json.dumps({
@@ -167,16 +170,20 @@ def fetch_onefindme(keywords: list[str], limit: int) -> list[dict]:
             "method": "tools/call",
             "params": {
                 "name": "search_products",
-                "arguments": {"query": kw, "country": "US", "language": "en", "max_results": 6},
+                "arguments": {"query": kw, "country": "US", "language": "en", "max_results": per_kw},
             },
         })
-        data = curl_json(
-            "https://onefindme.com/mcp",
-            method="POST",
-            headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
-            body=payload,
-            timeout=25,
-        )
+        try:
+            data = curl_json(
+                "https://onefindme.com/mcp",
+                method="POST",
+                headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
+                body=payload,
+                timeout=30,
+            )
+        except Exception as e:
+            print(f"[SYNC WARN] OneFindMe keyword '{kw}' failed: {e}", file=sys.stderr)
+            continue
         sc = ((data if isinstance(data, dict) else {}).get("result") or {}).get("structuredContent") or {}
         for item in sc.get("results") or []:
             if len(out) >= limit:
@@ -339,47 +346,52 @@ def fetch_fakestore(limit: int) -> list[dict]:
     return out
 
 
-def fetch_glowjakt(limit: int) -> list[dict]:
-    data = curl_json("https://api.glowjakt.fi/api/products?size=30&sort=popular")
-    rows = (data.get("products") if isinstance(data, dict) else []) or []
+def fetch_glowjakt(limit: int, pages: int = 2) -> list[dict]:
     out: list[dict] = []
-    for p in rows:
+    for pg in range(1, max(1, int(pages)) + 1):
         if len(out) >= limit:
             break
-        if p.get("in_stock") is False:
-            continue
-        title = str(p.get("name") or "").strip()[:140]
-        img = clean_https_url(p.get("image_url"))
-        try:
-            eur = float(p.get("price") or 0)
-        except Exception:
-            eur = 0.0
-        if not title or not img or eur <= 0:
-            continue
-        price = max(350, round10(eur * 130))
-        try:
-            orig_eur = float(p.get("original_price") or 0)
-        except Exception:
-            orig_eur = 0.0
-        orig = max(price + 10, round10(orig_eur * 130) if orig_eur > eur else round10(price * 1.25))
-        brand = str(p.get("brand") or "Nordic Beauty").strip()
-        src_url = clean_https_url(p.get("affiliate_url")) or f"https://glowjakt.fi/products/{p.get('slug') or p.get('id')}"
-        out.append({
-            "source": "glowjakt",
-            "name": title,
-            "category": "Beauty & Health",
-            "price": price,
-            "original_price": orig,
-            "rating": 4.7,
-            "emoji": "",
-            "theme": THEMES[len(out) % len(THEMES)],
-            "stock": hash_stock(f"gj-{p.get('id', title)}"),
-            "active": True,
-            "seller_id": None,
-            "image_url": img,
-            "description": f"{brand} — Popular beauty product synced via Glowjakt public API (€{eur:.2f} reference).",
-            "source_url": src_url,
-        })
+        data = curl_json(f"https://api.glowjakt.fi/api/products?size=30&page={pg}&sort=popular")
+        rows = (data.get("products") if isinstance(data, dict) else []) or []
+        if not rows:
+            break
+        for p in rows:
+            if len(out) >= limit:
+                break
+            if p.get("in_stock") is False:
+                continue
+            title = str(p.get("name") or "").strip()[:140]
+            img = clean_https_url(p.get("image_url"))
+            try:
+                eur = float(p.get("price") or 0)
+            except Exception:
+                eur = 0.0
+            if not title or not img or eur <= 0:
+                continue
+            price = max(350, round10(eur * 130))
+            try:
+                orig_eur = float(p.get("original_price") or 0)
+            except Exception:
+                orig_eur = 0.0
+            orig = max(price + 10, round10(orig_eur * 130) if orig_eur > eur else round10(price * 1.25))
+            brand = str(p.get("brand") or "Nordic Beauty").strip()
+            src_url = clean_https_url(p.get("affiliate_url")) or f"https://glowjakt.fi/products/{p.get('slug') or p.get('id')}"
+            out.append({
+                "source": "glowjakt",
+                "name": title,
+                "category": "Beauty & Health",
+                "price": price,
+                "original_price": orig,
+                "rating": 4.7,
+                "emoji": "",
+                "theme": THEMES[len(out) % len(THEMES)],
+                "stock": hash_stock(f"gj-{p.get('id', title)}"),
+                "active": True,
+                "seller_id": None,
+                "image_url": img,
+                "description": f"{brand} — Popular beauty product synced via Glowjakt public API (€{eur:.2f} reference).",
+                "source_url": src_url,
+            })
     return out
 
 
@@ -413,6 +425,8 @@ def main() -> int:
     ap.add_argument("--sources", default=",".join(DEFAULT_SOURCES), help="Comma-separated source IDs")
     ap.add_argument("--keywords", default=",".join(DEFAULT_KEYWORDS), help="Comma-separated keywords for OneFindMe")
     ap.add_argument("--limit-per-source", type=int, default=35)
+    ap.add_argument("--max-per-keyword", type=int, default=12)
+    ap.add_argument("--glowjakt-pages", type=int, default=2)
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -421,7 +435,7 @@ def main() -> int:
     if not sources:
         sources = list(DEFAULT_SOURCES)
     keywords = [k.strip() for k in args.keywords.split(",") if k.strip()] or list(DEFAULT_KEYWORDS)
-    limit = max(5, min(200, int(args.limit_per_source)))
+    limit = max(5, min(400, int(args.limit_per_source)))
 
     access_token = os.environ.get("SUPABASE_ACCESS_TOKEN", "").strip()
     service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
@@ -431,13 +445,13 @@ def main() -> int:
     for src in sources:
         try:
             if src == "onefindme":
-                batch = fetch_onefindme(keywords, limit)
+                batch = fetch_onefindme(keywords, limit, max_per_keyword=args.max_per_keyword)
             elif src == "dummyjson":
                 batch = fetch_dummyjson(limit)
             elif src == "fakestore":
                 batch = fetch_fakestore(limit)
             elif src == "glowjakt":
-                batch = fetch_glowjakt(limit)
+                batch = fetch_glowjakt(limit, pages=args.glowjakt_pages)
             else:
                 batch = []
             print(f"[SYNC] Fetched {len(batch)} candidates from {src}")
@@ -502,7 +516,7 @@ def main() -> int:
             check_list = unique_imgs[:8]
         else:
             check_list = unique_imgs
-        with ThreadPoolExecutor(max_workers=12) as pool:
+        with ThreadPoolExecutor(max_workers=20) as pool:
             futs = {pool.submit(check_image_ok, u): u for u in check_list}
             for fut in as_completed(futs):
                 u = futs[fut]
