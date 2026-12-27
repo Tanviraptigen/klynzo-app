@@ -631,12 +631,70 @@ if app_js.exists():
         'const fmtSold=',
     )
 
-    # 10. Order loadProducts() from Supabase by sold_count DESC, id DESC (newest top-sellers FIRST!)
+    # 10. Paginated loadProducts() bypassing PostgREST 1,000-row cap + safe localStorage slice(0, 200)
     must_replace(
-        'const {data,error}=await Promise.race([sb.from("products").select("*").eq("active",true).order("id"),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),3500))]);',
-        'const {data,error}=await Promise.race([sb.from("products").select("*").eq("active",true).order("sold_count",{ascending:false}).order("id",{ascending:false}),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),5500))]);',
-        'loadProducts query order',
-        'order("sold_count",{ascending:false})',
+        'async function loadProducts(){\n'
+        ' S.error="";\n'
+        ' try{\n'
+        '  const {data,error}=await Promise.race([sb.from("products").select("*").eq("active",true).order("id"),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),3500))]);\n'
+        '  if(error)throw error;\n'
+        '  S.products=(data||[]).map(mapProduct);\n'
+        '  if(!S.products.length)S.products=DEMO_PRODUCTS.map(x=>({...x}));\n'
+        '  ls.set("kz.products",S.products);\n'
+        ' }catch(e){\n'
+        '  if(!S.products.length)S.products=DEMO_PRODUCTS.map(x=>({...x}));\n'
+        '  S.error=""\n'
+        ' }\n'
+        ' S.loading=false;\n'
+        ' sanitizeCart();\n'
+        ' route(true,"bg");\n'
+        '}',
+        'async function loadProducts(){\n'
+        ' S.error="";\n'
+        ' try{\n'
+        '  const fetchPg=from=>Promise.race([sb.from("products").select("*").eq("active",true).order("sold_count",{ascending:false}).order("id",{ascending:false}).range(from,from+999),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),8000))]);\n'
+        '  const p0=await fetchPg(0);\n'
+        '  if(p0.error)throw p0.error;\n'
+        '  let all=Array.isArray(p0.data)?p0.data:[];\n'
+        '  S.products=all.length?all.map(mapProduct):DEMO_PRODUCTS.map(x=>({...x}));\n'
+        '  try{ls.set("kz.products",S.products.slice(0,200))}catch{}\n'
+        '  S.loading=false;\n'
+        '  sanitizeCart();\n'
+        '  route(true,"bg");\n'
+        '  if(all.length===1000){\n'
+        '   const seen=new Set(all.map(r=>String(r.id)));\n'
+        '   for(let off=1000;off<5000;off+=1000){\n'
+        '    const pn=await fetchPg(off);\n'
+        '    if(pn.error||!Array.isArray(pn.data)||!pn.data.length)break;\n'
+        '    for(const r of pn.data){const k=String(r.id);if(!seen.has(k)){seen.add(k);all.push(r);}}\n'
+        '    if(pn.data.length<1000)break;\n'
+        '   }\n'
+        '   S.products=all.map(mapProduct);\n'
+        '   try{ls.set("kz.products",S.products.slice(0,200))}catch{}\n'
+        '   sanitizeCart();\n'
+        '   route(true,"bg");\n'
+        '  }\n'
+        ' }catch(e){\n'
+        '  if(!S.products.length)S.products=DEMO_PRODUCTS.map(x=>({...x}));\n'
+        '  S.error="";S.loading=false;sanitizeCart();route(true,"bg");\n'
+        ' }\n'
+        '}',
+        'loadProducts paginated',
+        'fetchPg=from=>Promise.race',
+    )
+
+    # 10b. Update statusBn labels + show ERP tracking_note inside pOrders()
+    must_replace(
+        'const statusBn={pending:"অপেক্ষমাণ",confirmed:"নিশ্চিত",processing:"প্রস্তুত হচ্ছে",shipped:"পথে আছে",completed:"সম্পন্ন",cancelled:"বাতিল"};',
+        'const statusBn={pending:"Pending · অপেক্ষমাণ",confirmed:"Confirmed · নিশ্চিত",processing:"Processing · প্রস্তুত",shipped:"Shipping · পথে আছে",completed:"Delivered · সম্পন্ন",cancelled:"Cancelled · বাতিল"};',
+        'statusBn labels',
+        'Shipping · পথে আছে',
+    )
+    must_replace(
+        '${o.payment_method?`<div class="meta" style="margin:0 0 8px">💳 ${esc(o.payment_method)}</div>`:""}',
+        '${o.payment_method?`<div class="meta" style="margin:0 0 6px">Payment: ${esc(o.payment_method)}${o.payment_status==="paid"?" · PAID":""}</div>`:""}${o.tracking_note?`<div class="meta" style="margin:0 0 8px;color:#0f766e;font-weight:700">Tracking: ${esc(o.tracking_note)}</div>`:""}',
+        'pOrders tracking_note',
+        'Tracking: ${esc(o.tracking_note)}',
     )
 
     # 11. Upgrade card(p) with Top Seller / New Global badge, rating + sold count, MOQ + Verified badges
@@ -680,6 +738,18 @@ if app_js.exists():
         'Most Sold',
     )
 
+    # 12b. Paginate pList() with Load More (48 per batch) so 700+ Electronics items never lag mobile
+    must_replace(
+        'function pList(title,list,back=true,emptyMsg="কোনো পণ্য নেই"){list=sortList(list);\n'
+        ' return `${header({title,back})}<div class="page nonav">${offlineBar()}${list.length>1?sortBar():""}${list.length?grid(list):empty("🛍️",emptyMsg,`<button class="btn pri" data-act="go" data-to="#/home">কেনাকাটা করুন</button>`)}</div>`;\n'
+        '}',
+        'function pList(title,list,back=true,emptyMsg="কোনো পণ্য নেই"){list=sortList(list);const lim=S.listShown||48;const shown=list.slice(0,lim);const rem=Math.max(0,list.length-lim);\n'
+        ' return `${header({title,back})}<div class="page nonav">${offlineBar()}${list.length>1?sortBar():""}${shown.length?grid(shown):empty("🛍️",emptyMsg,`<button class="btn pri" data-act="go" data-to="#/home">কেনাকাটা করুন</button>`)}${rem?`<div style="text-align:center;padding:16px 12px 22px"><button type="button" class="btn out" data-act="listmore" style="display:inline-flex;flex:none">Load More (${rem.toLocaleString("en-US")} more)</button></div>`:""}</div>`;\n'
+        '}',
+        'pList paginated',
+        'data-act="listmore"',
+    )
+
     # 13. Upgrade pHome(): top-selling Global & China sourcing shelf + sort bar above "আপনার জন্য"
     must_replace(
         ' const list=S.products.slice(0,S.shown);\n const src=(S.sourcing||[]).slice(0,10);',
@@ -694,7 +764,7 @@ if app_js.exists():
         'Global &amp; China সোর্সিং',
     )
 
-    # 14. Upgrade pSourcing() (#/sourcing): newly added API products AT TOP sorted by sold_count DESC, older/1688 below + full B2B controls
+    # 14. Upgrade pSourcing() (#/sourcing): newly added API products AT TOP sorted by sold_count DESC + Load More (48/batch)
     must_replace(
         'function pSourcing(){\n'
         ' const f=S.srcFeed||"all",l=(S.sourcing||[]).filter(p=>f==="all"||p.feed===f);\n'
@@ -713,18 +783,20 @@ if app_js.exists():
         ' else if(f==="beauty")l=apiProds.filter(p=>kzSrcTag(p)==="beauty");\n'
         ' else if(f==="1688")l=legacy1688;\n'
         ' else l=[...apiProds,...legacy1688];\n'
-        ' const tabs=[["all","All Sourcing ("+(apiProds.length+legacy1688.length)+")"],["top","Best Sellers (500+)"],["aliexpress","AliExpress Global"],["ebay","eBay Global"],["beauty","Beauty & Retail"],["1688","1688 Direct"]];\n'
+        ' const lim=S.srcShown||48;const shown=l.slice(0,lim);const rem=Math.max(0,l.length-lim);\n'
+        ' const tabs=[["all","All Sourcing ("+(apiProds.length+legacy1688.length).toLocaleString("en-US")+")"],["top","Best Sellers (500+)"],["aliexpress","AliExpress Global"],["ebay","eBay Global"],["beauty","Beauty & Retail"],["1688","1688 Direct"]];\n'
         ' return `${header({title:"Global & China Sourcing",back:true})}`+\n'
         ' `<div class="page nonav">`+\n'
         ' `<div class="kz-src-bar"><div><h3>B2B Wholesale Sourcing Hub</h3><p>Top-selling new global API products ranked first · Legacy &amp; 1688 direct listings below</p></div>`+\n'
-        ' `<div class="kz-src-stats"><span class="kz-src-stat">${KZ_SHLD_SVG}Trade Assurance</span><span class="kz-src-stat">${KZ_CHK_SVG}${apiProds.length} Global SKUs</span><button type="button" class="kz-src-rfqbtn" data-act="openrfq" data-item="General Bulk Sourcing Order">${KZ_DOC_SVG}Request Bulk Quote</button></div></div>`+\n'
+        ' `<div class="kz-src-stats"><span class="kz-src-stat">${KZ_SHLD_SVG}Trade Assurance</span><span class="kz-src-stat">${KZ_CHK_SVG}${apiProds.length.toLocaleString("en-US")} Global SKUs</span><button type="button" class="kz-src-rfqbtn" data-act="openrfq" data-item="General Bulk Sourcing Order">${KZ_DOC_SVG}Request Bulk Quote</button></div></div>`+\n'
         ' `<div class="chips">${tabs.map(([k,t])=>`<button class="${f===k?"on":""}" data-act="feed" data-f="${k}">${t}</button>`).join("")}</div>`+\n'
         ' `${sortBar()}`+\n'
-        ' `${l.length?grid(l):empty("","No sourcing items in this filter yet")}`+\n'
+        ' `${shown.length?grid(shown):empty("","No sourcing items in this filter yet")}`+\n'
+        ' `${rem?`<div style="text-align:center;padding:16px 12px 26px"><button type="button" class="btn out" data-act="srcmore" style="display:inline-flex;flex:none">Load More (${rem.toLocaleString("en-US")} more)</button></div>`:""}`+\n'
         ' `</div>`;\n'
         '}',
         'pSourcing()',
-        'B2B Wholesale Sourcing Hub',
+        'data-act="srcmore"',
     )
 
     # 15. Upgrade pProduct(id): Hero meta (sold, MOQ, Verified, Dispatch), 4-Tier B2B Wholesale Pricing, Trade Assurance, Live Customer Reviews
@@ -748,10 +820,16 @@ if app_js.exists():
         'id="kzB2bTiers"',
     )
 
-    # 16. Wire click handlers for openrfq & kz-b2b detail helper
+    # 16. Wire click handlers for openrfq, srcmore, listmore & reset pagination on feed/sort changes
+    must_replace(
+        'case"sort":S.sort=el.dataset.k;route(true);break;',
+        'case"sort":S.sort=el.dataset.k;S.srcShown=48;S.listShown=48;route(true);break;\n  case"srcmore":S.srcShown=(S.srcShown||48)+48;route(true);break;\n  case"listmore":S.listShown=(S.listShown||48)+48;route(true);break;',
+        'case"sort" & load more',
+        'case"srcmore":',
+    )
     must_replace(
         'case"feed":S.srcFeed=el.dataset.f;route(true);break;',
-        'case"feed":S.srcFeed=el.dataset.f;route(true);break;\n  case"openrfq":window.__kzOpenRfq&&window.__kzOpenRfq({productId:el.dataset.pid||"",item:el.dataset.item||"",qty:el.dataset.qty||25,targetPrice:el.dataset.price||""});break;',
+        'case"feed":S.srcFeed=el.dataset.f;S.srcShown=48;route(true);break;\n  case"openrfq":window.__kzOpenRfq&&window.__kzOpenRfq({productId:el.dataset.pid||"",item:el.dataset.item||"",qty:el.dataset.qty||25,targetPrice:el.dataset.price||""});break;',
         'case"openrfq"',
         'case"openrfq":',
     )

@@ -96,7 +96,11 @@ def infer_category(text: str) -> str:
         return "Beauty & Health"
     if re.search(r"(lantern|camping|tent|yoga|bottle|flask|treadmill|dumbbell|gloves|fitness|sport|football|cricket|tennis|cycling|bike|gym|running)", s):
         return "Sports & Outdoors"
-    if re.search(r"(notebook|pen|stapler|scanner|office|desk\s?mat|tripod|whiteboard|label)", s):
+    if re.search(r"(baby|stroller|diaper|infant|toddler|kids\s?toy)", s):
+        return "Baby & Kids"
+    if re.search(r"(pet\s|dog\s|cat\s|collar|leash|litter|scratcher|pet\s?bed)", s):
+        return "Pet supplies"
+    if re.search(r"(laptop\s?stand|ergonomic|label\s?printer|desk\s?organizer|notebook|pen|stapler|scanner|office|desk\s?mat|tripod|whiteboard|label)", s):
         return "Office & Business"
     return "Electronics"
 
@@ -157,13 +161,10 @@ def check_image_ok(url: str) -> bool:
         return False
 
 
-def fetch_onefindme(keywords: list[str], limit: int, max_per_keyword: int = 16) -> list[dict]:
-    out: list[dict] = []
-    idx = 0
+def fetch_onefindme(keywords: list[str], limit: int, max_per_keyword: int = 16, aliexpress_only: bool = False) -> list[dict]:
     per_kw = max(1, min(20, int(max_per_keyword)))
-    for kw in keywords:
-        if len(out) >= limit:
-            break
+
+    def _fetch_kw(kw: str) -> tuple[str, dict]:
         payload = json.dumps({
             "jsonrpc": "2.0",
             "id": 1,
@@ -173,18 +174,37 @@ def fetch_onefindme(keywords: list[str], limit: int, max_per_keyword: int = 16) 
                 "arguments": {"query": kw, "country": "US", "language": "en", "max_results": per_kw},
             },
         })
-        try:
-            data = curl_json(
-                "https://onefindme.com/mcp",
-                method="POST",
-                headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
-                body=payload,
-                timeout=30,
-            )
-        except Exception as e:
-            print(f"[SYNC WARN] OneFindMe keyword '{kw}' failed: {e}", file=sys.stderr)
-            continue
-        sc = ((data if isinstance(data, dict) else {}).get("result") or {}).get("structuredContent") or {}
+        last_err: Exception | None = None
+        for _attempt in range(2):
+            try:
+                data = curl_json(
+                    "https://onefindme.com/mcp",
+                    method="POST",
+                    headers={"Content-Type": "application/json", "Accept": "application/json, text/event-stream"},
+                    body=payload,
+                    timeout=35,
+                )
+                sc = ((data if isinstance(data, dict) else {}).get("result") or {}).get("structuredContent") or {}
+                return (kw, sc)
+            except Exception as e:
+                last_err = e
+        print(f"[SYNC WARN] OneFindMe keyword '{kw}' failed: {last_err}", file=sys.stderr)
+        return (kw, {})
+
+    out: list[dict] = []
+    idx = 0
+    results_by_kw: list[tuple[str, dict]] = []
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        futs = [pool.submit(_fetch_kw, kw) for kw in keywords]
+        for fut in futs:
+            try:
+                results_by_kw.append(fut.result())
+            except Exception:
+                pass
+
+    for kw, sc in results_by_kw:
+        if len(out) >= limit:
+            break
         for item in sc.get("results") or []:
             if len(out) >= limit:
                 break
@@ -225,6 +245,8 @@ def fetch_onefindme(keywords: list[str], limit: int, max_per_keyword: int = 16) 
             })
             idx += 1
 
+        if aliexpress_only:
+            continue
         for item in sc.get("ebay_results") or []:
             if len(out) >= limit:
                 break
@@ -427,6 +449,7 @@ def main() -> int:
     ap.add_argument("--limit-per-source", type=int, default=35)
     ap.add_argument("--max-per-keyword", type=int, default=12)
     ap.add_argument("--glowjakt-pages", type=int, default=2)
+    ap.add_argument("--aliexpress-only", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -435,7 +458,7 @@ def main() -> int:
     if not sources:
         sources = list(DEFAULT_SOURCES)
     keywords = [k.strip() for k in args.keywords.split(",") if k.strip()] or list(DEFAULT_KEYWORDS)
-    limit = max(5, min(400, int(args.limit_per_source)))
+    limit = max(5, min(2500, int(args.limit_per_source)))
 
     access_token = os.environ.get("SUPABASE_ACCESS_TOKEN", "").strip()
     service_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
@@ -445,7 +468,7 @@ def main() -> int:
     for src in sources:
         try:
             if src == "onefindme":
-                batch = fetch_onefindme(keywords, limit, max_per_keyword=args.max_per_keyword)
+                batch = fetch_onefindme(keywords, limit, max_per_keyword=args.max_per_keyword, aliexpress_only=args.aliexpress_only)
             elif src == "dummyjson":
                 batch = fetch_dummyjson(limit)
             elif src == "fakestore":
@@ -516,7 +539,7 @@ def main() -> int:
             check_list = unique_imgs[:8]
         else:
             check_list = unique_imgs
-        with ThreadPoolExecutor(max_workers=20) as pool:
+        with ThreadPoolExecutor(max_workers=24) as pool:
             futs = {pool.submit(check_image_ok, u): u for u in check_list}
             for fut in as_completed(futs):
                 u = futs[fut]

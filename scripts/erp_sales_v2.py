@@ -142,6 +142,70 @@ body.kz-os-dark .kz-sl-rcpt-tpl{background:#0b1220;border-color:#243044}
 .kz-sl-toggle.off{background:#94a3b8}
 .kz-sl-toggle.off::after{left:3px}
 #kzOsGrid [data-openapp="pos"],#kzTouchpadGrid [data-openapp="pos"],#kzOsDock [data-dk="pos"],[data-module="pos"]{display:none!important}
+.kz-ol-badge{margin-left:auto;padding:2px 7px;border-radius:999px;background:#fef3c7;color:#b45309;font-size:10.5px;font-weight:800;line-height:1.2}
+body.kz-os-dark .kz-ol-badge{background:rgba(245,158,11,.22);color:#fcd34d}
+.kz-ol-split{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;padding:14px;min-width:0;align-items:start}
+@media(max-width:960px){.kz-ol-split{grid-template-columns:minmax(0,1fr);padding:10px}}
+.kz-ol-list{display:grid;gap:8px;max-height:680px;overflow-y:auto;padding-right:2px;min-width:0}
+.kz-ol-item{width:100%;text-align:left;padding:11px 12px;border-radius:12px;border:1.5px solid #e2e8f0;background:#fff;color:#0f172a;cursor:pointer;display:grid;gap:5px;transition:border-color .13s,background .13s;box-sizing:border-box;font-family:inherit}
+.kz-ol-item:hover{border-color:#93c5fd}
+.kz-ol-item.active{border-color:#2563eb;background:rgba(37,99,235,.06);box-shadow:0 0 0 3px rgba(37,99,235,.09)}
+body.kz-os-dark .kz-ol-item{background:#0f172a;border-color:#243044;color:#f1f5f9}
+body.kz-os-dark .kz-ol-item.active{background:rgba(37,99,235,.18);border-color:#3b82f6}
+.kz-ol-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.kz-ol-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#64748b}
+body.kz-os-dark .kz-ol-sub{color:#94a3b8}
+.kz-ol-detail{border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc;padding:16px;display:grid;gap:14px;min-width:0;box-sizing:border-box}
+body.kz-os-dark .kz-ol-detail{background:#0b1220;border-color:#243044}
+.kz-ol-stpill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.25;white-space:nowrap}
+.kz-ol-stpill.pending{background:#fef3c7;color:#b45309}
+.kz-ol-stpill.confirmed{background:#dbeafe;color:#1d4ed8}
+.kz-ol-stpill.processing{background:#e0e7ff;color:#4338ca}
+.kz-ol-stpill.shipped{background:#cffafe;color:#0e7490}
+.kz-ol-stpill.completed{background:#dcfce7;color:#15803d}
+.kz-ol-stpill.cancelled{background:#fee2e2;color:#b91c1c}
+body.kz-os-dark .kz-ol-stpill.pending{background:rgba(245,158,11,.22);color:#fcd34d}
+body.kz-os-dark .kz-ol-stpill.confirmed{background:rgba(59,130,246,.22);color:#93c5fd}
+body.kz-os-dark .kz-ol-stpill.processing{background:rgba(99,102,241,.22);color:#c7d2fe}
+body.kz-os-dark .kz-ol-stpill.shipped{background:rgba(6,182,212,.22);color:#67e8f9}
+body.kz-os-dark .kz-ol-stpill.completed{background:rgba(16,185,129,.22);color:#6ee7b7}
+body.kz-os-dark .kz-ol-stpill.cancelled{background:rgba(239,68,68,.22);color:#fca5a5}
+.kz-ol-pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;min-width:0}
+@media(max-width:600px){.kz-ol-pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kz-ol-pstep{padding:8px 6px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;text-align:center;font-size:11px;font-weight:750;color:#64748b;display:grid;gap:4px;justify-items:center}
+.kz-ol-pstep i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10.5px;font-weight:800;background:#e2e8f0;color:#475569}
+.kz-ol-pstep.done{border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.08);color:#047857}
+.kz-ol-pstep.done i{background:#10b981;color:#fff}
+.kz-ol-pstep.cur{border-color:#2563eb;background:rgba(37,99,235,.1);color:#1d4ed8}
+.kz-ol-pstep.cur i{background:#2563eb;color:#fff}
+body.kz-os-dark .kz-ol-pstep{background:#111927;border-color:#243044;color:#94a3b8}
+body.kz-os-dark .kz-ol-pstep.done{background:rgba(16,185,129,.16);color:#6ee7b7}
+body.kz-os-dark .kz-ol-pstep.cur{background:rgba(37,99,235,.22);color:#93c5fd}
+.kz-ol-acts{display:flex;gap:8px;flex-wrap:wrap}
+.kz-ol-btn{height:34px;padding:0 12px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font:750 12px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.kz-ol-btn:disabled{opacity:.55;cursor:not-allowed}
+.kz-ol-btn.conf{background:#2563eb;border-color:#2563eb;color:#fff}
+.kz-ol-btn.proc{background:#4f46e5;border-color:#4f46e5;color:#fff}
+.kz-ol-btn.ship{background:#0891b2;border-color:#0891b2;color:#fff}
+.kz-ol-btn.deliv{background:#059669;border-color:#059669;color:#fff}
+.kz-ol-btn.canc{background:#fff;border-color:#fca5a5;color:#b91c1c}
+.kz-ol-btn.pay{background:#0f172a;border-color:#0f172a;color:#fff}
+body.kz-os-dark .kz-ol-btn{background:#1e293b;border-color:#334155;color:#f1f5f9}
+body.kz-os-dark .kz-ol-btn.conf{background:#2563eb;border-color:#2563eb}
+body.kz-os-dark .kz-ol-btn.proc{background:#4f46e5;border-color:#4f46e5}
+body.kz-os-dark .kz-ol-btn.ship{background:#0891b2;border-color:#0891b2}
+body.kz-os-dark .kz-ol-btn.deliv{background:#059669;border-color:#059669}
+body.kz-os-dark .kz-ol-btn.canc{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.45);color:#fca5a5}
+.kz-ol-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;display:grid;gap:8px;min-width:0}
+body.kz-os-dark .kz-ol-card{background:#111927;border-color:#243044}
+.kz-ol-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:12.5px}
+@media(max-width:560px){.kz-ol-info{grid-template-columns:minmax(0,1fr)}}
+.kz-ol-track{display:flex;gap:8px;flex-wrap:wrap}
+.kz-ol-track input{flex:1 1 180px;height:34px;padding:0 10px;border-radius:9px;border:1px solid #cbd5e1;font:600 12.5px/1 inherit;color:#0f172a;background:#fff;min-width:0}
+body.kz-os-dark .kz-ol-track input{background:#0f172a;border-color:#334155;color:#f1f5f9}
+.kz-ol-err{margin:10px 14px 0;padding:9px 12px;border-radius:10px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.38);color:#b91c1c;font-size:12.5px;font-weight:750}
+body.kz-os-dark .kz-ol-err{color:#fca5a5}
+.kz-sl-ni svg{width:15px;height:15px;flex:none;display:block}
 </style>
 <script id="klynzo-erp-sales-v2">
 (() => {
@@ -239,6 +303,57 @@ body.kz-os-dark .kz-sl-rcpt-tpl{background:#0b1220;border-color:#243044}
   let prodView = 'grid', prodSt = 'All', prodQ = '', mktOrdSt = 'All', mktSeg = 'All', revTab = 'All', flsTab = 'All', prmTab = 'All';
   let activeChatIdx = 0, slMsg = '', modalOrder = null, modalStep = 1;
 
+  // Live Supabase Online Orders State
+  let olOrders = [], olLoaded = false, olLoading = false, olSt = 'all', olQ = '', olSelId = null, olBusy = false, olErr = '';
+  const OL_META = {
+    pending:    { lbl: 'Pending',    cls: 'pending' },
+    confirmed:  { lbl: 'Confirmed',  cls: 'confirmed' },
+    processing: { lbl: 'Processing', cls: 'processing' },
+    shipped:    { lbl: 'Shipping',   cls: 'shipped' },
+    completed:  { lbl: 'Delivered',  cls: 'completed' },
+    cancelled:  { lbl: 'Cancelled',  cls: 'cancelled' },
+  };
+  const OL_PIPE = ['pending', 'confirmed', 'processing', 'shipped', 'completed'];
+  const onlineOrdSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>';
+  const loadOnlineOrders = async () => {
+    const sb = window.__kzErpClient;
+    if (!sb) { olErr = 'Supabase connection unavailable — sign in online first.'; olLoaded = true; E.rerender(); return; }
+    olLoading = true; olErr = '';
+    try {
+      const { data, error } = await sb.from('orders').select('*').order('created_at', { ascending: false }).limit(200);
+      if (error) throw error;
+      olOrders = Array.isArray(data) ? data : [];
+      if (olOrders.length && (!olSelId || !olOrders.some(o => String(o.id) === String(olSelId)))) {
+        olSelId = olOrders[0].id;
+      }
+      olLoaded = true;
+    } catch (e) {
+      olErr = 'Could not load online orders: ' + (e?.message || e);
+      olLoaded = true;
+    } finally {
+      olLoading = false;
+      E.rerender();
+    }
+  };
+  const updateOnlineOrder = async (id, patch, okLabel) => {
+    const sb = window.__kzErpClient;
+    if (!sb || olBusy) return;
+    olBusy = true; olErr = ''; slMsg = '';
+    E.rerender();
+    try {
+      const { data, error } = await sb.from('orders').update(patch).eq('id', id).select().single();
+      if (error) throw error;
+      const idx = olOrders.findIndex(o => String(o.id) === String(id));
+      if (idx >= 0 && data) olOrders[idx] = { ...olOrders[idx], ...data };
+      slMsg = okLabel;
+    } catch (e) {
+      olErr = 'Update failed: ' + (e?.message || e);
+    } finally {
+      olBusy = false;
+      E.rerender();
+    }
+  };
+
   // 5-Step Sales Order Details Modal
   let ordModal = document.getElementById('kzSlOrdModal');
   if (!ordModal) {
@@ -326,11 +441,13 @@ body.kz-os-dark .kz-sl-rcpt-tpl{background:#0b1220;border-color:#243044}
   });
 
   const renderSidebar = () => {
-    const it = (id, ico, lbl, sub = false) => '<button type="button" class="kz-sl-ni' + (sub?' sub':'') + (slTab===id?' active':'') + '" data-sltab="' + id + '"><span>' + ico + '</span><span>' + lbl + '</span></button>';
+    const pendCnt = olOrders.filter(o => o.status === 'pending').length;
+    const it = (id, ico, lbl, sub = false, badge = '') => '<button type="button" class="kz-sl-ni' + (sub?' sub':'') + (slTab===id?' active':'') + '" data-sltab="' + id + '"><span>' + ico + '</span><span>' + lbl + '</span>' + (badge ? '<span class="kz-ol-badge">' + badge + '</span>' : '') + '</button>';
     return '<aside class="kz-sl-nav">' +
       it('analytics', '📈', 'Analytics') +
       '<div class="kz-sl-grp"><span>Sales</span><span>⌄</span></div>' +
       it('pos', '🛒', 'POS Terminal') +
+      it('online_orders', onlineOrdSvg, 'Online Orders', false, pendCnt ? String(pendCnt) : '') +
       it('orders', '🧾', 'Sales Orders') +
       it('returns', '↩', 'Sales Returns') +
       it('held', '⏸', 'Held Bills') +
@@ -472,6 +589,118 @@ body.kz-os-dark .kz-sl-rcpt-tpl{background:#0b1220;border-color:#243044}
       '</div>';
     }
 
+    if (slTab === 'online_orders' || slTab === 'mkt_orders') {
+      if (!olLoaded && !olLoading) loadOnlineOrders();
+      const q = olQ.trim().toLowerCase();
+      const filt = olOrders.filter(o => {
+        if (olSt !== 'all' && o.status !== olSt) return false;
+        if (q) {
+          const hay = (String(o.id || '') + ' ' + String(o.customer_name || '') + ' ' + String(o.phone || '') + ' ' + String(o.address || '')).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      const sel = filt.find(o => String(o.id) === String(olSelId)) || olOrders.find(o => String(o.id) === String(olSelId)) || filt[0] || null;
+      if (sel && String(sel.id) !== String(olSelId)) olSelId = sel.id;
+      const cnt = st => olOrders.filter(o => o.status === st).length;
+      const olRev = olOrders.filter(o => o.status !== 'cancelled').reduce((a, o) => a + Number(o.total || 0), 0);
+      const errBanner = olErr ? '<div class="kz-ol-err">' + esc(olErr) + '</div>' : '';
+      const shortId = id => '#' + String(id || '').slice(0, 8).toUpperCase();
+      const stMeta = st => OL_META[st] || { lbl: st || 'Pending', cls: 'pending' };
+      const payPill = ps => ps === 'paid' ? '<span class="kz-e-pill ok">Paid</span>' : '<span class="kz-e-pill warn">Unpaid</span>';
+      const detailHtml = (() => {
+        if (olLoading && !olOrders.length) return '<div class="kz-ol-detail" style="text-align:center;padding:40px;color:#64748b">Loading live customer orders from Supabase…</div>';
+        if (!sel) return '<div class="kz-ol-detail" style="text-align:center;padding:40px;color:#64748b">No online orders match this filter.</div>';
+        const curSt = sel.status || 'pending';
+        const curMeta = stMeta(curSt);
+        const curStepIdx = OL_PIPE.indexOf(curSt);
+        const items = Array.isArray(sel.items) ? sel.items : (typeof sel.items === 'string' ? (() => { try { return JSON.parse(sel.items); } catch { return []; } })() : []);
+        const isPaid = sel.payment_status === 'paid';
+        const dis = olBusy ? ' disabled' : '';
+        return '<div class="kz-ol-detail">' +
+          '<div class="kz-ol-top" style="flex-wrap:wrap">' +
+            '<div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:18px">' + esc(shortId(sel.id)) + '</b><span class="kz-ol-stpill ' + curMeta.cls + '">' + esc(curMeta.lbl) + '</span>' + payPill(sel.payment_status) + '</div>' +
+              '<div style="font-size:12px;color:#64748b;margin-top:3px">Placed ' + esc(String(sel.created_at || '').slice(0, 16).replace('T', ' ')) + '</div></div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="kz-ol-btn" onclick="window.print()">Print Slip</button></div>' +
+          '</div>' +
+          '<div class="kz-ol-pipe">' +
+            OL_PIPE.map((s, idx) => {
+              const cls = curSt === 'cancelled' ? '' : (curSt === 'completed' || idx < curStepIdx ? ' done' : (idx === curStepIdx ? ' cur' : ''));
+              return '<div class="kz-ol-pstep' + cls + '"><i>' + (cls === ' done' ? '✓' : (idx + 1)) + '</i><span>' + esc(stMeta(s).lbl) + '</span></div>';
+            }).join('') +
+          '</div>' +
+          '<div class="kz-ol-card"><b style="font-size:13px">Update Order Status (Live to Customer App)</b>' +
+            '<div class="kz-ol-acts">' +
+              '<button type="button" class="kz-ol-btn conf" data-olstatus="' + esc(sel.id) + ':confirmed"' + (dis || (curSt === 'confirmed' ? ' disabled' : '')) + '>Confirm Order</button>' +
+              '<button type="button" class="kz-ol-btn proc" data-olstatus="' + esc(sel.id) + ':processing"' + (dis || (curSt === 'processing' ? ' disabled' : '')) + '>Processing</button>' +
+              '<button type="button" class="kz-ol-btn ship" data-olstatus="' + esc(sel.id) + ':shipped"' + (dis || (curSt === 'shipped' ? ' disabled' : '')) + '>Mark Shipping</button>' +
+              '<button type="button" class="kz-ol-btn deliv" data-olstatus="' + esc(sel.id) + ':completed"' + (dis || (curSt === 'completed' ? ' disabled' : '')) + '>Mark Delivered</button>' +
+              '<button type="button" class="kz-ol-btn canc" data-olstatus="' + esc(sel.id) + ':cancelled"' + (dis || (curSt === 'cancelled' ? ' disabled' : '')) + '>Cancel</button>' +
+              '<button type="button" class="kz-ol-btn pay" data-olpay="' + esc(sel.id) + ':' + (isPaid ? 'unpaid' : 'paid') + '"' + dis + '>' + (isPaid ? 'Mark Unpaid' : 'Mark Paid') + '</button>' +
+            '</div>' +
+            '<form id="kzSlOlTrackForm" data-oid="' + esc(sel.id) + '" class="kz-ol-track">' +
+              '<input name="tracking_note" value="' + esc(sel.tracking_note || '') + '" placeholder="Courier / Tracking note (e.g. SteadFast #SF12345 · With rider)">' +
+              '<button type="submit" class="kz-e-btn pri" style="height:34px"' + dis + '>Save Note</button>' +
+            '</form>' +
+          '</div>' +
+          '<div class="kz-ol-card"><b style="font-size:13px">Customer &amp; Delivery Info</b>' +
+            '<div class="kz-ol-info">' +
+              '<div><small style="color:#64748b">Customer</small><div style="font-weight:750">' + esc(sel.customer_name || '—') + '</div></div>' +
+              '<div><small style="color:#64748b">Phone</small><div style="font-weight:750">' + esc(sel.phone || '—') + '</div></div>' +
+              '<div><small style="color:#64748b">Payment Method</small><div style="font-weight:750">' + esc(sel.payment_method || 'COD') + '</div></div>' +
+              '<div><small style="color:#64748b">Delivery Zone</small><div style="font-weight:750">' + (Number(sel.delivery_zone) === 60 ? 'Dhaka (৳60)' : 'Outside Dhaka (৳' + Number(sel.delivery_zone || 120) + ')') + '</div></div>' +
+              '<div style="grid-column:1/-1"><small style="color:#64748b">Full Address</small><div style="font-weight:650">' + esc(sel.address || '—') + '</div></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="kz-ol-card" style="overflow-x:auto"><b style="font-size:13px">Ordered Items (' + items.length + ')</b>' +
+            '<table class="kz-sl-tbl"><thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Line Total</th></tr></thead><tbody>' +
+              (items.length ? items.map(it => {
+                const qty = Number(it.quantity || it.qty || 1);
+                const up = Number(it.unit_price || it.price || 0);
+                return '<tr><td><b>' + esc(it.name || 'Item') + '</b></td><td>' + qty + '</td><td>' + taka(up) + '</td><td><b>' + taka(up * qty) + '</b></td></tr>';
+              }).join('') : '<tr><td colspan="4" style="color:#64748b">No item lines attached.</td></tr>') +
+            '</tbody></table>' +
+            '<div style="display:flex;justify-content:flex-end;gap:16px;font-size:13px;padding-top:6px;flex-wrap:wrap">' +
+              '<span>Subtotal: <b>' + taka(sel.subtotal || 0) + '</b></span>' +
+              '<span>Delivery: <b>' + taka(sel.delivery_zone || 0) + '</b></span>' +
+              '<span style="color:#059669;font-size:15px">Grand Total: <b>' + taka(sel.total || 0) + '</b></span>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      })();
+      return '<div class="kz-sl-pane">' +
+        '<div class="kz-sl-kpi5">' +
+          '<div class="kz-sl-k"><span class="kz-sl-kico">' + onlineOrdSvg + '</span><div><small>Total Online</small><b>' + olOrders.length + '</b></div></div>' +
+          '<div class="kz-sl-k"><span class="kz-sl-kico">!</span><div><small>Pending</small><b style="color:#d97706">' + cnt('pending') + '</b></div></div>' +
+          '<div class="kz-sl-k"><span class="kz-sl-kico">••</span><div><small>Confirmed / Proc</small><b style="color:#2563eb">' + (cnt('confirmed') + cnt('processing')) + '</b></div></div>' +
+          '<div class="kz-sl-k"><span class="kz-sl-kico">→</span><div><small>Shipping</small><b style="color:#0891b2">' + cnt('shipped') + '</b></div></div>' +
+          '<div class="kz-sl-k"><span class="kz-sl-kico">✓</span><div><small>Delivered</small><b style="color:#059669">' + cnt('completed') + '</b></div></div>' +
+        '</div>' + alert + errBanner +
+        '<div class="kz-sl-bar">' +
+          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:15px">Online Orders (' + filt.length + ')</b><span style="font-size:12px;color:#059669;font-weight:800">Revenue: ' + taka(olRev) + '</span>' +
+            '<div class="kz-sl-pills" style="flex-wrap:wrap">' +
+              [['all','All'],['pending','Pending'],['confirmed','Confirmed'],['processing','Processing'],['shipped','Shipping'],['completed','Delivered'],['cancelled','Cancelled']].map(([k,lbl]) =>
+                '<button type="button" class="kz-sl-pill' + (olSt===k?' active':'') + '" data-olfilter="' + k + '">' + lbl + '</button>'
+              ).join('') +
+            '</div></div>' +
+          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input id="kzSlOnlineQ" class="kz-pf-search" style="width:190px" value="' + esc(olQ) + '" placeholder="Search name, phone, ID…"><button type="button" class="kz-e-btn" id="kzSlOlRefresh">Refresh</button></div>' +
+        '</div>' +
+        '<div class="kz-ol-split">' +
+          '<div class="kz-ol-list">' +
+            (filt.length ? filt.map(o => {
+              const sm = stMeta(o.status);
+              const act = sel && String(sel.id) === String(o.id);
+              return '<button type="button" class="kz-ol-item' + (act ? ' active' : '') + '" data-olsel="' + esc(o.id) + '">' +
+                '<div class="kz-ol-top"><b style="font-size:13.5px">' + esc(shortId(o.id)) + ' · ' + esc(o.customer_name || 'Buyer') + '</b><span class="kz-ol-stpill ' + sm.cls + '">' + esc(sm.lbl) + '</span></div>' +
+                '<div class="kz-ol-sub"><span>' + esc(o.phone || '—') + ' · ' + esc(String(o.created_at || '').slice(0, 10)) + '</span><b style="color:#0f172a">' + taka(o.total || 0) + '</b></div>' +
+                '<div class="kz-ol-sub"><span>' + esc(o.payment_method || 'COD') + '</span><span>' + (o.payment_status === 'paid' ? 'PAID' : 'UNPAID') + '</span></div>' +
+              '</button>';
+            }).join('') : '<div style="text-align:center;padding:30px 12px;color:#64748b;font-size:13px">No orders found.</div>') +
+          '</div>' +
+          detailHtml +
+        '</div></div>';
+    }
+
     if (slTab === 'orders') {
       const filt = sales.filter(o => (ordSt === 'All' || o.status === ordSt) && (!ordQ || (o.id + ' ' + o.customer).toLowerCase().includes(ordQ.toLowerCase())));
       const totSales = sales.reduce((a, o) => a + Number(o.total || 0), 0);
@@ -491,13 +720,13 @@ body.kz-os-dark .kz-sl-rcpt-tpl{background:#0b1220;border-color:#243044}
           '<div style="display:flex;gap:8px;align-items:center"><input id="kzSlOrdQ" class="kz-pf-search" style="width:180px" value="' + esc(ordQ) + '" placeholder="Search orders…"><button type="button" class="kz-e-btn pri" data-sltab="pos">+ New</button></div>' +
         '</div>' +
         '<div class="kz-sl-tblwrap"><table class="kz-sl-tbl"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Execution</th></tr></thead><tbody>' +
-          filt.map((o, idx) =>
+          filt.map(o =>
             '<tr><td><b>' + esc(o.id) + '</b><div style="font-size:11px;color:#64748b">' + esc(String(o.date).slice(0,10)) + '</div></td>' +
             '<td><b>' + esc(o.customer) + '</b><div style="font-size:11px;color:#64748b">' + esc(o.phone || '—') + '</div></td>' +
             '<td>' + (o.items?.length ? esc(o.items[0].name) + ' · Qty ' + o.items.reduce((a,x)=>a+Number(x.qty||1),0) : '1 product · Qty 1') + '</td>' +
             '<td><b>' + taka(o.total) + '</b></td>' +
             '<td><span class="kz-e-pill ' + (o.status==='Completed'?'ok':'warn') + '">' + esc(o.status) + '</span></td>' +
-            '<td><div class="kz-sl-actgrp"><button type="button" data-slordview="' + idx + '" title="5-Step Order & Courier Details">👁</button><button type="button" data-slordcour="' + idx + '" title="Courier Tracking">🚚</button><button type="button" onclick="window.print()" title="Print Invoice">🖨</button></div></td></tr>'
+            '<td><div class="kz-sl-actgrp"><button type="button" data-slordview="' + esc(o.id) + '" title="5-Step Order & Courier Details">👁</button><button type="button" data-slordcour="' + esc(o.id) + '" title="Courier Tracking">🚚</button><button type="button" onclick="window.print()" title="Print Invoice">🖨</button></div></td></tr>'
           ).join('') +
         '</tbody></table></div></div>';
     }
@@ -571,20 +800,6 @@ body.kz-os-dark .kz-sl-rcpt-tpl{background:#0b1220;border-color:#243044}
         '<div class="kz-sl-cards3">' +
           prods.slice(0, 9).map((pr, i) => '<div class="kz-sl-lcard"><div style="display:flex;justify-content:space-between;align-items:center"><span class="kz-e-pill ok">Active</span><small style="color:#64748b">Fixed price</small></div><b style="font-size:14px">' + esc(pr.name||pr.title) + '</b><div style="font-size:16px;font-weight:850;color:#2563eb">' + taka(pr.sale_price ?? pr.price ?? 0) + '</div><div style="display:flex;justify-content:space-between;font-size:11.5px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:8px"><span>Views <b>' + (42 - i*3) + '</b></span><span>Clicks <b>' + (14 - i) + '</b></span><span>Orders <b>' + Math.max(1, 4 - i) + '</b></span></div></div>').join('') +
         '</div></div>';
-    }
-
-    if (slTab === 'mkt_orders') {
-      return '<div class="kz-sl-pane">' +
-        '<div class="kz-sl-kpi4">' +
-          '<div class="kz-sl-k"><span class="kz-sl-kico">🕒</span><div><small>Waiting for you</small><b>' + sales.filter(o=>o.status!=='Completed').length + '</b></div></div>' +
-          '<div class="kz-sl-k"><span class="kz-sl-kico">📦</span><div><small>To pack</small><b>1</b></div></div>' +
-          '<div class="kz-sl-k"><span class="kz-sl-kico">🚚</span><div><small>To deliver</small><b>2</b></div></div>' +
-          '<div class="kz-sl-k"><span class="kz-sl-kico">💳</span><div><small>Sales this month</small><b>' + taka(sales.reduce((a,s)=>a+Number(s.total||0),0)) + '</b></div></div>' +
-        '</div>' +
-        '<div class="kz-sl-bar"><b style="font-size:15px">Market orders (' + sales.length + ')</b><div class="kz-sl-pills">' + ['All','Pending','Delivered'].map(s => '<button type="button" class="kz-sl-pill' + (mktOrdSt===s?' active':'') + '" data-slmos="' + s + '">' + s + '</button>').join('') + '</div></div>' +
-        '<div class="kz-sl-tblwrap"><table class="kz-sl-tbl"><thead><tr><th>Order</th><th>Buyer</th><th>Deliver to</th><th>Status</th><th>Payment</th><th>Execution</th></tr></thead><tbody>' +
-          sales.map((o, idx) => '<tr><td><b>' + esc(o.id) + '</b><div style="font-size:11px;color:#64748b">' + esc(String(o.date).slice(0,10)) + '</div></td><td><b>' + esc(o.customer) + '</b></td><td>📍 Dhaka, Bangladesh</td><td><span class="kz-e-pill ' + (o.status==='Completed'?'ok':'warn') + '">' + (o.status==='Completed'?'Delivered':'Pending') + '</span></td><td>' + esc(o.payment||'Cash') + '</td><td><button type="button" class="kz-e-btn" style="height:28px" data-slordview="' + idx + '">👁</button></td></tr>').join('') +
-        '</tbody></table></div></div>';
     }
 
     if (slTab === 'messages') {
@@ -743,12 +958,13 @@ body.kz-os-dark .kz-sl-rcpt-tpl{background:#0b1220;border-color:#243044}
   E.register('sales', {
     title: 'Sales Management',
     items: [
-      ['analytics', 'Analytics',     IC.chart],
-      ['pos',       'POS Terminal',  IC.cart],
-      ['orders',    'Sales Orders',  IC.doc],
-      ['customers', 'Customers',     IC.users],
-      ['listings',  'Online Market', IC.grid],
-      ['settings',  'Settings',      IC.tag],
+      ['analytics',     'Analytics',     IC.chart],
+      ['pos',           'POS Terminal',  IC.cart],
+      ['online_orders', 'Online Orders', onlineOrdSvg],
+      ['orders',        'Sales Orders',  IC.doc],
+      ['customers',     'Customers',     IC.users],
+      ['listings',      'Online Market', IC.grid],
+      ['settings',      'Settings',      IC.tag],
     ],
     render(sub, main) {
       if (sub && sub !== 'invoices') slTab = sub;
@@ -761,9 +977,34 @@ body.kz-os-dark .kz-sl-rcpt-tpl{background:#0b1220;border-color:#243044}
       const rg = e.target.closest('[data-slrange]'); if (rg) { slRange = rg.dataset.slrange; E.rerender(); return true; }
       const ost = e.target.closest('[data-slordst]'); if (ost) { ordSt = ost.dataset.slordst; E.rerender(); return true; }
       const ov = e.target.closest('[data-slordview]');
-      if (ov) { modalOrder = getAllSales()[Number(ov.dataset.slordview)]; modalStep = 1; renderOrderModal(); return true; }
+      if (ov) { modalOrder = getAllSales().find(x => String(x.id) === String(ov.dataset.slordview)) || null; modalStep = 1; renderOrderModal(); return true; }
       const oc = e.target.closest('[data-slordcour]');
-      if (oc) { modalOrder = getAllSales()[Number(oc.dataset.slordcour)]; modalStep = 5; renderOrderModal(); return true; }
+      if (oc) { modalOrder = getAllSales().find(x => String(x.id) === String(oc.dataset.slordcour)) || null; modalStep = 5; renderOrderModal(); return true; }
+
+      // Live Supabase Online Orders interactions
+      const olf = e.target.closest('[data-olfilter]');
+      if (olf) { olSt = olf.dataset.olfilter; E.rerender(); return true; }
+      const ols = e.target.closest('[data-olsel]');
+      if (ols) { olSelId = ols.dataset.olsel; slMsg = ''; olErr = ''; E.rerender(); return true; }
+      if (e.target.closest('#kzSlOlRefresh')) { olErr = ''; slMsg = ''; loadOnlineOrders(); return true; }
+      const olst = e.target.closest('[data-olstatus]');
+      if (olst) {
+        const parts = String(olst.dataset.olstatus || '').split(':');
+        const id = parts[0], status = parts[1];
+        if (id && status) {
+          updateOnlineOrder(id, { status }, 'Order #' + id.slice(0, 8).toUpperCase() + ' updated to ' + (OL_META[status]?.lbl || status) + '!');
+        }
+        return true;
+      }
+      const olp = e.target.closest('[data-olpay]');
+      if (olp) {
+        const parts = String(olp.dataset.olpay || '').split(':');
+        const id = parts[0], payStatus = parts[1];
+        if (id && payStatus) {
+          updateOnlineOrder(id, { payment_status: payStatus, paid_at: payStatus === 'paid' ? new Date().toISOString() : null }, 'Payment marked ' + payStatus.toUpperCase() + '!');
+        }
+        return true;
+      }
 
       // POS interactions (inside Sales Management)
       const pt = e.target.closest('[data-slptab]'); if (pt) { posTabIdx = Number(pt.dataset.slptab); E.rerender(); return true; }
@@ -837,17 +1078,29 @@ body.kz-os-dark .kz-sl-rcpt-tpl{background:#0b1220;border-color:#243044}
       if (stpl) { const s = loadSlSet(); s.receiptTpl = stpl.dataset.sltpl; saveJSON(SET_KEY, s); slMsg = 'Default receipt template set to ' + stpl.dataset.sltpl + '!'; E.rerender(); return true; }
     },
     onInput(e) {
-      if (e.target.id === 'kzEposQ') { posSearch = e.target.value; E.rerender(); setTimeout(() => { const el = $('kzEposQ'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 0); return true; }
-      if (e.target.id === 'kzEposDisc') { posTabs[posTabIdx].discount = Number(e.target.value) || 0; E.rerender(); return true; }
-      if (e.target.id === 'kzSlOrdQ') { ordQ = e.target.value; E.rerender(); return true; }
-      if (e.target.id === 'kzSlCustQ') { custQ = e.target.value; E.rerender(); return true; }
-      if (e.target.id === 'kzSlProdQ') { prodQ = e.target.value; E.rerender(); return true; }
+      const keepFocus = (id, pos) => setTimeout(() => {
+        const el = $(id);
+        if (el) { el.focus(); try { const p = typeof pos === 'number' ? pos : el.value.length; el.setSelectionRange(p, p); } catch {} }
+      }, 0);
+      const caret = e.target.selectionStart;
+      if (e.target.id === 'kzEposQ') { posSearch = e.target.value; E.rerender(); keepFocus('kzEposQ', caret); return true; }
+      if (e.target.id === 'kzEposDisc') { posTabs[posTabIdx].discount = Number(e.target.value) || 0; E.rerender(); keepFocus('kzEposDisc', caret); return true; }
+      if (e.target.id === 'kzSlOnlineQ') { olQ = e.target.value; E.rerender(); keepFocus('kzSlOnlineQ', caret); return true; }
+      if (e.target.id === 'kzSlOrdQ') { ordQ = e.target.value; E.rerender(); keepFocus('kzSlOrdQ', caret); return true; }
+      if (e.target.id === 'kzSlCustQ') { custQ = e.target.value; E.rerender(); keepFocus('kzSlCustQ', caret); return true; }
+      if (e.target.id === 'kzSlProdQ') { prodQ = e.target.value; E.rerender(); keepFocus('kzSlProdQ', caret); return true; }
     },
     onChange(e) {
       if (e.target.id === 'kzSlPosCust') { posTabs[posTabIdx].customer = e.target.value; return true; }
       if (e.target.id === 'kzSlPosPayM') { posTabs[posTabIdx].payment = e.target.value; return true; }
     },
     onSubmit(e, fd) {
+      if (e.target.id === 'kzSlOlTrackForm') {
+        const oid = e.target.dataset.oid;
+        const note = String(fd.get('tracking_note') || '').trim() || null;
+        if (oid) updateOnlineOrder(oid, { tracking_note: note }, 'Courier / tracking note saved!');
+        return true;
+      }
       if (e.target.id === 'kzSlRetForm') {
         const l = readJSON(RET_KEY, []); l.unshift({ inv: fd.get('inv'), customer: fd.get('customer'), reason: fd.get('reason'), amount: Number(fd.get('amount'))||0, date: new Date().toISOString().slice(0,10) }); saveJSON(RET_KEY, l); slMsg = 'Sales return recorded!'; E.rerender(); return true;
       }
