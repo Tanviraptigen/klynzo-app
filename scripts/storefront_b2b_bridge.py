@@ -200,6 +200,35 @@ html[data-theme="dark"] .kz-srch-clr:hover{background:rgba(255,255,255,.26)}
 .kz-srch-meta b{color:var(--ink,#0f172a);font-weight:800}
 html[data-theme="dark"] .kz-srch-meta b{color:#f8fafc}
 .trust .kz-svg-ico{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:15px!important;height:15px!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;vertical-align:0!important;color:var(--accent,#0f5c46)!important}
+/* Categories (#/cats) sticky desktop sidebar + independent mobile scroll + crisp card spacing */
+.side button .kz-cat-cnt{display:none}
+@media(min-width:900px){
+  .split{overflow:visible!important;align-items:flex-start!important}
+  .side{width:268px!important;position:sticky!important;top:82px;max-height:calc(100dvh - 104px);overflow-y:auto!important;overscroll-behavior:contain;border-radius:16px 0 0 16px}
+  .side button .kz-cat-cnt{display:inline-flex;align-items:center;justify-content:center;margin-left:auto;padding:2px 7px;border-radius:999px;background:rgba(15,23,42,.06);color:var(--muted,#64748b);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;flex:none}
+  .side button.on .kz-cat-cnt{background:rgba(15,92,70,.12);color:var(--accent,#0f5c46)}
+  html[data-theme="dark"] .side button .kz-cat-cnt{background:rgba(255,255,255,.10);color:#94a3b8}
+  html[data-theme="dark"] .side button.on .kz-cat-cnt{background:rgba(52,211,153,.18);color:#6ee7b7}
+  .split .main{min-width:0;flex:1;padding:18px 20px 36px!important}
+  .split .main .sortbar{margin:0 0 12px!important;padding:2px 0 8px!important}
+}
+@media(max-width:899px){
+  .page.kz-cats-page{padding:0!important;overflow:hidden!important}
+  .kz-cats-page .split{height:calc(100dvh - 58px)!important;min-height:0!important;overflow:hidden!important;margin:0!important;border-radius:0!important}
+  .kz-cats-page .side{width:92px!important;height:100%!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px 5px 128px!important}
+  .kz-cats-page .side button{padding:9px 3px!important;font-size:10.5px!important;gap:4px!important}
+  .kz-cats-page .split .main{min-width:0;flex:1;height:100%!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 8px 138px!important}
+  .kz-cats-page .split .main .grid{gap:8px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .kz-cats-page .split .main .sortbar{margin:0 0 8px!important;padding:2px 0 6px!important;gap:5px!important}
+  .kz-cats-page .split .main .sortbar button{padding:5px 10px!important;font-size:11px!important}
+  .kz-cats-page .split .main .card .cb{padding:7px 7px 10px!important}
+  .kz-cats-page .split .main .card .n{font-size:12px!important;line-height:1.3!important;height:auto!important;min-height:0!important;max-height:2.6em!important;overflow:hidden!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important}
+  .kz-cats-page .split .main .card .price{font-size:13.5px!important}
+  .kz-cats-page .split .main .card .kz-card-sales{font-size:10.5px!important;flex-wrap:wrap}
+  .kz-cats-page .split .main .card .kz-card-b2b{padding-right:34px!important;gap:3px!important;margin-top:4px!important}
+  .kz-cats-page .split .main .card .kz-moq-pill,.kz-cats-page .split .main .card .kz-ver-pill{font-size:9.5px!important;padding:2px 5px!important}
+  .kz-cats-page .split .main .card .qa{width:28px!important;height:28px!important;right:6px!important;bottom:6px!important;font-size:15px!important}
+}
 </style>
 <script id="klynzo-sf-b2b-bridge">
 (() => {
@@ -682,7 +711,7 @@ if app_js.exists():
         '  try{ls.set("kz.products",S.products.slice(0,200))}catch{}\n'
         '  S.loading=false;\n'
         '  sanitizeCart();\n'
-        '  route(true,"bg");\n'
+        '  route("bg");\n'
         '  if(all.length===1000){\n'
         '   const seen=new Set(all.map(r=>String(r.id)));\n'
         '   for(let off=1000;off<10000;off+=1000){\n'
@@ -694,11 +723,11 @@ if app_js.exists():
         '   S.products=all.map(mapProduct);\n'
         '   try{ls.set("kz.products",S.products.slice(0,200))}catch{}\n'
         '   sanitizeCart();\n'
-        '   route(true,"bg");\n'
+        '   route("bg");\n'
         '  }\n'
         ' }catch(e){\n'
         '  if(!S.products.length)S.products=DEMO_PRODUCTS.map(x=>({...x}));\n'
-        '  S.error="";S.loading=false;sanitizeCart();route(true,"bg");\n'
+        '  S.error="";S.loading=false;sanitizeCart();route("bg");\n'
         ' }\n'
         '}',
         'loadProducts paginated',
@@ -845,9 +874,9 @@ if app_js.exists():
     # 16. Wire click handlers for openrfq, srcmore, listmore & reset pagination on feed/sort changes
     must_replace(
         'case"sort":S.sort=el.dataset.k;route(true);break;',
-        'case"sort":S.sort=el.dataset.k;S.srcShown=48;S.listShown=48;S.searchShown=48;if((location.hash||"").startsWith("#/search")){kzRefreshSearchDom($("#q")?.value||"");}else{route(true);}break;\n  case"srcmore":S.srcShown=(S.srcShown||48)+48;route(true);break;\n  case"listmore":S.listShown=(S.listShown||48)+48;route(true);break;\n  case"searchmore":S.searchShown=(S.searchShown||48)+48;kzRefreshSearchDom($("#q")?.value||"");break;',
+        'case"sort":S.sort=el.dataset.k;S.srcShown=48;S.listShown=48;S.catShown=36;S.searchShown=48;if((location.hash||"").startsWith("#/search")){kzRefreshSearchDom($("#q")?.value||"");}else{route(true);}break;\n  case"srcmore":S.srcShown=(S.srcShown||48)+48;route(true);break;\n  case"listmore":S.listShown=(S.listShown||48)+48;route(true);break;\n  case"catmore":{const sTop=document.querySelector(".side")?.scrollTop||0;const mTop=document.querySelector(".split .main")?.scrollTop||0;S.catShown=(S.catShown||36)+36;route(true);const sd=document.querySelector(".side");if(sd)sd.scrollTop=sTop;const mn=document.querySelector(".split .main");if(mn)mn.scrollTop=mTop;}break;\n  case"searchmore":S.searchShown=(S.searchShown||48)+48;kzRefreshSearchDom($("#q")?.value||"");break;',
         'case"sort" & load more',
-        'case"searchmore":',
+        'case"catmore":',
     )
     must_replace(
         'case"feed":S.srcFeed=el.dataset.f;route(true);break;',
@@ -979,10 +1008,10 @@ if app_js.exists():
         'function kzSearchMatch(',
     )
 
-    # 20. Protect #/search from route("bg") wiping typed text & focus
+    # 20. Protect #/search from route("bg") wiping typed text & focus, and keep #/cats smooth
     must_replace(
         ' if(soft==="bg"&&["me","orders","login","checkout","done"].includes(k))return;',
-        ' if(soft==="bg"&&k==="search"){const qEl=$("#q");if(qEl)kzRefreshSearchDom(qEl.value);return;}\n if(soft==="bg"&&["me","orders","login","checkout","done"].includes(k))return;',
+        ' if(soft==="bg"&&k==="search"){const qEl=$("#q");if(qEl)kzRefreshSearchDom(qEl.value);return;}\n if(soft==="bg"&&["me","orders","login","checkout","done"].includes(k))return;\n const _kzCatsS=k==="cats"?(document.querySelector(".side")?.scrollTop||0):0;\n const _kzCatsM=k==="cats"?(document.querySelector(".split .main")?.scrollTop||0):0;',
         'route("bg") guard search',
         'if(soft==="bg"&&k==="search")',
     )
@@ -995,18 +1024,18 @@ if app_js.exists():
         'const applySearch=',
     )
 
-    # 22. Synchronous focus on #/search tap for iOS / iPad Safari + mark forward navigation
+    # 22. Synchronous focus on #/search tap for iOS / iPad Safari + mark forward navigation & reset pagination
     must_replace(
         'const go=h=>{location.hash=h};',
-        'const go=h=>{window._kzNavFwd=true;if(h==="#/home"&&(location.hash==="#/home"||!location.hash)){$("#app")?.scrollTo({top:0,behavior:"smooth"});return}if(h==="#/search"&&location.hash!=="#/search"){history.pushState(null,"",location.pathname+location.search+h);route();const q=$("#q");if(q){q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch{}}return}location.hash=h};',
+        'const go=h=>{window._kzNavFwd=true;S.listShown=48;S.catShown=36;S.searchShown=48;if(h==="#/home"&&(location.hash==="#/home"||!location.hash)){$("#app")?.scrollTo({top:0,behavior:"smooth"});return}if(h==="#/search"&&location.hash!=="#/search"){history.pushState(null,"",location.pathname+location.search+h);route();const q=$("#q");if(q){q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch{}}return}location.hash=h};',
         'go() sync search focus',
         'window._kzNavFwd=true;',
     )
 
-    # 23. Never jump to stale scroll offset on fresh open, reload, or forward navigation
+    # 23. Never jump to stale scroll offset on fresh open, reload, or forward navigation + restore #/cats pane scroll on bg sync
     must_replace(
         'if(soft)root.scrollTo(0,y);else root.scrollTo(0,ls.get("kz.sc."+h,0)||0);',
-        'if(soft)root.scrollTo(0,y);else{const fwd=window._kzNavFwd;window._kzNavFwd=false;root.scrollTo(0,fwd?0:((window._kzScMem&&window._kzScMem[h])||0));}',
+        'if(soft)root.scrollTo(0,y);else{const fwd=window._kzNavFwd;window._kzNavFwd=false;root.scrollTo(0,fwd?0:((window._kzScMem&&window._kzScMem[h])||0));}\n if(soft==="bg"&&k==="cats"){const sd=document.querySelector(".side");if(sd)sd.scrollTop=_kzCatsS;const mn=document.querySelector(".split .main");if(mn)mn.scrollTop=_kzCatsM;}',
         'route() session scroll memory',
         'window._kzScMem',
     )
@@ -1017,6 +1046,46 @@ if app_js.exists():
         'window._kzScMem={};try{Object.keys(localStorage).forEach(k=>{if(k.startsWith("kz.sc."))localStorage.removeItem(k)})}catch{}\n$("#app").addEventListener("scroll",()=>{if(!window._scT)window._scT=setTimeout(()=>{window._scT=0;window._kzScMem[location.hash||"#/home"]=$("#app").scrollTop},200)},{passive:true});',
         'scroll listener in-memory only',
         'window._kzScMem={}',
+    )
+
+    # 25. Sort categories() by descending product count (biggest categories first on Home & #/cats)
+    must_replace(
+        'function categories(){const m=new Map();S.products.forEach(p=>m.set(p.c,(m.get(p.c)||0)+1));return[...m.keys()]}',
+        'function categories(){const m=new Map();S.products.forEach(p=>{const c=(p.c||"Other").trim();m.set(c,(m.get(c)||0)+1)});return[...m.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0])}',
+        'categories() sorted desc',
+        '.sort((a,b)=>b[1]-a[1])',
+    )
+
+    # 26. Paginate pCats() to 36 initial cards + Load More + sortBar + item counts (fixes #/cats freeze!)
+    must_replace(
+        'function pCats(){\n'
+        ' const cats=categories();if(!S.catSel||!cats.includes(S.catSel))S.catSel=cats[0]||"";\n'
+        ' const list=S.products.filter(p=>p.c===S.catSel);\n'
+        ' return `${header({title:"ক্যাটাগরি"})}<div class="page">${offlineBar()}${cats.length?`<div class="split"><div class="side">${cats.map(c=>`<button class="${c===S.catSel?"on":""}" data-act="selcat" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div><div class="main"><div class="sech"><h2>${esc(S.catSel)}</h2><small>${bn(list.length)}টি পণ্য</small></div>${grid(list)}</div></div>`:empty("🏷️","কোনো ক্যাটাগরি নেই")}</div>${nav("cats")}`;\n'
+        '}',
+        'function pCats(){\n'
+        ' const cats=categories();if(!S.catSel||!cats.includes(S.catSel))S.catSel=cats[0]||"";\n'
+        ' const counts=new Map();S.products.forEach(p=>{const c=(p.c||"Other").trim();counts.set(c,(counts.get(c)||0)+1)});\n'
+        ' const full=sortList(S.products.filter(p=>(p.c||"Other").trim()===S.catSel));\n'
+        ' const lim=S.catShown||36,shown=full.slice(0,lim),rem=Math.max(0,full.length-lim);\n'
+        ' return `${header({title:"ক্যাটাগরি"})}<div class="page kz-cats-page">${offlineBar()}${cats.length?`<div class="split"><div class="side">${cats.map(c=>`<button class="${c===S.catSel?"on":""}" data-act="selcat" data-c="${esc(c)}" data-cnt="${counts.get(c)||0}">${esc(c)}</button>`).join("")}</div><div class="main"><div class="sech"><h2>${esc(S.catSel)}</h2><small>${full.length.toLocaleString("en-US")} items</small></div>${full.length>1?sortBar():""}${shown.length?grid(shown):empty("","No products in this category")}${rem?`<div style="text-align:center;padding:16px 10px 26px"><button type="button" class="btn out" data-act="catmore" style="display:inline-flex;flex:none">Load More (${rem.toLocaleString("en-US")} more)</button></div>`:""}</div></div>`:empty("","কোনো ক্যাটাগরি নেই")}</div>${nav("cats")}`;\n'
+        '}',
+        'pCats() paginated & sorted',
+        'kz-cats-page',
+    )
+
+    # 27. Trim category name in #/cat/<name> route matching & handle selcat cleanly with scroll preservation
+    must_replace(
+        'case"cat":html=pList(arg,S.products.filter(p=>p.c===arg));break;',
+        'case"cat":html=pList(arg,S.products.filter(p=>(p.c||"Other").trim()===arg.trim()));break;',
+        'case"cat" trim',
+        '.trim()===arg.trim()',
+    )
+    must_replace(
+        'case"selcat":S.catSel=el.dataset.c;route(true);break;',
+        'case"selcat":S.catSel=el.dataset.c;S.catShown=36;{const sTop=document.querySelector(".side")?.scrollTop||0;route(true);const restore=()=>{const sd=document.querySelector(".side");if(sd)sd.scrollTop=sTop;const mn=document.querySelector(".split .main");if(mn)mn.scrollTop=0;};restore();requestAnimationFrame(restore);}break;',
+        'case"selcat" reset & preserve scroll',
+        'S.catShown=36;{const sTop=',
     )
 
     app_js.write_text(js, encoding="utf-8")
