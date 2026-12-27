@@ -178,6 +178,27 @@ html[data-theme="dark"] .kz-rfqm-card{background:#0f172a;color:#f1f5f9}
 html[data-theme="dark"] .kz-rfqm-card label{color:#cbd5e1}
 html[data-theme="dark"] .kz-rfqm-btn{background:#1e293b;border-color:#334155;color:#f1f5f9}
 html[data-theme="dark"] .kz-rfqm-btn.pri{background:linear-gradient(120deg,#0f766e,#0d9488);border-color:transparent}
+#q::-webkit-search-cancel-button,#q::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.kz-sw-live>.searchbox{padding-right:98px!important}
+.kz-srch-clr{position:absolute;right:64px;top:50%;transform:translateY(-50%);width:26px;height:26px;padding:0;border:0;border-radius:999px;background:rgba(15,23,42,.09);color:var(--ink,#0f172a);font:700 12px/1 inherit;display:grid;place-items:center;cursor:pointer;z-index:2;transition:background .14s}
+.kz-srch-clr:hover{background:rgba(15,23,42,.16)}
+.kz-srch-clr.hide{display:none!important}
+html[data-theme="dark"] .kz-srch-clr{background:rgba(255,255,255,.16);color:#f1f5f9}
+html[data-theme="dark"] .kz-srch-clr:hover{background:rgba(255,255,255,.26)}
+@media(max-width:419px){
+  .kz-sw-live>.searchbox{padding-right:76px!important}
+  .kz-srch-clr{right:42px}
+}
+@media(max-width:460px){
+  .top:not(.plain) .toprow{gap:6px!important}
+  .top:not(.plain) .lg{width:30px!important;height:30px!important}
+  .top:not(.plain) .iconbtn{width:34px!important;height:34px!important}
+  .top:not(.plain) .iconbtn.lang{width:auto!important;padding:0 9px!important;font-size:11.5px!important}
+  .top:not(.plain) .searchwrap>.searchbox{padding-left:11px!important;gap:6px!important}
+}
+.kz-srch-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 2px;font-size:12.5px;color:var(--muted,#64748b)}
+.kz-srch-meta b{color:var(--ink,#0f172a);font-weight:800}
+html[data-theme="dark"] .kz-srch-meta b{color:#f8fafc}
 </style>
 <script id="klynzo-sf-b2b-bridge">
 (() => {
@@ -823,9 +844,9 @@ if app_js.exists():
     # 16. Wire click handlers for openrfq, srcmore, listmore & reset pagination on feed/sort changes
     must_replace(
         'case"sort":S.sort=el.dataset.k;route(true);break;',
-        'case"sort":S.sort=el.dataset.k;S.srcShown=48;S.listShown=48;route(true);break;\n  case"srcmore":S.srcShown=(S.srcShown||48)+48;route(true);break;\n  case"listmore":S.listShown=(S.listShown||48)+48;route(true);break;',
+        'case"sort":S.sort=el.dataset.k;S.srcShown=48;S.listShown=48;S.searchShown=48;if((location.hash||"").startsWith("#/search")){kzRefreshSearchDom($("#q")?.value||"");}else{route(true);}break;\n  case"srcmore":S.srcShown=(S.srcShown||48)+48;route(true);break;\n  case"listmore":S.listShown=(S.listShown||48)+48;route(true);break;\n  case"searchmore":S.searchShown=(S.searchShown||48)+48;kzRefreshSearchDom($("#q")?.value||"");break;',
         'case"sort" & load more',
-        'case"srcmore":',
+        'case"searchmore":',
     )
     must_replace(
         'case"feed":S.srcFeed=el.dataset.f;route(true);break;',
@@ -897,6 +918,88 @@ if app_js.exists():
         '}\nfunction tick(){',
         'after() wireKzB2bDetail',
         'function wireKzB2bDetail()',
+    )
+
+    # 18. B2B Search Bar fixes: Search icon in non-home headers
+    must_replace(
+        ' return `<header class="top plain"><div class="toprow">${back?`<button class="iconbtn" data-act="back" aria-label="Back">${I.back}</button>`:""}${search||`<div class="title">${esc(title)}</div>`}${cartBtn?`<button class="iconbtn" data-act="go" data-to="#/cart" aria-label="Cart">${I.cart}${cartCount()?`<span class="badge">${bn(cartCount())}</span>`:""}</button>`:""}${dlinks()}</div></header>`;',
+        ' return `<header class="top plain"><div class="toprow">${back?`<button class="iconbtn" data-act="back" aria-label="Back">${I.back}</button>`:""}${search||`<div class="title">${esc(title)}</div>`}${!search?`<button class="iconbtn" data-act="go" data-to="#/search" aria-label="Search">${I.search}</button>`:""}${cartBtn?`<button class="iconbtn" data-act="go" data-to="#/cart" aria-label="Cart">${I.cart}${cartCount()?`<span class="badge">${bn(cartCount())}</span>`:""}</button>`:""}${dlinks()}</div></header>`;',
+        'header() search icon',
+        'aria-label="Search"',
+    )
+
+    # 19. Smart multi-word + spacing-insensitive + paginated search engine (48/batch) + Clear button
+    must_replace(
+        'function pSearch(q){\n'
+        ' const term=(q||"").trim().toLowerCase();\n'
+        ' const res=term?[...S.products,...(S.sourcing||[])].filter(p=>(p.n+" "+p.c+" "+(p.seller||"")).toLowerCase().includes(term)):[];\n'
+        ' return `${header({back:true,search:`<div class="searchwrap"><label class="searchbox live">${I.search}<input id="q" type="search" enterkeyhint="search" placeholder="পণ্য খুঁজুন…" value="${esc(q||"")}" autocomplete="off"></label><button class="kzai-inline" type="button" aria-label="Open Klynzo AI">✦</button></div>`,cartBtn:false})}\n'
+        ' <div class="page nonav" id="sres">${term?(res.length?`<p class="meta" style="padding:10px 12px 0">${bn(res.length)}টি পণ্য পাওয়া গেছে</p>${grid(res)}`:empty("🔍","এই নামে কোনো পণ্য পাওয়া যায়নি। বানান মিলিয়ে আবার খুঁজুন।")):`\n'
+        ' <div class="sec">${S.searches.length?`<div class="sech"><h2>সাম্প্রতিক খোঁজ</h2><button class="more" data-act="clearsearch">মুছুন</button></div><div class="hist">${S.searches.map(s=>`<button data-act="dosearch" data-q="${esc(s)}">${esc(s)}</button>`).join("")}</div>`:""}\n'
+        ' <div class="sech" style="margin-top:14px"><h2>জনপ্রিয় ক্যাটাগরি</h2></div><div class="hist">${categories().map(c=>`<button data-act="dosearch" data-q="${esc(c)}">${esc(c)}</button>`).join("")}</div></div>`}</div>`;\n'
+        '}',
+        'function kzSearchMatch(q){\n'
+        ' const term=(q||"").trim().toLowerCase();if(!term)return[];\n'
+        ' const tokens=term.split(/\\s+/).filter(Boolean);\n'
+        ' const compact=term.replace(/[^a-z0-9\\u0980-\\u09ff]+/g,"");\n'
+        ' const seen=new Set(),all=[];\n'
+        ' for(const p of [...S.products,...(S.sourcing||[])]){const id=String(p.id);if(!seen.has(id)){seen.add(id);all.push(p)}}\n'
+        ' const scored=[];\n'
+        ' for(const p of all){\n'
+        '  const ttl=(p.n||"").toLowerCase();\n'
+        '  const hay=(ttl+" "+(p.c||"")+" "+(p.seller||"")+" "+(p.desc||"")).toLowerCase();\n'
+        '  const allTok=tokens.every(tk=>hay.includes(tk));\n'
+        '  const cmpHay=compact.length>=3?(ttl+" "+(p.c||"").toLowerCase()).replace(/[^a-z0-9\\u0980-\\u09ff]+/g,""):"";\n'
+        '  const cmpHit=compact.length>=3&&cmpHay.includes(compact);\n'
+        '  if(!allTok&&!cmpHit)continue;\n'
+        '  const score=ttl.includes(term)?3:(tokens.every(tk=>ttl.includes(tk))||cmpHit)?2:1;\n'
+        '  scored.push({p,score});\n'
+        ' }\n'
+        ' const sk=S.sort||"sold";\n'
+        ' if(sk!=="sold")return sortList(scored.map(x=>x.p));\n'
+        ' scored.sort((a,b)=>(b.score-a.score)||((b.p.sold||0)-(a.p.sold||0))||(Number(b.p.id||0)-Number(a.p.id||0)));\n'
+        ' return scored.map(x=>x.p);\n'
+        '}\n'
+        'function kzSearchResultsHtml(q){\n'
+        ' const term=(q||"").trim();\n'
+        ' if(!term)return `<div class="sec">${S.searches.length?`<div class="sech"><h2>সাম্প্রতিক খোঁজ</h2><button class="more" data-act="clearsearch">মুছুন</button></div><div class="hist">${S.searches.map(s=>`<button data-act="dosearch" data-q="${esc(s)}">${esc(s)}</button>`).join("")}</div>`:""}<div class="sech" style="margin-top:14px"><h2>জনপ্রিয় ক্যাটাগরি</h2></div><div class="hist">${categories().map(c=>`<button data-act="dosearch" data-q="${esc(c)}">${esc(c)}</button>`).join("")}</div></div>`;\n'
+        ' const res=kzSearchMatch(term),lim=S.searchShown||48,shown=res.slice(0,lim),rem=Math.max(0,res.length-lim);\n'
+        ' return `<div class="kz-srch-meta"><span><b>${res.length.toLocaleString("en-US")}</b> products found</span>${res.length>lim?`<span>Showing ${shown.length} of ${res.length.toLocaleString("en-US")}</span>`:""}</div>${res.length>1?sortBar():""}${shown.length?grid(shown):empty("","No products found for this search. Try another keyword or spelling.")}${rem?`<div style="text-align:center;padding:16px 12px 26px"><button type="button" class="btn out" data-act="searchmore" style="display:inline-flex;flex:none">Load More (${rem.toLocaleString("en-US")} more)</button></div>`:""}`;\n'
+        '}\n'
+        'function kzRefreshSearchDom(v){\n'
+        ' const sr=$("#sres");if(sr)sr.innerHTML=kzSearchResultsHtml(v);\n'
+        ' const clr=$("#kzSearchClr");if(clr)clr.classList.toggle("hide",!(v||"").trim());\n'
+        '}\n'
+        'function pSearch(q){\n'
+        ' return `${header({back:true,search:`<div class="searchwrap kz-sw-live"><label class="searchbox live">${I.search}<input id="q" type="search" enterkeyhint="search" placeholder="Search products…" value="${esc(q||"")}" autocomplete="off"></label><button id="kzSearchClr" class="kz-srch-clr${(q||"").trim()?"":" hide"}" type="button" aria-label="Clear search">✕</button><button class="kzai-inline" type="button" aria-label="Open Klynzo AI">✦</button></div>`,cartBtn:false})}\n'
+        ' <div class="page nonav" id="sres">${kzSearchResultsHtml(q)}</div>`;\n'
+        '}',
+        'pSearch() smart engine',
+        'function kzSearchMatch(',
+    )
+
+    # 20. Protect #/search from route("bg") wiping typed text & focus
+    must_replace(
+        ' if(soft==="bg"&&["me","orders","login","checkout","done"].includes(k))return;',
+        ' if(soft==="bg"&&k==="search"){const qEl=$("#q");if(qEl)kzRefreshSearchDom(qEl.value);return;}\n if(soft==="bg"&&["me","orders","login","checkout","done"].includes(k))return;',
+        'route("bg") guard search',
+        'if(soft==="bg"&&k==="search")',
+    )
+
+    # 21. Fix after(k) search input debounce, immediate Enter, and Clear button
+    must_replace(
+        'const q=$("#q");if(q){if(!q.value)q.focus();let t;q.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{const v=q.value.trim();history.replaceState(null,"","#/search"+(v?"?q="+encodeURIComponent(v):""));const tmp=document.createElement("div");tmp.innerHTML=pSearch(v);$("#sres").innerHTML=tmp.querySelector("#sres").innerHTML},120)};q.onkeydown=e=>{if(e.key==="Enter"){const v=q.value.trim();if(v){S.searches=[v,...S.searches.filter(x=>x!==v)].slice(0,8);ls.set("kz.searches",S.searches)}q.blur()}}}',
+        'const q=$("#q");if(q){if(!q.value)q.focus();let t;const applySearch=(v)=>{const clean=(v||"").trim();history.replaceState(null,"","#/search"+(clean?"?q="+encodeURIComponent(clean):""));kzRefreshSearchDom(clean)};q.oninput=()=>{S.searchShown=48;const clr=$("#kzSearchClr");if(clr)clr.classList.toggle("hide",!q.value.trim());clearTimeout(t);t=setTimeout(()=>applySearch(q.value),100)};q.onkeydown=e=>{if(e.key==="Enter"){clearTimeout(t);const v=q.value.trim();applySearch(v);if(v){S.searches=[v,...S.searches.filter(x=>x!==v)].slice(0,8);ls.set("kz.searches",S.searches)}q.blur()}};const clr=$("#kzSearchClr");if(clr)clr.onclick=()=>{clearTimeout(t);q.value="";S.searchShown=48;applySearch("");q.focus()}}',
+        'after() search wiring',
+        'const applySearch=',
+    )
+
+    # 22. Synchronous focus on #/search tap for iOS / iPad Safari
+    must_replace(
+        'const go=h=>{location.hash=h};',
+        'const go=h=>{if(h==="#/search"&&location.hash!=="#/search"){history.pushState(null,"",location.pathname+location.search+h);route();const q=$("#q");if(q){q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch{}}return}location.hash=h};',
+        'go() sync search focus',
+        'h==="#/search"&&location.hash!=="#/search"',
     )
 
     app_js.write_text(js, encoding="utf-8")
