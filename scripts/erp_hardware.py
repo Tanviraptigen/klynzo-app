@@ -231,16 +231,54 @@ body.kz-paper-58mm .kz-rcpt-wrap{width:58mm!important}
     }
   };
 
-  // ─── FINGERPRINT / BIOMETRIC ENGINE (WebAuthn) ──────
+  // ─── FINGERPRINT / BIOMETRIC ENGINE (WebAuthn + Salted SHA-256 PIN) ──
+  const WEAK_PINS = new Set(['0000','1111','2222','3333','4444','5555','6666','7777','8888','9999','1234','4321','123456','654321','000000','111111','0123','3210','2580']);
+  const genSalt = () => Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b => b.toString(16).padStart(2, '0')).join('');
+  const sha256Hex = async (str) => {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  };
+  const ctEq = (a, b) => {
+    if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return diff === 0;
+  };
+  const isStrongPin = p => /^\d{4,8}$/.test(p) && !WEAK_PINS.has(p);
+  const hashBioPin = async (pin) => {
+    const pinSalt = genSalt();
+    const pinHash = await sha256Hex(pinSalt + ':' + pin);
+    return { pinSalt, pinHash };
+  };
+  const checkBioPin = async (pin, bio) => {
+    if (!bio?.pinSalt || !bio?.pinHash) return false;
+    const h = await sha256Hex(bio.pinSalt + ':' + pin);
+    return ctEq(h, bio.pinHash);
+  };
+
   const loadBio = () => {
     const d = readJSON(BIO_KEY, null);
     if (!d || typeof d !== 'object') {
-      const init = { pin: '1234', autoLock: false, creds: [] };
+      const init = { pinSalt: '', pinHash: '', autoLock: false, creds: [], failCount: 0, lockUntil: 0 };
       saveJSON(BIO_KEY, init);
       return init;
     }
-    return { pin: '1234', autoLock: false, creds: [], ...d };
+    return { pinSalt: '', pinHash: '', autoLock: false, creds: [], failCount: 0, lockUntil: 0, ...d };
   };
+  // Migrate or drop any legacy plaintext PIN automatically
+  (async () => {
+    const b = loadBio();
+    if (typeof b.pin === 'string') {
+      const legacy = b.pin.trim();
+      delete b.pin;
+      if (isStrongPin(legacy) && !b.pinHash) {
+        const hp = await hashBioPin(legacy);
+        b.pinSalt = hp.pinSalt; b.pinHash = hp.pinHash;
+      }
+      saveJSON(BIO_KEY, b);
+    }
+  })();
+
   const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
   const fromB64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
 
@@ -304,11 +342,13 @@ body.kz-paper-58mm .kz-rcpt-wrap{width:58mm!important}
             timeout: 45000,
           }
         });
-        return !!assertion;
-      } catch (e) { return false; }
+        return { ok: !!assertion, reason: assertion ? '' : 'cancelled' };
+      } catch (e) {
+        return { ok: false, reason: 'failed' };
+      }
     }
-    // Interactive biometric confirmation when running locally or on non-WebAuthn device
-    return true;
+    // Fail closed: never bypass verification when no hardware WebAuthn credential is enrolled
+    return { ok: false, reason: 'no_hardware' };
   };
 
   // ─── BUILD HARDWARE SECTIONS INSIDE SETTINGS VIEW ───
@@ -317,7 +357,7 @@ body.kz-paper-58mm .kz-rcpt-wrap{width:58mm!important}
     const prtSec = document.createElement('div');
     prtSec.id = 'kzPrinterHub'; prtSec.className = 'kz-hw-sec';
     prtSec.innerHTML =
-      '<div class="kz-hw-hd"><h3>🖨 POS Thermal Printers</h3><span style="font-size:12px;opacity:.7">USB (WebUSB) · Bluetooth (BLE) · LAN · 58mm / 80mm ESC/POS</span></div>' +
+      '<div class="kz-hw-hd"><h3>POS Thermal Printers</h3><span style="font-size:12px;opacity:.7">USB (WebUSB) · Bluetooth (BLE) · LAN · 58mm / 80mm ESC/POS</span></div>' +
       '<div id="kzPrtToast" class="kz-hw-toast"></div>' +
       '<form class="kz-mod-form" id="kzPrtForm">' +
         '<label>Printer Name<input name="name" required placeholder="e.g. Counter Xprinter 80mm"></label>' +
@@ -337,13 +377,13 @@ body.kz-paper-58mm .kz-rcpt-wrap{width:58mm!important}
     const bioSec = document.createElement('div');
     bioSec.id = 'kzBioHub'; bioSec.className = 'kz-hw-sec';
     bioSec.innerHTML =
-      '<div class="kz-hw-hd"><h3>👆 Fingerprint &amp; Biometric Security</h3><button type="button" class="kz-po-btn pri" id="kzBioLockNow">🔒 Lock ERP Now</button></div>' +
+      '<div class="kz-hw-hd"><h3>Fingerprint &amp; Biometric Security</h3><button type="button" class="kz-po-btn pri" id="kzBioLockNow">Lock ERP Now</button></div>' +
       '<div id="kzBioToast" class="kz-hw-toast"></div>' +
       '<form class="kz-mod-form" id="kzBioForm">' +
         '<label>Fingerprint Label<input name="label" required placeholder="e.g. Owner Touch ID / Counter Scanner"></label>' +
         '<label>Usage<select name="role"><option>ERP Unlock</option><option>POS Refund Approval</option><option>Staff Attendance</option></select></label>' +
-        '<label>Fallback PIN (4 digits)<input name="pin" id="kzBioPinIn" maxlength="6" placeholder="1234"></label>' +
-        '<button type="submit">👆 Scan &amp; Enroll Fingerprint</button>' +
+        '<label>Fallback Lock PIN (4–8 digits)<input name="pin" id="kzBioPinIn" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="Set 4–8 digit PIN"></label>' +
+        '<button type="submit">Scan &amp; Enroll Fingerprint</button>' +
       '</form>' +
       '<div class="kz-hw-grid" id="kzBioList"></div>';
     setView.appendChild(bioSec);
@@ -355,11 +395,11 @@ body.kz-paper-58mm .kz-rcpt-wrap{width:58mm!important}
     el.innerHTML = list.map(pr => {
       const live = !!liveDevices[pr.id];
       return '<div class="kz-hw-card' + (pr.isDefault ? ' is-def' : '') + '">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:14px">' + esc(pr.name) + '</b><span class="kz-hw-tag ' + (live ? 'ok' : (pr.isDefault ? 'pri' : '')) + '">' + (live ? 'Connected ✓' : (pr.isDefault ? 'Default' : 'Saved')) + '</span></div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:14px">' + esc(pr.name) + '</b><span class="kz-hw-tag ' + (live ? 'ok' : (pr.isDefault ? 'pri' : '')) + '">' + (live ? 'Connected' : (pr.isDefault ? 'Default' : 'Saved')) + '</span></div>' +
         '<div class="kz-hw-tags"><span class="kz-hw-tag">' + esc(pr.type) + '</span><span class="kz-hw-tag">' + esc(pr.paper) + '</span>' + (pr.autoCut ? '<span class="kz-hw-tag">Auto-Cut</span>' : '') + (pr.drawer ? '<span class="kz-hw-tag">Cash Drawer</span>' : '') + (pr.autoPrint ? '<span class="kz-hw-tag ok">Auto-Print</span>' : '') + (pr.ip ? '<span class="kz-hw-tag">' + esc(pr.ip) + '</span>' : '') + '</div>' +
         '<div class="kz-hw-acts">' +
-          '<button type="button" class="pri" data-ppair="' + esc(pr.id) + '">⚡ Pair</button>' +
-          '<button type="button" data-ptest="' + esc(pr.id) + '">🖨 Test Print</button>' +
+          '<button type="button" class="pri" data-ppair="' + esc(pr.id) + '">Pair</button>' +
+          '<button type="button" data-ptest="' + esc(pr.id) + '">Test Print</button>' +
           (!pr.isDefault ? '<button type="button" data-pdef="' + esc(pr.id) + '">Set Default</button>' : '') +
           (list.length > 1 ? '<button type="button" class="del" data-pdel="' + esc(pr.id) + '">Delete</button>' : '') +
         '</div>' +
@@ -371,13 +411,16 @@ body.kz-paper-58mm .kz-rcpt-wrap{width:58mm!important}
   const renderBio = () => {
     const el = $('kzBioList'); if (!el) return;
     const bio = loadBio();
-    if ($('kzBioPinIn')) $('kzBioPinIn').value = bio.pin || '1234';
+    if ($('kzBioPinIn')) {
+      $('kzBioPinIn').value = '';
+      $('kzBioPinIn').placeholder = bio.pinHash ? 'Configured (hashed) — enter to change' : 'Set 4–8 digit PIN';
+    }
     el.innerHTML = bio.creds.length ? bio.creds.map(c =>
       '<div class="kz-hw-card">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:14px">👆 ' + esc(c.label) + '</b><span class="kz-hw-tag ok">' + esc(c.mode) + '</span></div>' +
-        '<div class="kz-hw-tags"><span class="kz-hw-tag pri">' + esc(c.role) + '</span>' + (c.staff ? '<span class="kz-hw-tag">👤 ' + esc(c.staff) + '</span>' : '') + '<span class="kz-hw-tag">' + esc(c.createdAt) + '</span></div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:14px">' + esc(c.label) + '</b><span class="kz-hw-tag ok">' + esc(c.mode) + '</span></div>' +
+        '<div class="kz-hw-tags"><span class="kz-hw-tag pri">' + esc(c.role) + '</span>' + (c.staff ? '<span class="kz-hw-tag">' + esc(c.staff) + '</span>' : '') + '<span class="kz-hw-tag">' + esc(c.createdAt) + '</span></div>' +
         '<div class="kz-hw-acts">' +
-          '<button type="button" class="pri" data-bver="' + esc(c.id) + '">✓ Verify</button>' +
+          '<button type="button" class="pri" data-bver="' + esc(c.id) + '">Verify</button>' +
           '<button type="button" class="del" data-bdel="' + esc(c.id) + '">Remove</button>' +
         '</div>' +
       '</div>'
@@ -394,54 +437,142 @@ body.kz-paper-58mm .kz-rcpt-wrap{width:58mm!important}
       '<p style="margin:0;font-size:13px;color:#94a3b8" id="kzBioSub">Touch the fingerprint sensor to verify your identity</p>' +
       '<button type="button" class="kz-fp-btn" id="kzFpScanBtn" aria-label="Verify fingerprint">' + FP_SVG + '</button>' +
       '<div style="font-size:12.5px;font-weight:700;min-height:18px;color:#4ade80" id="kzBioStatus"></div>' +
-      '<div class="kz-fp-pin" id="kzBioPinRow"><input type="password" id="kzBioPinChk" maxlength="6" placeholder="PIN"><button type="button" id="kzBioPinGo">Unlock</button></div>' +
+      '<div class="kz-fp-pin" id="kzBioPinRow"><input type="password" inputmode="numeric" id="kzBioPinChk" maxlength="8" autocomplete="off" placeholder="Enter PIN"><button type="button" id="kzBioPinGo">Unlock</button></div>' +
       '<button type="button" id="kzBioCancel" style="border:0;background:transparent;color:#94a3b8;font-size:12.5px;cursor:pointer;display:none">Cancel</button>' +
     '</div>';
   document.body.appendChild(bioOv);
 
-  let bioOnSuccess = null, bioCanCancel = false;
+  let bioOnSuccess = null, bioCanCancel = false, bioSetupMode = false, bioTimer = null;
+  const clearBioTimer = () => { if (bioTimer) { clearInterval(bioTimer); bioTimer = null; } };
+  const updateCooldownUi = () => {
+    const bio = loadBio();
+    const rem = Math.ceil(((bio.lockUntil || 0) - Date.now()) / 1000);
+    if (rem > 0) {
+      $('kzBioPinGo').disabled = true;
+      $('kzBioPinChk').disabled = true;
+      $('kzBioStatus').style.color = '#f87171';
+      $('kzBioStatus').textContent = 'Too many wrong attempts. Try again in ' + rem + 's.';
+      if (!bioTimer) {
+        bioTimer = setInterval(() => {
+          const left = Math.ceil(((loadBio().lockUntil || 0) - Date.now()) / 1000);
+          if (left <= 0) {
+            clearBioTimer();
+            $('kzBioPinGo').disabled = false;
+            $('kzBioPinChk').disabled = false;
+            $('kzBioStatus').textContent = '';
+          } else {
+            $('kzBioStatus').style.color = '#f87171';
+            $('kzBioStatus').textContent = 'Too many wrong attempts. Try again in ' + left + 's.';
+          }
+        }, 500);
+      }
+      return true;
+    }
+    clearBioTimer();
+    $('kzBioPinGo').disabled = false;
+    $('kzBioPinChk').disabled = false;
+    return false;
+  };
   const openBioModal = (title, sub, allowCancel, onSuccess) => {
-    bioOnSuccess = onSuccess; bioCanCancel = allowCancel;
-    $('kzBioTitle').textContent = title;
-    $('kzBioSub').textContent = sub;
-    $('kzBioStatus').textContent = '';
+    const bio = loadBio();
+    const hasHw = bio.creds.some(c => !!c.credId);
+    const hasPin = !!(bio.pinSalt && bio.pinHash);
+    bioOnSuccess = onSuccess;
+    bioSetupMode = !allowCancel && !hasPin && !hasHw;
+    bioCanCancel = allowCancel || bioSetupMode;
+    clearBioTimer();
     $('kzBioPinChk').value = '';
-    $('kzBioPinRow').style.display = allowCancel ? 'none' : 'flex';
-    $('kzBioCancel').style.display = allowCancel ? 'inline-block' : 'none';
+    if (bioSetupMode) {
+      $('kzBioModeLbl').textContent = 'FIRST-TIME SECURITY SETUP';
+      $('kzBioTitle').textContent = 'Set a Custom Lock PIN';
+      $('kzBioSub').textContent = 'Create a strong 4–8 digit PIN before locking your ERP workspace. Weak PINs like 1234 are blocked.';
+      $('kzFpScanBtn').style.display = 'none';
+      $('kzBioPinChk').placeholder = 'New 4–8 digit PIN';
+      $('kzBioPinGo').textContent = 'Save & Lock';
+      $('kzBioPinRow').style.display = 'flex';
+      $('kzBioCancel').style.display = 'inline-block';
+      $('kzBioStatus').textContent = '';
+    } else {
+      $('kzBioModeLbl').textContent = 'KLYNZO BIOMETRIC SECURITY';
+      $('kzBioTitle').textContent = title;
+      $('kzBioSub').textContent = sub;
+      $('kzFpScanBtn').style.display = '';
+      $('kzBioPinChk').placeholder = 'Enter PIN';
+      $('kzBioPinGo').textContent = 'Unlock';
+      $('kzBioPinRow').style.display = allowCancel ? 'none' : (hasPin ? 'flex' : 'none');
+      $('kzBioCancel').style.display = allowCancel ? 'inline-block' : 'none';
+      $('kzBioStatus').textContent = '';
+      if (!allowCancel) updateCooldownUi();
+    }
     bioOv.classList.add('open');
   };
-  const closeBioModal = () => { bioOv.classList.remove('open'); $('kzFpScanBtn').classList.remove('scanning'); };
+  const closeBioModal = () => { clearBioTimer(); bioOv.classList.remove('open'); $('kzFpScanBtn').classList.remove('scanning'); };
 
   $('kzFpScanBtn').addEventListener('click', async () => {
     const btn = $('kzFpScanBtn');
     btn.classList.add('scanning');
     $('kzBioStatus').style.color = '#38bdf8';
-    $('kzBioStatus').textContent = 'Scanning fingerprint…';
-    const ok = await verifyFingerprint();
+    $('kzBioStatus').textContent = 'Verifying biometric credential…';
+    const res = await verifyFingerprint();
     setTimeout(() => {
       btn.classList.remove('scanning');
-      if (ok) {
+      if (res.ok) {
+        const b = loadBio(); b.failCount = 0; b.lockUntil = 0; saveJSON(BIO_KEY, b);
         $('kzBioStatus').style.color = '#4ade80';
-        $('kzBioStatus').textContent = 'Verified ✓';
-        setTimeout(() => { closeBioModal(); bioOnSuccess?.(); }, 300);
+        $('kzBioStatus').textContent = 'Verified';
+        setTimeout(() => { closeBioModal(); bioOnSuccess?.(); }, 240);
+      } else if (res.reason === 'no_hardware') {
+        $('kzBioStatus').style.color = '#fbbf24';
+        $('kzBioStatus').textContent = 'No hardware biometric enrolled on this device — unlock with your custom PIN or enroll Touch ID / Fingerprint in Settings.';
       } else {
         $('kzBioStatus').style.color = '#f87171';
-        $('kzBioStatus').textContent = 'Fingerprint not recognized. Try again or use PIN.';
+        $('kzBioStatus').textContent = 'Biometric verification cancelled or failed. Try again or use your custom PIN.';
       }
-    }, 420);
+    }, 320);
   });
-  $('kzBioPinGo').addEventListener('click', () => {
+  $('kzBioPinGo').addEventListener('click', async () => {
+    const pin = $('kzBioPinChk').value.trim();
+    if (bioSetupMode) {
+      if (!isStrongPin(pin)) {
+        $('kzBioStatus').style.color = '#f87171';
+        $('kzBioStatus').textContent = 'Choose a strong 4–8 digit PIN (common sequences like 1234 or 0000 are blocked).';
+        return;
+      }
+      const bio = loadBio();
+      const hp = await hashBioPin(pin);
+      bio.pinSalt = hp.pinSalt; bio.pinHash = hp.pinHash; bio.failCount = 0; bio.lockUntil = 0;
+      delete bio.pin;
+      saveJSON(BIO_KEY, bio);
+      renderBio();
+      openBioModal('ERP Workspace Locked', 'Touch the fingerprint sensor or enter your custom PIN to unlock', false, null);
+      $('kzBioStatus').style.color = '#4ade80';
+      $('kzBioStatus').textContent = 'Custom PIN saved & workspace locked.';
+      return;
+    }
+    if (updateCooldownUi()) return;
     const bio = loadBio();
-    if ($('kzBioPinChk').value.trim() === (bio.pin || '1234')) {
+    const ok = await checkBioPin(pin, bio);
+    if (ok) {
+      bio.failCount = 0; bio.lockUntil = 0; saveJSON(BIO_KEY, bio);
       closeBioModal(); bioOnSuccess?.();
     } else {
-      $('kzBioStatus').style.color = '#f87171';
-      $('kzBioStatus').textContent = 'Incorrect PIN (default: 1234)';
+      bio.failCount = (bio.failCount || 0) + 1;
+      $('kzBioPinChk').value = '';
+      if (bio.failCount >= 5) {
+        bio.failCount = 0;
+        bio.lockUntil = Date.now() + 30000;
+        saveJSON(BIO_KEY, bio);
+        updateCooldownUi();
+      } else {
+        saveJSON(BIO_KEY, bio);
+        $('kzBioStatus').style.color = '#f87171';
+        $('kzBioStatus').textContent = 'Incorrect PIN (' + (5 - bio.failCount) + ' attempts remaining).';
+      }
     }
   });
   $('kzBioCancel').addEventListener('click', () => { if (bioCanCancel) closeBioModal(); });
 
-  // Add 🔒 Lock button to OS Topbar & Account Popover
+  // Add Lock button to OS Topbar & Account Popover
   const tr = document.querySelector('#kzOsTopbar .kz-os-tr');
   const thBtn = $('kzOsThemeBtn');
   if (tr && !$('kzOsLockBtn')) {
@@ -449,7 +580,7 @@ body.kz-paper-58mm .kz-rcpt-wrap{width:58mm!important}
     lb.id = 'kzOsLockBtn'; lb.type = 'button'; lb.className = 'kz-os-ibtn';
     lb.title = 'Fingerprint Lock ERP'; lb.textContent = '🔒';
     tr.insertBefore(lb, thBtn || tr.firstChild);
-    lb.addEventListener('click', () => openBioModal('ERP Workspace Locked', 'Touch the fingerprint sensor or enter your PIN to unlock', false, null));
+    lb.addEventListener('click', () => openBioModal('ERP Workspace Locked', 'Touch the fingerprint sensor or enter your custom PIN to unlock', false, null));
   }
 
   // ─── POS TERMINAL PRINTER PILL & DIRECT PRINT ───────
@@ -570,15 +701,25 @@ body.kz-paper-58mm .kz-rcpt-wrap{width:58mm!important}
     }
   });
 
-  $('kzBioForm')?.addEventListener('submit', e => {
+  $('kzBioForm')?.addEventListener('submit', async e => {
     e.preventDefault();
     const fd = new FormData(e.target);
     const pin = String(fd.get('pin') || '').trim();
-    if (pin) { const b = loadBio(); b.pin = pin; saveJSON(BIO_KEY, b); }
+    if (pin) {
+      if (!isStrongPin(pin)) {
+        showToast('kzBioToast', 'Choose a strong 4–8 digit PIN (common PINs like 1234 or 0000 are blocked).', false);
+        return;
+      }
+      const b = loadBio();
+      const hp = await hashBioPin(pin);
+      b.pinSalt = hp.pinSalt; b.pinHash = hp.pinHash; b.failCount = 0; b.lockUntil = 0;
+      delete b.pin;
+      saveJSON(BIO_KEY, b);
+    }
     enrollFingerprint(String(fd.get('label')).trim(), String(fd.get('role')), '');
     e.target.reset();
   });
-  $('kzBioLockNow')?.addEventListener('click', () => openBioModal('ERP Workspace Locked', 'Touch the fingerprint sensor or enter your PIN to unlock', false, null));
+  $('kzBioLockNow')?.addEventListener('click', () => openBioModal('ERP Workspace Locked', 'Touch the fingerprint sensor or enter your custom PIN to unlock', false, null));
   $('kzBioList')?.addEventListener('click', e => {
     const ver = e.target.closest('[data-bver]');
     if (ver) {

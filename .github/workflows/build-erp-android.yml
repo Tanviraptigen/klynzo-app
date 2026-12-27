@@ -81,6 +81,9 @@ jobs:
                   subprocess.run(["bash", "-c", step["run"]], check=True)
           PY
 
+          # Apply UI/UX Pro Max & UI Animation upgrade to standalone ERP
+          python3 scripts/klynzo_ui_motion_pro.py web/seller.html
+
           # Copy built ERP into Capacitor www/ and make seller.html the default entry index.html!
           cp -R web/. "$APP_DIR/www/"
           cp web/seller.html "$APP_DIR/www/index.html"
@@ -94,6 +97,7 @@ jobs:
           grep -q 'id="klynzo-erp-hrm-v2"' "$APP_DIR/www/index.html"
           grep -q 'id="klynzo-erp-settings-v2"' "$APP_DIR/www/index.html"
           grep -q 'id="klynzo-svg-icons"' "$APP_DIR/www/index.html"
+          grep -q 'id="klynzo-ui-motion-pro"' "$APP_DIR/www/index.html"
           grep -q 'id="klynzo-erp-ai-pro"' "$APP_DIR/www/index.html"
 
           # Configure completely separate Android packageId (dev.pages.klynzo.erp) & name (Klynzo ERP)

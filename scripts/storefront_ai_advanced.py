@@ -19,7 +19,7 @@ sf_ai_block = r"""<style id="klynzo-sf-ai-pro-style">
 .kz-sfa-pill{
   height:29px;padding:0 11px;border-radius:999px;border:1px solid rgba(52,211,153,.24);
   background:rgba(16,42,34,.85);color:#d1fae5;font:700 11.5px/1 inherit;cursor:pointer;
-  display:inline-flex;align-items:center;gap:5px;transition:all .15s ease;
+  display:inline-flex;align-items:center;gap:5px;transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .15s cubic-bezier(.22,1,.36,1);
 }
 .kz-sfa-pill:hover,.kz-sfa-pill.active{
   background:linear-gradient(120deg,#059669,#10b981);color:#022c22;border-color:transparent;

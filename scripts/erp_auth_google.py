@@ -124,7 +124,7 @@ header.top .brand{color:#0f172a!important}
   width:100%;height:46px;border-radius:13px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a;
   font:750 14px/1 "Plus Jakarta Sans",Inter,system-ui,sans-serif;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;gap:10px;
-  box-shadow:0 4px 12px -8px rgba(15,23,42,.25);transition:all .16s ease;margin:2px 0 4px;
+  box-shadow:0 4px 12px -8px rgba(15,23,42,.25);transition:background-color .16s ease,border-color .16s ease,transform .16s cubic-bezier(.22,1,.36,1),box-shadow .16s ease;margin:2px 0 4px;
 }
 .kz-erp-gbtn:hover{border-color:#2563eb;background:#f8fafc;transform:translateY(-1px)}
 .kz-erp-gbtn:disabled{opacity:.65;cursor:wait;transform:none}

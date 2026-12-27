@@ -59,11 +59,15 @@ jobs:
           # Apply crisp Lucide-style SVG icon engine (0 emojis)
           python3 scripts/klynzo_svg_icons.py web/index.html web/downloads.html
 
+          # Apply UI/UX Pro Max & UI Animation upgrade
+          python3 scripts/klynzo_ui_motion_pro.py web/index.html web/downloads.html
+
           # Copy built B2B Market storefront into Capacitor www/
           cp -R web/. "$APP_DIR/www/"
           grep -q 'id="klynzo-ai-widget"' "$APP_DIR/www/index.html"
           grep -q 'id="klynzo-sf-b2b-bridge"' "$APP_DIR/www/index.html"
           grep -q 'id="klynzo-svg-icons"' "$APP_DIR/www/index.html"
+          grep -q 'id="klynzo-ui-motion-pro"' "$APP_DIR/www/index.html"
           grep -q 'klynzo-b2b-auth-v1' "$APP_DIR/www/app.js"
 
           echo "APP_DIR=$GITHUB_WORKSPACE/$APP_DIR" >> "$GITHUB_ENV"

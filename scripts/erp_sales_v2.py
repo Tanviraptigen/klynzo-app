@@ -27,7 +27,7 @@ body.kz-os-dark .kz-sl-grp{color:#94a3b8}
 .kz-sl-ni{
   width:100%;display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:10px;
   border:1px solid transparent;background:transparent;color:#1e293b;
-  font:650 13px/1.2 inherit;cursor:pointer;text-align:left;transition:all .13s;
+  font:650 13px/1.2 inherit;cursor:pointer;text-align:left;transition:background-color .13s ease,border-color .13s ease,color .13s ease,transform .13s cubic-bezier(.22,1,.36,1);
 }
 .kz-sl-ni.sub{padding-left:24px;font-size:12.5px}
 .kz-sl-ni:hover{background:rgba(37,99,235,.07)}

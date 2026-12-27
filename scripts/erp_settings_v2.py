@@ -31,7 +31,7 @@ body.kz-os-dark .kz-st-th{background:#0f172a;border-color:#243044;color:#e2e8f0}
 .kz-st-bgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 @media(max-width:760px){.kz-st-bgs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kz-st-bg{cursor:pointer;display:grid;gap:6px;text-align:left;border:0;background:transparent;padding:0;color:inherit}
-.kz-st-bgbox{height:88px;border-radius:12px;border:2px solid transparent;transition:all .15s}
+.kz-st-bgbox{height:88px;border-radius:12px;border:2px solid transparent;transition:border-color .15s ease,transform .15s cubic-bezier(.22,1,.36,1),box-shadow .15s ease}
 .kz-st-bg.active .kz-st-bgbox{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.22)}
 .kz-st-wprev{
   border-radius:18px;padding:20px;background:linear-gradient(135deg,#0f294a,#1e3a5f 55%,#0b1a30);

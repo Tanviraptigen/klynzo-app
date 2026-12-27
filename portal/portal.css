@@ -78,7 +78,7 @@ img,svg{max-width:100%}
 .kz-nbtn{
   height:34px;padding:0 12px;border:0;border-radius:999px;background:transparent;
   color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;
-  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:all .15s ease;
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .15s cubic-bezier(.22,1,.36,1),box-shadow .15s ease;
 }
 .kz-nbtn:hover{color:var(--ink);background:rgba(148,163,184,.14)}
 .kz-nbtn.active{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm)}
@@ -148,7 +148,7 @@ html.dark .kz-dl-btn{background:#2563eb}
 .kz-bd-btn{
   height:40px;padding:0 15px;border-radius:12px;border:0;background:transparent;
   color:var(--ink);font-size:13.5px;font-weight:700;cursor:pointer;
-  display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:all .15s;
+  display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .15s cubic-bezier(.22,1,.36,1),box-shadow .15s ease;
 }
 .kz-bd-btn:hover{background:var(--surface-2)}
 .kz-bd-btn.active{background:var(--surface-2)}
@@ -204,7 +204,7 @@ html.dark .kz-btn.dark{background:#2563eb}
   padding:12px 6px 2px;font-size:13.5px;color:var(--muted);font-weight:700;
 }
 .kz-car-dots{display:flex;gap:6px;align-items:center}
-.kz-car-dot{width:7px;height:7px;border-radius:999px;background:#cbd5e1;border:0;padding:0;cursor:pointer;transition:all .2s}
+.kz-car-dot{width:7px;height:7px;border-radius:999px;background:#cbd5e1;border:0;padding:0;cursor:pointer;transition:background-color .2s ease,opacity .2s ease,transform .2s cubic-bezier(.22,1,.36,1)}
 .kz-car-dot.active{width:22px;background:var(--brand)}
 .kz-car-nav{display:flex;gap:6px}
 .kz-car-nav button{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:800}
@@ -427,7 +427,7 @@ html.dark .kz-mbp-base{
 .kz-ptab{
   padding:14px 12px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);
   color:var(--ink);font-size:13px;font-weight:750;cursor:pointer;text-align:center;
-  display:grid;gap:8px;justify-items:center;transition:all .15s;
+  display:grid;gap:8px;justify-items:center;transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .15s cubic-bezier(.22,1,.36,1),box-shadow .15s ease;
 }
 .kz-ptab.active{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
 
@@ -447,7 +447,7 @@ html.dark .kz-mbp-base{
 .kz-orb-node{
   position:absolute;width:54px;height:54px;border-radius:50%;
   background:var(--surface);border:1.5px solid var(--line);box-shadow:var(--shadow-md);
-  display:grid;place-items:center;cursor:pointer;color:var(--ink);font-size:20px;transition:all .18s;
+  display:grid;place-items:center;cursor:pointer;color:var(--ink);font-size:20px;transition:background-color .18s ease,color .18s ease,transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s ease;
 }
 .kz-orb-node.active{background:var(--brand);color:#fff;border-color:var(--brand);transform:scale(1.12)}
 

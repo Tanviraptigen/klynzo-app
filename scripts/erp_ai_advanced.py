@@ -43,7 +43,7 @@ body.kz-os-dark #kzAiModeBar{background:rgba(15,23,42,.86);border-bottom-color:r
   height:32px;border-radius:10px;border:1px solid rgba(148,163,184,.32)!important;
   background:#fff!important;color:#334155!important;font:700 11.5px/1 inherit;
   cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;
-  transition:all .15s ease;white-space:nowrap;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .15s cubic-bezier(.22,1,.36,1),box-shadow .15s ease;white-space:nowrap;
 }
 body.kz-os-dark .kz-aim-btn{background:rgba(30,41,59,.88)!important;color:#cbd5e1!important;border-color:rgba(148,163,184,.22)!important}
 .kz-aim-btn.active,body.kz-os-dark .kz-aim-btn.active{

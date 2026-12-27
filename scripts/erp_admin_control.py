@@ -63,7 +63,7 @@ body.kz-os-dark .kz-adm-kpi-lbl{color:#94a3b8}
 .kz-adm-ulist{display:grid;gap:8px}
 .kz-adm-uitem{
   width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid #e2e8f0;
-  background:#fff;color:#0f172a;cursor:pointer;display:grid;gap:3px;transition:all .15s;
+  background:#fff;color:#0f172a;cursor:pointer;display:grid;gap:3px;transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .15s cubic-bezier(.22,1,.36,1),box-shadow .15s ease;
 }
 .kz-adm-uitem.active{border-color:#2563eb;background:#eff6ff}
 body.kz-os-dark .kz-adm-uitem{background:#111c33;border-color:#26334d;color:#f8fafc}
@@ -123,6 +123,30 @@ body.kz-os-dark .kz-e-tbl tbody tr:hover{background:rgba(59,130,246,.12)!importa
     ['export',     'Export & Backups'],
   ];
 
+  const ADM_WEAK_PINS = new Set(['0000','1111','2222','3333','4444','5555','6666','7777','8888','9999','1234','4321','123456','654321','000000','111111','0123','3210','2580']);
+  const admGenSalt = () => Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b => b.toString(16).padStart(2, '0')).join('');
+  const admSha256Hex = async (str) => {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  };
+  const admCtEq = (a, b) => {
+    if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return diff === 0;
+  };
+  const admIsStrongPin = p => /^\d{4,8}$/.test(p) && !ADM_WEAK_PINS.has(p);
+  const admHashPin = async (pin) => {
+    const adminPinSalt = admGenSalt();
+    const adminPinHash = await admSha256Hex(adminPinSalt + ':' + pin);
+    return { adminPinSalt, adminPinHash };
+  };
+  const admVerifyPin = async (pin, cfg) => {
+    if (!cfg?.adminPinSalt || !cfg?.adminPinHash) return false;
+    const h = await admSha256Hex(cfg.adminPinSalt + ':' + pin);
+    return admCtEq(h, cfg.adminPinHash);
+  };
+
   const defaultAdm = () => ({
     companyName: 'Klynzo Enterprise BD',
     branchName: 'Dhaka Flagship HQ',
@@ -130,11 +154,14 @@ body.kz-os-dark .kz-e-tbl tbody tr:hover{background:rgba(59,130,246,.12)!importa
     vatPct: 5,
     aiEnabled: true,
     noticeOn: false,
-    noticeText: '📢 Scheduled stock audit tonight at 11:00 PM — Sync all POS counters.',
+    noticeText: 'Scheduled stock audit tonight at 11:00 PM — Sync all POS counters.',
     themePolicy: 'auto',
     disabledMods: [],
     pinGateOn: false,
-    adminPin: '1234',
+    adminPinSalt: '',
+    adminPinHash: '',
+    pinFailCount: 0,
+    pinLockUntil: 0,
     posHidOn: true,
     posCamOn: true,
     posBeepOn: true,
@@ -150,6 +177,22 @@ body.kz-os-dark .kz-e-tbl tbody tr:hover{background:rgba(59,130,246,.12)!importa
 
   const loadAdm = () => ({ ...defaultAdm(), ...(readJSON(ADM_KEY, {}) || {}) });
   const saveAdm = (next) => { saveJSON(ADM_KEY, next); applyGlobalAdminPolicy(next); };
+
+  // Migrate or drop any legacy plaintext adminPin automatically
+  (async () => {
+    const c = loadAdm();
+    if (typeof c.adminPin === 'string') {
+      const legacy = c.adminPin.trim();
+      delete c.adminPin;
+      if (admIsStrongPin(legacy) && !c.adminPinHash) {
+        const hp = await admHashPin(legacy);
+        c.adminPinSalt = hp.adminPinSalt; c.adminPinHash = hp.adminPinHash;
+      } else if (!c.adminPinHash) {
+        c.pinGateOn = false;
+      }
+      saveAdm(c);
+    }
+  })();
 
   const loadUsers = () => {
     let list = readJSON(RBAC_KEY, null);
@@ -305,10 +348,10 @@ body.kz-os-dark .kz-e-tbl tbody tr:hover{background:rgba(59,130,246,.12)!importa
           '<div class="kz-adm-pinoverlay"><form class="kz-adm-pincard" id="kzAdmPinUnlockForm">' +
             '<div style="font-size:38px">🛡️</div>' +
             '<h2 style="margin:0;font-size:20px">Admin Control Locked</h2>' +
-            '<p style="margin:0;font-size:13px;color:#64748b">Enter your 4-digit Super Admin PIN to manage Klynzo ERP controls.</p>' +
+            '<p style="margin:0;font-size:13px;color:#64748b">Enter your custom Super Admin PIN to manage Klynzo ERP controls.</p>' +
             (pinErr ? '<div style="padding:8px 10px;border-radius:10px;background:#fee2e2;color:#b91c1c;font-size:12.5px;font-weight:750">' + esc(pinErr) + '</div>' : '') +
-            '<input name="pin" type="password" inputmode="numeric" maxlength="6" required placeholder="Enter PIN (default 1234)" style="height:42px;text-align:center;font-size:18px;letter-spacing:.35em;border-radius:12px;border:1.5px solid #cbd5e1">' +
-            '<button type="submit" class="kz-e-btn pri" style="height:40px;justify-content:center">🔓 Unlock Admin Control</button>' +
+            '<input name="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" required placeholder="Enter custom PIN" style="height:42px;text-align:center;font-size:18px;letter-spacing:.28em;border-radius:12px;border:1.5px solid #cbd5e1">' +
+            '<button type="submit" class="kz-e-btn pri" style="height:40px;justify-content:center">Unlock Admin Control</button>' +
           '</form></div>';
         return;
       }
@@ -480,8 +523,8 @@ body.kz-os-dark .kz-e-tbl tbody tr:hover{background:rgba(59,130,246,.12)!importa
             '<b style="font-size:14.5px">🛡️ Super Admin PIN Gate</b>' +
             '<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">' +
               '<label class="kz-b2b-sw"><input type="checkbox" name="pinGateOn"' + (cfg.pinGateOn ? ' checked' : '') + '> Require PIN when opening Admin Control</label>' +
-              '<label style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700">Admin PIN:<input name="adminPin" type="password" value="' + esc(cfg.adminPin || '1234') + '" maxlength="6" style="width:96px;height:32px;padding:0 10px;border-radius:8px;border:1px solid #cbd5e1;font-weight:800"></label>' +
-              '<button type="submit" class="kz-e-btn pri">✓ Update Security PIN</button>' +
+              '<label style="display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700">Admin PIN:<input name="adminPin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="' + (cfg.adminPinHash ? 'Hashed (leave blank to keep)' : 'Set 4–8 digit PIN') + '" style="width:190px;height:32px;padding:0 10px;border-radius:8px;border:1px solid #cbd5e1;font-weight:700"></label>' +
+              '<button type="submit" class="kz-e-btn pri">Update Security PIN</button>' +
             '</div>' +
           '</form>' +
           '<div class="kz-e-card" style="overflow-x:auto">' +
@@ -634,13 +677,35 @@ body.kz-os-dark .kz-e-tbl tbody tr:hover{background:rgba(59,130,246,.12)!importa
     onSubmit(e, fd) {
       if (e.target.id === 'kzAdmPinUnlockForm') {
         const cfg = loadAdm();
-        if (String(fd.get('pin') || '').trim() === String(cfg.adminPin || '1234')) {
-          pinUnlocked = true; pinErr = '';
-          logAudit('Security', 'Admin Control Unlocked', 'PIN verified');
-        } else {
-          pinErr = 'Incorrect Admin PIN. Try again.';
+        const rem = Math.ceil(((cfg.pinLockUntil || 0) - Date.now()) / 1000);
+        if (rem > 0) {
+          pinErr = 'Too many wrong attempts. Try again in ' + rem + 's.';
+          E.rerender(); return true;
         }
-        E.rerender(); return true;
+        const entered = String(fd.get('pin') || '').trim();
+        if (!cfg.adminPinHash || !cfg.adminPinSalt) {
+          pinErr = 'No Admin PIN is configured.';
+          E.rerender(); return true;
+        }
+        admVerifyPin(entered, cfg).then(ok => {
+          const fresh = loadAdm();
+          if (ok) {
+            fresh.pinFailCount = 0; fresh.pinLockUntil = 0; saveAdm(fresh);
+            pinUnlocked = true; pinErr = '';
+            logAudit('Security', 'Admin Control Unlocked', 'PIN verified');
+          } else {
+            fresh.pinFailCount = (fresh.pinFailCount || 0) + 1;
+            if (fresh.pinFailCount >= 5) {
+              fresh.pinFailCount = 0; fresh.pinLockUntil = Date.now() + 30000;
+              pinErr = 'Too many wrong attempts. Locked for 30s.';
+            } else {
+              pinErr = 'Incorrect Admin PIN (' + (5 - fresh.pinFailCount) + ' attempts remaining).';
+            }
+            saveAdm(fresh);
+          }
+          E.rerender();
+        });
+        return true;
       }
       if (e.target.id === 'kzAdmOrgForm') {
         const cfg = loadAdm();
@@ -705,9 +770,32 @@ body.kz-os-dark .kz-e-tbl tbody tr:hover{background:rgba(59,130,246,.12)!importa
       }
       if (e.target.id === 'kzAdmSecForm') {
         const cfg = loadAdm();
-        cfg.pinGateOn = !!fd.get('pinGateOn');
+        const wantOn = !!fd.get('pinGateOn');
         const np = String(fd.get('adminPin') || '').trim();
-        if (np.length >= 4) cfg.adminPin = np;
+        if (np) {
+          if (!admIsStrongPin(np)) {
+            admMsg = 'Choose a strong 4–8 digit Admin PIN (common PINs like 1234 or 0000 are blocked).';
+            E.rerender(); return true;
+          }
+          admHashPin(np).then(hp => {
+            const fresh = loadAdm();
+            fresh.adminPinSalt = hp.adminPinSalt;
+            fresh.adminPinHash = hp.adminPinHash;
+            fresh.pinFailCount = 0; fresh.pinLockUntil = 0;
+            delete fresh.adminPin;
+            fresh.pinGateOn = wantOn;
+            saveAdm(fresh);
+            logAudit('Security', 'Updated Admin PIN Gate', 'Gate=' + (fresh.pinGateOn ? 'Locked' : 'Open') + ' · PIN updated (hashed)');
+            admMsg = 'Admin security PIN hashed & updated!';
+            E.rerender();
+          });
+          return true;
+        }
+        if (wantOn && !cfg.adminPinHash) {
+          admMsg = 'Please enter a strong 4–8 digit Admin PIN before enabling the PIN Gate.';
+          E.rerender(); return true;
+        }
+        cfg.pinGateOn = wantOn;
         saveAdm(cfg);
         logAudit('Security', 'Updated Admin PIN Gate', 'Gate=' + (cfg.pinGateOn ? 'Locked' : 'Open'));
         admMsg = 'Admin security settings updated!'; E.rerender(); return true;

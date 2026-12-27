@@ -32,7 +32,7 @@ body.kz-os-dark .kz-pf-grp{color:#94a3b8}
 .kz-pf-nitem{
   width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;
   border:1px solid transparent;background:transparent;color:#334155;
-  font:650 13.5px/1.2 inherit;cursor:pointer;text-align:left;transition:all .14s ease;
+  font:650 13.5px/1.2 inherit;cursor:pointer;text-align:left;transition:background-color .14s ease,border-color .14s ease,color .14s ease,transform .14s cubic-bezier(.22,1,.36,1);
 }
 .kz-pf-nitem svg{width:17px;height:17px;flex:none;opacity:.85}
 .kz-pf-nitem:hover{background:rgba(37,99,235,.07);color:#0f172a}

@@ -907,7 +907,7 @@ if app_js.exists():
         '  if(reviewer_name.length<2||comment.length<3){if(msg){msg.className="kz-rev-msg err";msg.style.display="block";msg.textContent="Please enter your name and review comment."}return}\n'
         '  if(sub){sub.disabled=true;sub.textContent="Submitting…";}\n'
         '  try{\n'
-        '   const {error}=await sb.from("product_reviews").insert({product_id:pid,reviewer_name,company_name,rating:kzPickStar,comment,verified_purchase:true});\n'
+        '   const {error}=await sb.from("product_reviews").insert({product_id:pid,reviewer_name,company_name,rating:kzPickStar,comment,verified_purchase:false});\n'
         '   if(error)throw error;\n'
         '   if(msg){msg.className="kz-rev-msg ok";msg.style.display="block";msg.textContent="Thank you! Your review is now live.";}\n'
         '   form.reset();kzPickStar=5;paintPick();\n'

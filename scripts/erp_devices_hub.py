@@ -18,7 +18,7 @@ devices_block = r"""<style id="klynzo-erp-devices-hub-style">
 .kz-dv-tab{
   display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;
   border:1px solid #cbd5e1;background:#f8fafc;color:#334155;font:750 13px/1 inherit;
-  cursor:pointer;transition:all .14s;
+  cursor:pointer;transition:background-color .14s ease,border-color .14s ease,color .14s ease,transform .14s cubic-bezier(.22,1,.36,1);
 }
 .kz-dv-tab.active{background:#2563eb;border-color:#2563eb;color:#fff;box-shadow:0 8px 20px -10px rgba(37,99,235,.65)}
 .kz-dv-tab .cnt{padding:2px 7px;border-radius:999px;font-size:11px;background:rgba(15,23,42,.08)}
@@ -35,7 +35,7 @@ body.kz-os-dark .kz-dv-pairbar{background:rgba(37,99,235,.1);border-color:rgba(5
 .kz-dv-pbtn{
   display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:12px;
   border:1px solid #cbd5e1;background:#fff;color:#0f172a;cursor:pointer;text-align:left;
-  transition:all .14s;
+  transition:background-color .14s ease,border-color .14s ease,color .14s ease,transform .14s cubic-bezier(.22,1,.36,1);
 }
 .kz-dv-pbtn:hover{border-color:#2563eb;transform:translateY(-1px)}
 .kz-dv-pbtn.usb{border-color:#93c5fd}
