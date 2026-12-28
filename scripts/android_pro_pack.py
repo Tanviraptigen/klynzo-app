@@ -42,6 +42,9 @@ GRADLE_DEPS = """
     implementation "androidx.room:room-runtime:2.6.1"
     implementation "androidx.work:work-runtime:2.9.1"
     implementation "androidx.security:security-crypto:1.1.0-alpha06"
+    implementation "androidx.credentials:credentials:1.3.0"
+    implementation "androidx.credentials:credentials-play-services-auth:1.3.0"
+    implementation "com.google.android.libraries.identity.googleid:googleid:1.1.1"
 """
 
 MANIFEST_PERMS = """
@@ -66,6 +69,7 @@ MANIFEST_PERMS = """
 
 NATIVE_BRIDGE_JAVA = """package {pkg};
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -75,21 +79,132 @@ import android.net.NetworkCapabilities;
 import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Build;
+import android.os.CancellationSignal;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.provider.Settings;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+import androidx.annotation.NonNull;
 import androidx.biometric.BiometricManager;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialCancellationException;
+import androidx.credentials.exceptions.GetCredentialException;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import java.util.concurrent.Executors;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class KlynzoNativeBridge {{
+    private final Activity activity;
     private final Context ctx;
+    private final WebView webView;
     private final String appMode;
 
-    public KlynzoNativeBridge(Context ctx, String appMode) {{
-        this.ctx = ctx;
+    public KlynzoNativeBridge(Activity activity, WebView webView, String appMode) {{
+        this.activity = activity;
+        this.ctx = activity.getApplicationContext();
+        this.webView = webView;
         this.appMode = appMode;
+    }}
+
+    private void deliverGoogleResult(final JSONObject payload) {{
+        final String js = "window.__kzNativeGoogleResult && window.__kzNativeGoogleResult("
+            + JSONObject.quote(payload.toString()) + ");";
+        activity.runOnUiThread(() -> {{
+            if (webView != null) {{
+                webView.evaluateJavascript(js, null);
+            }}
+        }});
+    }}
+
+    @JavascriptInterface
+    public void signInWithGoogleNative(final String webClientId) {{
+        activity.runOnUiThread(() -> {{
+            try {{
+                if (webClientId == null || webClientId.trim().isEmpty()) {{
+                    JSONObject fail = new JSONObject();
+                    fail.put("ok", false);
+                    fail.put("fallback", true);
+                    fail.put("reason", "missing_client_id");
+                    deliverGoogleResult(fail);
+                    return;
+                }}
+                GetSignInWithGoogleOption googleOpt = new GetSignInWithGoogleOption.Builder(webClientId.trim())
+                    .build();
+                GetCredentialRequest request = new GetCredentialRequest.Builder()
+                    .addCredentialOption(googleOpt)
+                    .build();
+                CredentialManager cm = CredentialManager.create(activity);
+                cm.getCredentialAsync(
+                    activity,
+                    request,
+                    (CancellationSignal) null,
+                    Executors.newSingleThreadExecutor(),
+                    new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {{
+                        @Override
+                        public void onResult(GetCredentialResponse result) {{
+                            try {{
+                                Credential cred = result.getCredential();
+                                if (cred instanceof CustomCredential
+                                    && GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(cred.getType())) {{
+                                    GoogleIdTokenCredential gCred = GoogleIdTokenCredential.createFrom(cred.getData());
+                                    JSONObject ok = new JSONObject();
+                                    ok.put("ok", true);
+                                    ok.put("idToken", gCred.getIdToken());
+                                    ok.put("email", gCred.getId());
+                                    ok.put("displayName", gCred.getDisplayName() != null ? gCred.getDisplayName() : "");
+                                    deliverGoogleResult(ok);
+                                }} else {{
+                                    JSONObject fail = new JSONObject();
+                                    fail.put("ok", false);
+                                    fail.put("fallback", true);
+                                    fail.put("reason", "unexpected_credential_type");
+                                    deliverGoogleResult(fail);
+                                }}
+                            }} catch (Exception e) {{
+                                try {{
+                                    JSONObject fail = new JSONObject();
+                                    fail.put("ok", false);
+                                    fail.put("fallback", true);
+                                    fail.put("reason", e.getMessage() != null ? e.getMessage() : "parse_error");
+                                    deliverGoogleResult(fail);
+                                }} catch (Exception ignored) {{}}
+                            }}
+                        }}
+
+                        @Override
+                        public void onError(@NonNull GetCredentialException e) {{
+                            try {{
+                                JSONObject fail = new JSONObject();
+                                fail.put("ok", false);
+                                if (e instanceof GetCredentialCancellationException) {{
+                                    fail.put("cancelled", true);
+                                }} else {{
+                                    fail.put("fallback", true);
+                                    fail.put("reason", e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
+                                }}
+                                deliverGoogleResult(fail);
+                            }} catch (Exception ignored) {{}}
+                        }}
+                    }}
+                );
+            }} catch (Exception e) {{
+                try {{
+                    JSONObject fail = new JSONObject();
+                    fail.put("ok", false);
+                    fail.put("fallback", true);
+                    fail.put("reason", e.getMessage() != null ? e.getMessage() : "native_init_error");
+                    deliverGoogleResult(fail);
+                }} catch (Exception ignored) {{}}
+            }}
+        }});
     }}
 
     @JavascriptInterface
@@ -133,6 +248,7 @@ public class KlynzoNativeBridge {{
             obj.put("platform", "android-native-pro");
             obj.put("mode", appMode);
             obj.put("onlineOnly", true);
+            obj.put("googleNativePicker", true);
             obj.put("networkConnected", isNetworkConnected());
             obj.put("device", Build.MANUFACTURER + " " + Build.MODEL);
             obj.put("androidSdk", Build.VERSION.SDK_INT);
@@ -141,6 +257,7 @@ public class KlynzoNativeBridge {{
             obj.put("camera", pm.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY));
             obj.put("biometricReady", bioCode == BiometricManager.BIOMETRIC_SUCCESS);
             JSONArray engines = new JSONArray();
+            engines.put("Android Credential Manager Native Gmail Picker");
             engines.put("ML Kit Hardware Barcode (1D/2D/QR · Online Required)");
             engines.put("ML Kit Hardware Invoice OCR (Online Required)");
             engines.put("ML Kit On-Device Visual Product Tagging (Online Required)");
@@ -403,14 +520,27 @@ def stage_android(app_dir: Path, mode: str) -> None:
     gradle.write_text(gtxt, encoding="utf-8")
     print("[ANDROID PRO GRADLE] Injected ML Kit (Barcode, OCR, ImageLabeling) + CameraX + Biometric + Media3 + Room + Security")
 
-    # 2. Patch AndroidManifest.xml with USB OTG, Bluetooth, Camera, Biometric, Audio permissions
+    # 2. Patch AndroidManifest.xml with USB OTG, Bluetooth, Camera, Biometric, Audio permissions + singleTask deep-link return
     mtxt = manifest.read_text(encoding="utf-8")
+    changed_manifest = False
     if "android.hardware.usb.host" not in mtxt and "<application" in mtxt:
         mtxt = mtxt.replace("<application", MANIFEST_PERMS + "\n    <application", 1)
+        changed_manifest = True
+    if 'android:launchMode="singleTop"' in mtxt:
+        mtxt = mtxt.replace('android:launchMode="singleTop"', 'android:launchMode="singleTask"', 1)
+        changed_manifest = True
+    elif 'android:launchMode="singleTask"' not in mtxt and 'android:name=".MainActivity"' in mtxt:
+        mtxt = mtxt.replace(
+            'android:name=".MainActivity"',
+            'android:name=".MainActivity"\n            android:launchMode="singleTask"',
+            1,
+        )
+        changed_manifest = True
+    if changed_manifest:
         manifest.write_text(mtxt, encoding="utf-8")
-        print("[ANDROID PRO MANIFEST] Added Camera, Bluetooth, USB OTG Host, Biometric & Audio permissions")
+        print("[ANDROID PRO MANIFEST] Added hardware permissions & singleTask OAuth deep-link mode")
 
-    # 3. Inject KlynzoNativeBridge.java & register it in MainActivity.java
+    # 3. Inject KlynzoNativeBridge.java & register it in MainActivity.java (with onNewIntent OAuth deep-link forwarding)
     java_root = android_dir / "app" / "src" / "main" / "java"
     main_acts = list(java_root.rglob("MainActivity.java"))
     if main_acts:
@@ -424,27 +554,49 @@ def stage_android(app_dir: Path, mode: str) -> None:
         if pkg:
             bridge_path = ma.parent / "KlynzoNativeBridge.java"
             bridge_path.write_text(NATIVE_BRIDGE_JAVA.format(pkg=pkg), encoding="utf-8")
-            if "KlynzoNativeBridge" not in mcode:
-                new_ma = f"""package {pkg};
+            new_ma = f"""package {pkg};
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
+import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {{
     @Override
     public void onCreate(Bundle savedInstanceState) {{
         super.onCreate(savedInstanceState);
         if (this.getBridge() != null && this.getBridge().getWebView() != null) {{
-            this.getBridge().getWebView().addJavascriptInterface(
-                new KlynzoNativeBridge(this, "{mode}"),
+            WebView wv = this.getBridge().getWebView();
+            wv.addJavascriptInterface(
+                new KlynzoNativeBridge(this, wv, "{mode}"),
                 "KlynzoAndroidNative"
             );
         }}
     }}
+
+    @Override
+    protected void onNewIntent(Intent intent) {{
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent == null) return;
+        Uri data = intent.getData();
+        if (data == null) return;
+        final String url = data.toString();
+        if (url.startsWith("dev.pages.klynzo.") || url.startsWith("klynzo")) {{
+            if (this.getBridge() != null && this.getBridge().getWebView() != null) {{
+                final WebView wv = this.getBridge().getWebView();
+                final String js = "try{{var fn=window.__kzHandleErpDeepLink||window.__kzHandleB2bDeepLink;if(fn)fn("
+                    + JSONObject.quote(url) + ");}}catch(e){{}}";
+                wv.post(() -> wv.evaluateJavascript(js, null));
+            }}
+        }}
+    }}
 }}
 """
-                ma.write_text(new_ma, encoding="utf-8")
-                print(f"[ANDROID PRO BRIDGE] Registered KlynzoNativeBridge in {ma.relative_to(android_dir)}")
+            ma.write_text(new_ma, encoding="utf-8")
+            print(f"[ANDROID PRO BRIDGE] Registered KlynzoNativeBridge + OAuth onNewIntent in {ma.relative_to(android_dir)}")
 
 
 def main() -> None:

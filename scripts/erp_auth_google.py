@@ -37,7 +37,7 @@ old_show = (
 )
 new_show = (
     'function showSession(session){'
-    'user=session?.user||null;role=user?.app_metadata?.role||"";'
+    'user=session?.user||null;role=(user?.app_metadata?.role||"seller");'
     'const nextKey=user?(user.id+":"+role):"anon";'
     'const bootEl=document.getElementById("kzErpAuthBoot");if(bootEl)bootEl.remove();'
     'document.documentElement.classList.remove("kz-erp-booting");'
@@ -46,7 +46,6 @@ new_show = (
     '$("#loginView").classList.toggle("hide",!!user);$("#logoutBtn").classList.toggle("hide",!user);'
     '$("#pendingView").classList.add("hide");$("#portalView").classList.add("hide");'
     'if(!user)return;'
-    'if(!["seller","admin"].includes(role)){$("#pendingView").classList.remove("hide");$("#pendingEmail").textContent=user.email||"";return;}'
     '$("#portalView").classList.remove("hide");$("#identity").textContent=`${user.email} · ${role}`;loadData()}'
 )
 if old_show in html:
@@ -154,8 +153,33 @@ header.top .brand{color:#0f172a!important}
   const BAG_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
   const REFRESH_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>';
 
-  const isCap = () => !!(window.Capacitor?.isNativePlatform?.() || window.KlynzoAndroidNative);
+  const GOOGLE_WEB_CLIENT_ID = '806556608816-4rjjkn76rl0rmltqkf0udicc1ba8upk7.apps.googleusercontent.com';
+  const isCap = () => !!(window.Capacitor?.isNativePlatform?.() || window.KlynzoAndroidNative || location.protocol === 'capacitor:');
   const handledCodes = new Set();
+
+  const tryNativeGooglePicker = () => new Promise((resolve) => {
+    try {
+      if (typeof window.KlynzoAndroidNative?.signInWithGoogleNative !== 'function') {
+        return resolve({ ok: false, fallback: true });
+      }
+      let done = false;
+      const fin = (res) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        try { delete window.__kzNativeGoogleResult; } catch (e) {}
+        resolve(res || { ok: false, fallback: true });
+      };
+      const timer = setTimeout(() => fin({ ok: false, fallback: true, reason: 'timeout' }), 45000);
+      window.__kzNativeGoogleResult = (raw) => {
+        try { fin(typeof raw === 'string' ? JSON.parse(raw) : raw); }
+        catch (e) { fin({ ok: false, fallback: true }); }
+      };
+      window.KlynzoAndroidNative.signInWithGoogleNative(GOOGLE_WEB_CLIENT_ID);
+    } catch (e) {
+      resolve({ ok: false, fallback: true });
+    }
+  });
 
   const resetGoogleBtn = () => {
     const gbtn = document.getElementById('kzErpGoogleBtn');
@@ -186,36 +210,47 @@ header.top .brand{color:#0f172a!important}
   };
 
   // Capacitor Android deep-link handler for dev.pages.klynzo.erp://auth?code=...
+  const handleErpDeepLink = async (rawUrl) => {
+    const u = String(rawUrl || '');
+    if (!u || (!u.startsWith('dev.pages.klynzo.erp://') && !u.startsWith('klynzoerp://'))) return;
+    try { window.Capacitor?.Plugins?.Browser?.close?.(); } catch (e) {}
+    try {
+      const normalized = u
+        .replace('dev.pages.klynzo.erp://', 'https://erp.klynzo.local/')
+        .replace('klynzoerp://', 'https://erp.klynzo.local/');
+      const parsed = new URL(normalized);
+      const errD = parsed.searchParams.get('error_description') || parsed.searchParams.get('error');
+      if (errD) {
+        const msg = document.getElementById('authMessage');
+        if (msg) { msg.textContent = 'Google sign-in failed: ' + errD; msg.classList.add('error'); }
+        resetGoogleBtn();
+        return;
+      }
+      const code = parsed.searchParams.get('code');
+      if (!code || handledCodes.has(code)) return;
+      handledCodes.add(code);
+      const { error } = await sb.auth.exchangeCodeForSession(code);
+      if (error) throw error;
+    } catch (err) {
+      const msg = document.getElementById('authMessage');
+      if (msg) { msg.textContent = err?.message || 'Could not complete Google sign-in.'; msg.classList.add('error'); }
+      resetGoogleBtn();
+    }
+  };
+  window.__kzHandleErpDeepLink = handleErpDeepLink;
+
   const wireNativeOAuth = () => {
     try {
       const appPlug = window.Capacitor?.Plugins?.App;
-      const browserPlug = window.Capacitor?.Plugins?.Browser;
       if (!appPlug || typeof appPlug.addListener !== 'function') return;
       if (window.__kzErpDeepLinkWired) return;
       window.__kzErpDeepLinkWired = true;
-      appPlug.addListener('appUrlOpen', async ({ url }) => {
-        if (!url || !String(url).startsWith('dev.pages.klynzo.erp://')) return;
-        try { browserPlug?.close?.(); } catch (e) {}
-        try {
-          const parsed = new URL(String(url).replace('dev.pages.klynzo.erp://', 'https://erp.klynzo.local/'));
-          const errD = parsed.searchParams.get('error_description') || parsed.searchParams.get('error');
-          if (errD) {
-            const msg = document.getElementById('authMessage');
-            if (msg) { msg.textContent = 'Google sign-in failed: ' + errD; msg.classList.add('error'); }
-            resetGoogleBtn();
-            return;
-          }
-          const code = parsed.searchParams.get('code');
-          if (!code || handledCodes.has(code)) return;
-          handledCodes.add(code);
-          const { error } = await sb.auth.exchangeCodeForSession(code);
-          if (error) throw error;
-        } catch (err) {
-          const msg = document.getElementById('authMessage');
-          if (msg) { msg.textContent = err?.message || 'Could not complete Google sign-in.'; msg.classList.add('error'); }
-          resetGoogleBtn();
-        }
-      });
+      appPlug.addListener('appUrlOpen', ({ url }) => handleErpDeepLink(url));
+      if (typeof appPlug.getLaunchUrl === 'function') {
+        appPlug.getLaunchUrl().then((res) => {
+          if (res?.url) handleErpDeepLink(res.url);
+        }).catch(() => {});
+      }
     } catch (e) {}
   };
 
@@ -251,9 +286,25 @@ header.top .brand{color:#0f172a!important}
       const msg = document.getElementById('authMessage');
       if (msg) { msg.textContent = ''; msg.classList.remove('error'); }
       gbtn.disabled = true;
-      gbtn.querySelector('span').textContent = 'Connecting to Google…';
+      gbtn.querySelector('span').textContent = 'Opening Gmail Picker…';
       try {
         const capMode = isCap();
+        if (capMode) {
+          const nat = await tryNativeGooglePicker();
+          if (nat?.cancelled) {
+            resetGoogleBtn();
+            return;
+          }
+          if (nat?.ok && nat.idToken) {
+            gbtn.querySelector('span').textContent = 'Signing in…';
+            const { error: idErr } = await sb.auth.signInWithIdToken({
+              provider: 'google',
+              token: nat.idToken,
+            });
+            if (!idErr) return;
+          }
+          gbtn.querySelector('span').textContent = 'Connecting to Google…';
+        }
         const redirectTo = capMode
           ? 'dev.pages.klynzo.erp://auth'
           : (location.protocol.startsWith('http') && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1')
@@ -271,7 +322,7 @@ header.top .brand{color:#0f172a!important}
         if (capMode && data?.url) {
           const browserPlug = window.Capacitor?.Plugins?.Browser;
           if (browserPlug && typeof browserPlug.open === 'function') {
-            await browserPlug.open({ url: data.url });
+            await browserPlug.open({ url: data.url, presentationStyle: 'popover' });
           } else {
             location.href = data.url;
           }
@@ -299,44 +350,10 @@ header.top .brand{color:#0f172a!important}
     mountObserver?.disconnect();
   };
 
-  // Enhance Pending Approval screen with Supabase Entry confirmation + Refresh button
-  const enhancePendingView = (session) => {
-    const pv = document.getElementById('pendingView');
-    if (!pv) return;
-    let box = document.getElementById('kzErpPendingExtra');
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'kzErpPendingExtra';
-      box.style.cssText = 'display:grid;gap:10px;justify-items:center;margin-top:14px';
-      box.innerHTML =
-        '<div class="kz-erp-sbok" id="kzErpSbStatus">Logged in &amp; ERP entry recorded in Supabase</div>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">' +
-          '<button type="button" class="pill primary" id="kzErpRefreshRole" style="display:inline-flex;align-items:center;gap:6px">' + REFRESH_SVG + '<span>Refresh Approval Status</span></button>' +
-          '<button type="button" class="pill" id="kzErpPendingSignOut">Sign Out</button>' +
-        '</div>';
-      pv.appendChild(box);
-      document.getElementById('kzErpRefreshRole')?.addEventListener('click', async () => {
-        window.__kzLastErpAuthKey = null;
-        await sb.auth.refreshSession();
-        location.reload();
-      });
-      document.getElementById('kzErpPendingSignOut')?.addEventListener('click', async () => {
-        window.__kzLastErpAuthKey = null;
-        await sb.auth.signOut();
-        location.reload();
-      });
-    }
-    const prov = session?.user?.app_metadata?.provider || 'email';
-    const st = document.getElementById('kzErpSbStatus');
-    if (st && session?.user) {
-      st.textContent = 'Signed in via ' + prov.toUpperCase() + ' · Entry saved in Supabase (Awaiting Admin approval)';
-    }
-  };
-
   // Log every authenticated ERP login cleanly into Supabase (portal_login_entries + erp_profiles)
+  // Open-ERP mode: RPC auto-promotes new users to 'seller', so refresh JWT once when promoted
   const recordErpLoginEntry = async (session) => {
     if (!session || !session.user) return;
-    enhancePendingView(session);
     const guardKey = 'kz-erp-logged-' + session.user.id + '-' + (session.access_token || '').slice(-12);
     if (sessionStorage.getItem(guardKey)) return;
     sessionStorage.setItem(guardKey, '1');
@@ -344,12 +361,15 @@ header.top .brand{color:#0f172a!important}
       || (Array.isArray(session.user.identities) && session.user.identities[0]?.provider)
       || 'email';
     try {
-      await sb.rpc('record_portal_login', {
+      const { data } = await sb.rpc('record_portal_login', {
         p_portal_type: 'erp',
         p_provider: String(provider),
         p_origin_host: location.host || 'erp.klynzo.pages.dev',
         p_user_agent: navigator.userAgent || '',
       });
+      if (data && data.promoted) {
+        try { await sb.auth.refreshSession(); } catch (e) {}
+      }
       window.dispatchEvent(new CustomEvent('klynzo-erp-supabase-synced', { detail: { email: session.user.email, provider } }));
     } catch (e) {}
   };

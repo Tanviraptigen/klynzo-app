@@ -549,7 +549,7 @@ if app_js.exists():
         'err.style.color="";',
     )
 
-    # 4. Guard googleLogin() against PKCE double-clicks & reset button on pageshow
+    # 4. Guard googleLogin() against PKCE double-clicks + Native Android Gmail ID Picker + select_account + in-app Custom Tab return
     must_replace(
         'async function googleLogin(){\n'
         ' try{\n'
@@ -558,31 +558,78 @@ if app_js.exists():
         '  if(error)throw error;if(native&&data?.url)await openExternal(data.url);\n'
         ' }catch(e){const el=$("#aerr");if(el)el.textContent=authMsg(e)}\n'
         '}',
+        'const KZ_GOOGLE_CID="806556608816-4rjjkn76rl0rmltqkf0udicc1ba8upk7.apps.googleusercontent.com";\n'
         'let _kzGoogleBusy=false;\n'
         'const _kzUsedCodes=new Set();\n'
         'function _kzResetGoogleBtn(){_kzGoogleBusy=false;const gb=$("[data-act=\\"google\\"]");if(gb){gb.disabled=false;gb.dataset.kzBusy="";if(gb.dataset.kzLabel)gb.lastChild&&(gb.lastChild.textContent=gb.dataset.kzLabel)}}\n'
         'window.addEventListener("pageshow",_kzResetGoogleBtn);\n'
+        'const kzTryNativeGoogle=()=>new Promise(res=>{\n'
+        ' const br=window.KlynzoAndroidNative;\n'
+        ' if(!br||typeof br.signInWithGoogleNative!=="function")return res({ok:false,fallback:true});\n'
+        ' let done=false;const fin=v=>{if(done)return;done=true;clearTimeout(tm);try{delete window.__kzNativeGoogleResult}catch{}res(v||{ok:false,fallback:true});};\n'
+        ' const tm=setTimeout(()=>fin({ok:false,fallback:true}),45000);\n'
+        ' window.__kzNativeGoogleResult=p=>{try{fin(typeof p==="string"?JSON.parse(p):p)}catch{fin({ok:false,fallback:true})}};\n'
+        ' try{br.signInWithGoogleNative(KZ_GOOGLE_CID)}catch{fin({ok:false,fallback:true})}\n'
+        '});\n'
         'async function googleLogin(){\n'
         ' if(_kzGoogleBusy)return;\n'
         ' _kzGoogleBusy=true;\n'
         ' const gb=$("[data-act=\\"google\\"]");\n'
-        ' if(gb){gb.disabled=true;gb.dataset.kzBusy="1";if(!gb.dataset.kzLabel)gb.dataset.kzLabel=gb.lastChild?.textContent||"Google দিয়ে চালিয়ে যান";if(gb.lastChild)gb.lastChild.textContent="Google-এ সংযুক্ত হচ্ছে…"}\n'
+        ' if(gb){gb.disabled=true;gb.dataset.kzBusy="1";if(!gb.dataset.kzLabel)gb.dataset.kzLabel=gb.lastChild?.textContent||"Google দিয়ে চালিয়ে যান";if(gb.lastChild)gb.lastChild.textContent="Gmail বাছাই খুলছে…"}\n'
+        ' const isApp=!!(native||window.KlynzoAndroidNative||location.protocol==="capacitor:");\n'
         ' try{\n'
-        '  const redirectTo=native?APP_SCHEME+"://auth":location.origin;\n'
-        '  const {data,error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo,skipBrowserRedirect:native}});\n'
-        '  if(error)throw error;if(native&&data?.url)await openExternal(data.url);\n'
+        '  if(isApp){\n'
+        '   const nr=await kzTryNativeGoogle();\n'
+        '   if(nr?.cancelled){_kzResetGoogleBtn();return;}\n'
+        '   if(nr?.ok&&nr.idToken){\n'
+        '    if(gb&&gb.lastChild)gb.lastChild.textContent="লগইন হচ্ছে…";\n'
+        '    const {error}=await sb.auth.signInWithIdToken({provider:"google",token:nr.idToken});\n'
+        '    if(!error){_kzResetGoogleBtn();toast("লগইন সফল হয়েছে ✓");return;}\n'
+        '   }\n'
+        '   if(gb&&gb.lastChild)gb.lastChild.textContent="Google-এ সংযুক্ত হচ্ছে…";\n'
+        '  }\n'
+        '  const redirectTo=isApp?(APP_SCHEME+"://auth"):(location.origin+"/");\n'
+        '  const {data,error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo,skipBrowserRedirect:isApp,queryParams:{prompt:"select_account"}}});\n'
+        '  if(error)throw error;\n'
+        '  if(isApp&&data?.url){\n'
+        '   const b=plug("Browser");\n'
+        '   if(b&&typeof b.open==="function"){await b.open({url:data.url,presentationStyle:"popover"});}\n'
+        '   else{await openExternal(data.url);}\n'
+        '  }\n'
         ' }catch(e){_kzResetGoogleBtn();const el=$("#aerr");if(el){el.style.color="";el.textContent=authMsg(e)}}\n'
         '}',
         'googleLogin()',
-        'let _kzGoogleBusy=false;',
+        'kzTryNativeGoogle',
     )
 
-    # 5. Deduplicate Android handleDeepLink code exchange
+    # 5. Deduplicate Android handleDeepLink code exchange + expose backup hook for MainActivity.onNewIntent
     must_replace(
-        'try{const u=new URL(url.replace(APP_SCHEME+"://","https://x/")),code=u.searchParams.get("code");if(code){const {error}=await sb.auth.exchangeCodeForSession(code);if(error)throw error;toast("লগইন সফল হয়েছে ✓")}}catch(e){toast("লগইন সম্পন্ন করা যায়নি")}',
-        'try{const u=new URL(url.replace(APP_SCHEME+"://","https://x/")),code=u.searchParams.get("code");if(code&&!_kzUsedCodes.has(code)){_kzUsedCodes.add(code);const {error}=await sb.auth.exchangeCodeForSession(code);if(error)throw error;toast("লগইন সফল হয়েছে ✓")}}catch(e){_kzResetGoogleBtn();toast("লগইন সম্পন্ন করা যায়নি")}',
+        'async function handleDeepLink(url){\n'
+        ' if(!url||!url.startsWith(APP_SCHEME+"://"))return;\n'
+        ' try{plug("Browser")?.close()}catch{}\n'
+        ' try{const u=new URL(url.replace(APP_SCHEME+"://","https://x/")),code=u.searchParams.get("code");if(code){const {error}=await sb.auth.exchangeCodeForSession(code);if(error)throw error;toast("লগইন সফল হয়েছে ✓")}}catch(e){toast("লগইন সম্পন্ন করা যায়নি")}\n'
+        '}',
+        'async function handleDeepLink(url){\n'
+        ' const s=String(url||"");\n'
+        ' if(!s||(!s.startsWith(APP_SCHEME+"://")&&!s.startsWith("klynzo://")))return;\n'
+        ' try{plug("Browser")?.close()}catch{}\n'
+        ' try{\n'
+        '  const u=new URL(s.replace(APP_SCHEME+"://","https://x/").replace("klynzo://","https://x/"));\n'
+        '  const errD=u.searchParams.get("error_description")||u.searchParams.get("error");\n'
+        '  if(errD){_kzResetGoogleBtn();toast("Google লগইন ব্যর্থ: "+errD);return;}\n'
+        '  const code=u.searchParams.get("code");\n'
+        '  if(code&&!_kzUsedCodes.has(code)){\n'
+        '   _kzUsedCodes.add(code);\n'
+        '   const {error}=await sb.auth.exchangeCodeForSession(code);\n'
+        '   if(error)throw error;\n'
+        '   _kzResetGoogleBtn();\n'
+        '   toast("লগইন সফল হয়েছে ✓");\n'
+        '  }\n'
+        ' }catch(e){_kzResetGoogleBtn();toast("লগইন সম্পন্ন করা যায়নি")}\n'
+        '}\n'
+        'window.__kzHandleB2bDeepLink=handleDeepLink;',
         'handleDeepLink()',
-        '_kzUsedCodes.has(code)',
+        'window.__kzHandleB2bDeepLink=handleDeepLink;',
     )
 
     # 6. Fix handleWebOAuthReturn()
