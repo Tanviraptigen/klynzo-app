@@ -135,10 +135,12 @@ jobs:
           npx cap sync android
 
       - name: Build APK and AAB
+        env:
+          GRADLE_OPTS: "-Xmx4096m -XX:MaxMetaspaceSize=1024m"
         run: |
           cd "$APP_DIR/android"
           chmod +x gradlew
-          ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon
+          ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon -Dorg.gradle.jvmargs="-Xmx4096m -XX:MaxMetaspaceSize=1024m"
 
       - name: Collect outputs
         run: |
