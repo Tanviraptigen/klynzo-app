@@ -1,15 +1,19 @@
-"""Idempotent UI/UX Pro Max & UI Animation upgrade injector for Klynzo web surfaces.
+"""Idempotent UI Motion System (v2) injector for Klynzo web, Android & Desktop surfaces.
 
 Applies across Portal (klynzo.pages.dev), B2B Market (b2b.klynzo.pages.dev),
-ERP OS (erp.klynzo.pages.dev), and Downloads:
-  - Decisive custom easing tokens (--kz-ease-enter/move/drawer/press)
-  - touch-action: manipulation & instant :active tactile feedback
-  - @media (hover: hover) and (pointer: fine) hover gating (no stuck touch hover)
-  - font-variant-numeric: tabular-nums on KPIs, prices, counts, POS totals
-  - Paired GPU-only modal/drawer/popover entrances (@keyframes kzSurfaceIn)
+ERP OS (erp.klynzo.pages.dev), Downloads, Android APKs, and Desktop apps:
+  - Decisive custom easing tokens (--kz-ease-enter/move/drawer/expo/shake)
+  - Instant 0ms :active tactile press (scale 0.97) with springy 170ms release
+  - Card & tile stagger choreography (first 8 items only, 30ms step <= 210ms)
+  - GPU-only modal, sheet, drawer, toast, active nav icon pop, & error shake
+  - @media (hover: hover) and (pointer: fine) hover lift & thumbnail zoom
+  - Portal one-shot below-the-fold scroll reveals (IntersectionObserver, unobserve)
+  - Lightweight WAAPI micro-interactions (wishlist heart pop, quick-add pulse,
+    cart badge bounce, wholesale tier summary swap, error shake trigger)
+  - font-variant-numeric: tabular-nums on KPIs, prices, sold counts, POS totals
   - Crisp :focus-visible keyboard outlines across interactive controls
   - Instant theme-switch transition suppression ([data-theme-switching])
-  - Complete prefers-reduced-motion: reduce compliance
+  - Strict prefers-reduced-motion: reduce compliance (CSS + JS WAAPI guard)
 """
 import pathlib
 import sys
@@ -22,7 +26,8 @@ STYLE_BLOCK = r"""<style id="klynzo-ui-motion-pro">
   --kz-ease-enter:cubic-bezier(0.22,1,0.36,1);
   --kz-ease-move:cubic-bezier(0.25,1,0.5,1);
   --kz-ease-drawer:cubic-bezier(0.32,0.72,0,1);
-  --kz-ease-press:cubic-bezier(0.25,0.46,0.45,0.94);
+  --kz-ease-expo:cubic-bezier(0.19,1,0.22,1);
+  --kz-ease-shake:cubic-bezier(0.36,0.07,0.19,0.97);
   --kz-focus-ring:#0f5c46;
 }
 html[data-theme="dark"],body.kz-dark{
@@ -37,9 +42,19 @@ html[data-theme-switching] *::after{
   transition:none!important;
 }
 
-/* Touch discipline: kill 300ms tap delay & give crisp tactile press feedback */
-button,a,[role="button"],.card,.cat,.pill,.tab,.kz-os-app,.kz-os-dock-btn,.kz-p-card,.kz-app-tile,.kz-e-btn,.kz-hw-acts button{
+/* Touch discipline: kill 300ms tap delay & give instant 0ms tactile press */
+button,a,[role="button"],.card,.cat,.pill,.tab,.kz-os-app,.kz-os-dock-btn,.kz-p-card,.kz-app-tile,.kz-e-btn,.kz-hw-acts button,.kz-tier,.wish,.qa{
   touch-action:manipulation;
+}
+button:not(:disabled),
+.pill,
+.cat,
+.tab,
+.kz-os-dock-btn,
+.kz-app-tile,
+.kz-e-btn,
+.kz-tier{
+  transition:transform 170ms var(--kz-ease-enter),background-color 160ms ease,color 160ms ease,border-color 160ms ease,opacity 160ms ease,box-shadow 180ms ease;
 }
 button:not(:disabled):active,
 .pill:active,
@@ -47,9 +62,11 @@ button:not(:disabled):active,
 .tab:active,
 .kz-os-dock-btn:active,
 .kz-app-tile:active,
-.kz-e-btn:active{
-  transform:scale(0.975);
-  transition:transform 90ms var(--kz-ease-press);
+.kz-e-btn:active,
+.kz-tier:active,
+.qa:active{
+  transform:scale(0.97);
+  transition-duration:0ms;
 }
 
 /* Tabular numerals for stable live KPIs, prices, sold counts, and POS totals */
@@ -74,56 +91,149 @@ textarea:focus-visible,
 /* Hover polish strictly gated to fine pointer devices (prevents sticky hover on touch) */
 @media (hover:hover) and (pointer:fine){
   .card,.kz-p-card,.kz-cat-card,.kz-app-tile,.kz-e-card,.kz-hw-card{
-    transition:transform 180ms var(--kz-ease-enter),box-shadow 180ms var(--kz-ease-enter),border-color 180ms ease;
+    transition:transform 140ms var(--kz-ease-enter),box-shadow 180ms var(--kz-ease-enter),border-color 160ms ease;
   }
-  .card:hover,.kz-p-card:hover,.kz-cat-card:hover{
+  .card:hover,.kz-p-card:hover,.kz-cat-card:hover,.kz-app-tile:hover{
     transform:translateY(-2px);
   }
+  .kz-os-dock-btn:hover{
+    transform:translateY(-3px) scale(1.04);
+  }
   .card img,.kz-p-card img{
-    transition:transform 260ms var(--kz-ease-enter);
+    transition:transform 260ms var(--kz-ease-expo);
   }
   .card:hover img,.kz-p-card:hover img{
     transform:scale(1.035);
   }
 }
 @media (hover:none){
-  .card:hover,.kz-p-card:hover,.kz-cat-card:hover,.cat:hover,.pill:hover,.kz-e-btn:hover,.kz-app-tile:hover{
+  .card:hover,.kz-p-card:hover,.kz-cat-card:hover,.cat:hover,.pill:hover,.kz-e-btn:hover,.kz-app-tile:hover,.kz-os-dock-btn:hover{
     transform:none;
   }
 }
 
-/* Paired GPU-only modal / drawer / popover entrances */
+/* Keyframes: GPU-only transform + opacity */
+@keyframes kzCardIn{
+  from{opacity:0;transform:translateY(10px) scale(0.985);}
+  to{opacity:1;transform:translateY(0) scale(1);}
+}
 @keyframes kzSurfaceIn{
   from{opacity:0;transform:scale(0.96) translateY(8px);}
   to{opacity:1;transform:scale(1) translateY(0);}
+}
+@keyframes kzSheetUp{
+  from{opacity:0;transform:translateY(18px);}
+  to{opacity:1;transform:translateY(0);}
 }
 @keyframes kzBackdropIn{
   from{opacity:0;}
   to{opacity:1;}
 }
+@keyframes kzNavPop{
+  0%{transform:scale(0.88);}
+  55%{transform:scale(1.06);}
+  100%{transform:scale(1);}
+}
+@keyframes kzToastIn{
+  from{opacity:0;translate:0 10px;}
+  to{opacity:1;translate:0 0;}
+}
+@keyframes kzErrorShake{
+  0%{transform:translateX(0);}
+  22%{transform:translateX(4px);}
+  50%{transform:translateX(-3px);}
+  78%{transform:translateX(2px);}
+  100%{transform:translateX(0);}
+}
+
+/* Card & tile stagger choreography: first 8 items only (30ms step <= 210ms total) */
+.grid .card:nth-child(-n+8),
+.hrow .card:nth-child(-n+8),
+.kz-app-tile:nth-child(-n+8),
+.kz-e-kpi:nth-child(-n+8),
+.kz-e-card:nth-child(-n+8){
+  animation:kzCardIn 240ms var(--kz-ease-enter) both;
+}
+.grid .card:nth-child(2),.hrow .card:nth-child(2),.kz-app-tile:nth-child(2),.kz-e-kpi:nth-child(2),.kz-e-card:nth-child(2){animation-delay:30ms;}
+.grid .card:nth-child(3),.hrow .card:nth-child(3),.kz-app-tile:nth-child(3),.kz-e-kpi:nth-child(3),.kz-e-card:nth-child(3){animation-delay:60ms;}
+.grid .card:nth-child(4),.hrow .card:nth-child(4),.kz-app-tile:nth-child(4),.kz-e-kpi:nth-child(4),.kz-e-card:nth-child(4){animation-delay:90ms;}
+.grid .card:nth-child(5),.hrow .card:nth-child(5),.kz-app-tile:nth-child(5),.kz-e-kpi:nth-child(5),.kz-e-card:nth-child(5){animation-delay:120ms;}
+.grid .card:nth-child(6),.hrow .card:nth-child(6),.kz-app-tile:nth-child(6),.kz-e-kpi:nth-child(6),.kz-e-card:nth-child(6){animation-delay:150ms;}
+.grid .card:nth-child(7),.hrow .card:nth-child(7),.kz-app-tile:nth-child(7),.kz-e-kpi:nth-child(7),.kz-e-card:nth-child(7){animation-delay:180ms;}
+.grid .card:nth-child(8),.hrow .card:nth-child(8),.kz-app-tile:nth-child(8),.kz-e-kpi:nth-child(8),.kz-e-card:nth-child(8){animation-delay:210ms;}
+.grid .card:nth-child(n+9),
+.hrow .card:nth-child(n+9),
+.kz-app-tile:nth-child(n+9),
+.kz-e-kpi:nth-child(n+9),
+.kz-e-card:nth-child(n+9){
+  animation:none;
+}
+
+/* Paired GPU-only modal, sheet, drawer, toast & active nav icon motion */
 .kz-bio-modal,
 .kz-adm-pincard,
 .kz-rfq-card,
+.kz-rfqm-card,
 .kz-modal-card,
 .kz-cmd-box{
   animation:kzSurfaceIn 220ms var(--kz-ease-enter) both;
 }
+#klynzo-ai-panel.open,
+#klynzo-business-ai-panel.open,
+.kz-drawer.open,
+.kz-sheet.open{
+  animation:kzSheetUp 260ms var(--kz-ease-drawer) both;
+}
 #kzBioOverlay.open,
 .kz-adm-pinoverlay,
-.kz-rfq-ov.open{
+.kz-rfq-ov.open,
+.kz-rfqm.open{
   animation:kzBackdropIn 180ms ease-out both;
 }
+.toast,.kz-toast.show,.kz-hw-toast.show{
+  animation:kzToastIn 220ms var(--kz-ease-enter) both;
+}
+.nav button.on svg,
+.dlinks button.on svg,
+.side button.on .kz-cat-ic{
+  animation:kzNavPop 220ms var(--kz-ease-enter) both;
+}
+.kz-shake{
+  animation:kzErrorShake 220ms var(--kz-ease-shake) both!important;
+}
 
-/* Full reduced-motion compliance: drop spatial travel, pause decorative loops */
+/* Portal below-the-fold one-shot scroll reveals (marketing surface only) */
+.kz-reveal{
+  opacity:0;
+  transform:translateY(18px);
+  transition:opacity 420ms var(--kz-ease-expo),transform 420ms var(--kz-ease-expo);
+}
+.kz-reveal.kz-revealed{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* Strict reduced-motion compliance: drop spatial travel, pause decorative loops */
 @media (prefers-reduced-motion:reduce){
-  .kz-bio-modal,.kz-adm-pincard,.kz-rfq-card,.kz-modal-card,.kz-cmd-box,
-  #kzBioOverlay.open,.kz-adm-pinoverlay,.kz-rfq-ov.open{
+  .grid .card:nth-child(-n+8),.hrow .card:nth-child(-n+8),.kz-app-tile:nth-child(-n+8),
+  .kz-e-kpi:nth-child(-n+8),.kz-e-card:nth-child(-n+8),
+  .kz-bio-modal,.kz-adm-pincard,.kz-rfq-card,.kz-rfqm-card,.kz-modal-card,.kz-cmd-box,
+  #klynzo-ai-panel.open,#klynzo-business-ai-panel.open,.kz-drawer.open,.kz-sheet.open,
+  #kzBioOverlay.open,.kz-adm-pinoverlay,.kz-rfq-ov.open,.kz-rfqm.open,
+  .toast,.kz-toast.show,.kz-hw-toast.show,
+  .nav button.on svg,.dlinks button.on svg,.side button.on .kz-cat-ic,.kz-shake{
     animation-duration:0.01ms!important;
+    animation-delay:0ms!important;
     animation-iteration-count:1!important;
   }
-  .card,.kz-p-card,.kz-cat-card,.kz-app-tile,.card img,.kz-p-card img,
-  button:not(:disabled):active,.pill:active,.cat:active,.tab:active,
-  .kz-os-dock-btn:active,.kz-app-tile:active,.kz-e-btn:active{
+  .kz-reveal{
+    opacity:1!important;
+    transform:none!important;
+    transition:none!important;
+  }
+  .card,.kz-p-card,.kz-cat-card,.kz-app-tile,.kz-os-dock-btn,.card img,.kz-p-card img,
+  button:not(:disabled),button:not(:disabled):active,.pill:active,.cat:active,.tab:active,
+  .kz-os-dock-btn:active,.kz-app-tile:active,.kz-e-btn:active,.kz-tier:active,.qa:active{
     transform:none!important;
     transition:opacity 120ms ease,color 120ms ease,background-color 120ms ease,border-color 120ms ease!important;
   }
@@ -137,12 +247,25 @@ JS_BLOCK = r"""<script id="klynzo-ui-motion-pro-js">
 (function(){
   if (window.__kzMotionProInit) return;
   window.__kzMotionProInit = true;
+  window.__kzMotionVersion = 2;
   var root = document.documentElement;
+
+  var isReduced = function(){
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+    catch (e) { return false; }
+  };
+
+  var play = function(el, frames, opts){
+    if (!el || isReduced() || typeof el.animate !== 'function') return;
+    try { el.animate(frames, opts); } catch (e) {}
+  };
+
+  // 1. Instant theme-switch transition guard
   var timer = null;
   var suppress = function(){
     if (root.hasAttribute('data-theme-switching')) return;
     root.setAttribute('data-theme-switching', '');
-    try { void document.body && document.body.offsetHeight; } catch (e) {}
+    try { void (document.body && document.body.offsetHeight); } catch (e) {}
     if (timer) cancelAnimationFrame(timer);
     timer = requestAnimationFrame(function(){
       timer = requestAnimationFrame(function(){
@@ -151,13 +274,48 @@ JS_BLOCK = r"""<script id="klynzo-ui-motion-pro-js">
     });
   };
   document.addEventListener('click', function(e){
-    if (e.target && e.target.closest && e.target.closest('#kz-theme-btn,#kzOsThemeBtn,[data-theme-toggle],.kz-theme-btn')) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#kz-theme-btn,#kzOsThemeBtn,[data-theme-toggle],.kz-theme-btn')) {
       suppress();
     }
+    // 2. Wishlist heart spring pop
+    var wish = t.closest('.wish,[data-act="wish"]');
+    if (wish) {
+      var ico = wish.querySelector('svg') || wish;
+      play(ico, [
+        { transform: 'scale(0.75)' },
+        { transform: 'scale(1.32)', offset: 0.42 },
+        { transform: 'scale(0.95)', offset: 0.72 },
+        { transform: 'scale(1)' }
+      ], { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    }
+    // 3. Quick-add / Add-to-cart tactile pulse
+    var addBtn = t.closest('.qa,[data-act="add"],#kzBulkAddBtn');
+    if (addBtn) {
+      play(addBtn, [
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.16)', offset: 0.45 },
+        { transform: 'scale(1)' }
+      ], { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    }
+    // 4. Wholesale tier summary cross-swap
+    if (t.closest('[data-kz-tier]')) {
+      requestAnimationFrame(function(){
+        var sum = document.getElementById('kzBulkSum');
+        if (sum) {
+          play(sum, [
+            { opacity: 0.35, transform: 'translateY(5px)' },
+            { opacity: 1, transform: 'translateY(0)' }
+          ], { duration: 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+        }
+      });
+    }
   }, true);
+
   var lastTheme = root.getAttribute('data-theme') || '';
   var lastDark = root.classList.contains('dark') || (document.body && document.body.classList.contains('kz-dark'));
-  var obs = new MutationObserver(function(){
+  var themeObs = new MutationObserver(function(){
     var nextTheme = root.getAttribute('data-theme') || '';
     var nextDark = root.classList.contains('dark') || (document.body && document.body.classList.contains('kz-dark'));
     if (nextTheme !== lastTheme || nextDark !== lastDark) {
@@ -165,8 +323,102 @@ JS_BLOCK = r"""<script id="klynzo-ui-motion-pro-js">
       suppress();
     }
   });
-  obs.observe(root, { attributes: true, attributeFilter: ['data-theme', 'class'] });
-  if (document.body) obs.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+  themeObs.observe(root, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+  if (document.body) themeObs.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+
+  // 5. Cart badge bounce on count changes
+  var lastBadgeMap = new WeakMap();
+  var bounceBadges = function(){
+    document.querySelectorAll('.badge').forEach(function(b){
+      var val = (b.textContent || '').trim();
+      var prev = lastBadgeMap.get(b);
+      if (val && prev !== val) {
+        lastBadgeMap.set(b, val);
+        play(b, [
+          { transform: 'scale(0.65)' },
+          { transform: 'scale(1.26)', offset: 0.5 },
+          { transform: 'scale(1)' }
+        ], { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      }
+    });
+  };
+
+  // 6. Error shake helper for invalid PIN / auth notes
+  var lastErrText = '';
+  var shakeEl = function(el){
+    if (!el || isReduced()) return;
+    el.classList.remove('kz-shake');
+    void el.offsetWidth;
+    el.classList.add('kz-shake');
+    el.addEventListener('animationend', function(){ el.classList.remove('kz-shake'); }, { once: true });
+  };
+  var checkErrors = function(){
+    var bioStatus = document.getElementById('kzBioStatus');
+    if (bioStatus) {
+      var bt = (bioStatus.textContent || '').trim();
+      var bc = (bioStatus.style && bioStatus.style.color) || '';
+      if (bt && bt !== lastErrText && (/f87171|248,\s*113,\s*113|red/i.test(bc) || /incorrect|blocked|too many|failed/i.test(bt))) {
+        lastErrText = bt;
+        shakeEl(document.querySelector('.kz-bio-modal'));
+      } else if (!bt) {
+        lastErrText = '';
+      }
+    }
+    var loginErr = document.querySelector('#loginView .note.error');
+    if (loginErr && (loginErr.textContent || '').trim()) {
+      if (!loginErr.dataset.kzShook) {
+        loginErr.dataset.kzShook = '1';
+        shakeEl(loginErr);
+      }
+    }
+    var admPin = document.querySelector('.kz-adm-pincard');
+    if (admPin && admPin.querySelector('[style*="fee2e2"]')) {
+      if (!admPin.dataset.kzShook) {
+        admPin.dataset.kzShook = '1';
+        shakeEl(admPin);
+      }
+    }
+  };
+
+  var uiObs = new MutationObserver(function(){
+    bounceBadges();
+    checkErrors();
+  });
+  var startUiObs = function(){
+    if (!document.body) return;
+    uiObs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  };
+  if (document.body) startUiObs();
+  else document.addEventListener('DOMContentLoaded', startUiObs);
+
+  // 7. Portal one-shot below-the-fold scroll reveals (#kzViewRoot only)
+  var initPortalReveals = function(){
+    var vr = document.getElementById('kzViewRoot');
+    if (!vr) return;
+    var vh = window.innerHeight || 900;
+    var cands = vr.querySelectorAll('section, .kz-sec, .kz-bento, .kz-grid-wrap');
+    if (!cands.length) return;
+    if (isReduced() || typeof IntersectionObserver !== 'function') return;
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(ent){
+        if (ent.isIntersecting) {
+          ent.target.classList.add('kz-revealed');
+          io.unobserve(ent.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    cands.forEach(function(el){
+      if (el.classList.contains('kz-reveal') || el.classList.contains('kz-revealed')) return;
+      var rect = el.getBoundingClientRect();
+      // Never hide above-the-fold hero content
+      if (rect.top > vh * 0.92) {
+        el.classList.add('kz-reveal');
+        io.observe(el);
+      }
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPortalReveals);
+  else initPortalReveals();
 })();
 </script>"""
 
