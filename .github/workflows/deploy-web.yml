@@ -3599,6 +3599,7 @@ jobs:
             exit 1
           fi
           python3 scripts/storefront_b2b_bridge.py "$INDEX"
+          python3 scripts/b2b_public_apis_hub.py "$INDEX"
       - name: Storefront editorial luxury UI
         shell: bash
         run: |

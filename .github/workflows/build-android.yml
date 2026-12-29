@@ -66,6 +66,7 @@ jobs:
           cp -R web/. "$APP_DIR/www/"
           grep -q 'id="klynzo-ai-widget"' "$APP_DIR/www/index.html"
           grep -q 'id="klynzo-sf-b2b-bridge"' "$APP_DIR/www/index.html"
+          grep -q 'id="klynzo-b2b-public-apis-hub"' "$APP_DIR/www/index.html"
           grep -q 'id="klynzo-svg-icons"' "$APP_DIR/www/index.html"
           grep -q 'id="klynzo-ui-motion-pro"' "$APP_DIR/www/index.html"
           grep -q 'klynzo-b2b-auth-v1' "$APP_DIR/www/app.js"
