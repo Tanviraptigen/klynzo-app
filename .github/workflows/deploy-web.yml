@@ -2889,6 +2889,7 @@ jobs:
           SELLER="$(find web -type f -name seller.html -print -quit)"
           WEB_DIR="$(dirname "$SELLER")"
           python3 scripts/erp_auth_google.py "$SELLER"
+          python3 scripts/erp_workspaces.py "$SELLER"
           cp "$SELLER" "$WEB_DIR/erp.html"
       - name: Add Unified USB & Bluetooth Devices Hub (POS Printer, Barcode, Fingerprint)
         shell: bash
@@ -5059,6 +5060,7 @@ jobs:
           grep -q 'id="klynzo-pos-scanner"' web-erp/index.html
           grep -q 'id="klynzo-erp-admin-control"' web-erp/index.html
           grep -q 'id="klynzo-erp-google-auth"' web-erp/index.html
+          grep -q 'id="klynzo-erp-workspaces"' web-erp/index.html
           grep -q 'id="klynzo-erp-devices-hub"' web-erp/index.html
           grep -q 'id="klynzo-erp-profile"' web-erp/index.html
           grep -q 'id="klynzo-erp-sales-v2"' web-erp/index.html

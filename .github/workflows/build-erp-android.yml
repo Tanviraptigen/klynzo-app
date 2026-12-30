@@ -91,6 +91,7 @@ jobs:
           grep -q 'id="klynzo-pos-scanner"' "$APP_DIR/www/index.html"
           grep -q 'id="klynzo-erp-admin-control"' "$APP_DIR/www/index.html"
           grep -q 'id="klynzo-erp-google-auth"' "$APP_DIR/www/index.html"
+          grep -q 'id="klynzo-erp-workspaces"' "$APP_DIR/www/index.html"
           grep -q 'id="klynzo-erp-devices-hub"' "$APP_DIR/www/index.html"
           grep -q 'id="klynzo-erp-profile"' "$APP_DIR/www/index.html"
           grep -q 'id="klynzo-erp-sales-v2"' "$APP_DIR/www/index.html"

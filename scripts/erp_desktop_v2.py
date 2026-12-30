@@ -351,15 +351,23 @@ body.kz-os-dark .kz-ap-user{background:rgba(15,23,42,.45)}
   accPop.id = 'kzAccPop';
   accPop.innerHTML =
     '<div class="kz-ap-hd">Account</div>' +
-    '<div class="kz-ap-user"><div class="kz-ap-av" id="kzApAv">K</div><div style="min-width:0"><b style="font-size:13.5px;display:block" id="kzApName">Klynzo Admin</b><small style="font-size:11.5px;opacity:.7;display:block;overflow:hidden;text-overflow:ellipsis" id="kzApMail">admin@klynzo.com</small></div></div>' +
+    '<div class="kz-ap-user"><div class="kz-ap-av" id="kzApAv">K</div><div style="min-width:0"><b style="font-size:13.5px;display:block" id="kzApName">Klynzo Account</b><small style="font-size:11.5px;opacity:.7;display:block;overflow:hidden;text-overflow:ellipsis" id="kzApMail">Signed in</small></div></div>' +
     '<div class="kz-ap-links">' +
-      '<button type="button" id="kzApStore">Switch Store / Workplace</button>' +
+      '<button type="button" id="kzApStore">Switch / Create Workspace</button>' +
       '<button type="button" id="kzApSettings">Profile &amp; Settings</button>' +
       '<button type="button" id="kzApLogout">⏻ Sign out</button>' +
     '</div>';
   document.body.appendChild(accPop);
 
-  $('kzApStore').addEventListener('click', () => { accPop.classList.remove('open'); closeTouchpad(); $('kzOsGrid')?.querySelector('[data-openapp="store"]')?.click(); });
+  $('kzApStore').addEventListener('click', () => {
+    accPop.classList.remove('open');
+    closeTouchpad();
+    if (window.KlynzoWorkspaces && typeof window.KlynzoWorkspaces.open === 'function') {
+      window.KlynzoWorkspaces.open();
+    } else {
+      $('kzOsGrid')?.querySelector('[data-openapp="store"]')?.click();
+    }
+  });
   $('kzApSettings').addEventListener('click', () => { accPop.classList.remove('open'); closeTouchpad(); $('kzOsGrid')?.querySelector('[data-openapp="settings"]')?.click(); });
   $('kzApLogout').addEventListener('click', () => { accPop.classList.remove('open'); $('kzOsLogout')?.click(); });
 
@@ -380,9 +388,12 @@ body.kz-os-dark .kz-ap-user{background:rgba(15,23,42,.45)}
     if (pd) { applyPref({ ...getPref(), density: pd.dataset.pfdens }); return; }
     if (e.target.closest('#kzOsAvatar')) {
       drawer.classList.remove('open');
-      const who = document.getElementById('sellerEmail')?.textContent?.trim() || 'admin@klynzo.com';
-      const nm = who.split('@')[0];
-      $('kzApMail').textContent = who;
+      const idTxt = (document.getElementById('identity')?.textContent || '').trim();
+      const idEmail = idTxt.includes('@') ? idTxt.split('·')[0].trim() : '';
+      const who = window.__kzErpUser?.email || idEmail || document.getElementById('sellerEmail')?.textContent?.trim() || 'Klynzo Seller';
+      const roleLbl = (window.__kzErpRole === 'admin' || document.documentElement.dataset.kzRole === 'admin') ? 'Admin' : 'Seller';
+      const nm = window.__kzErpUser?.user_metadata?.full_name || window.__kzErpUser?.user_metadata?.name || who.split('@')[0];
+      $('kzApMail').textContent = who + ' · ' + roleLbl;
       $('kzApName').textContent = nm;
       $('kzApAv').textContent = (nm[0] || 'K').toUpperCase();
       $('kzOsAvatar').textContent = (nm[0] || 'K').toUpperCase();

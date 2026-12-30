@@ -342,6 +342,16 @@ body.kz-os-dark .kz-e-tbl tbody tr:hover{background:rgba(59,130,246,.12)!importa
       ['audit',    'Audit & Security',     lockIconSvg],
     ],
     render(sub, main) {
+      const isAdminUser = (window.__kzErpRole === 'admin' || document.documentElement.dataset.kzRole === 'admin');
+      if (!isAdminUser) {
+        main.innerHTML =
+          '<div class="kz-adm-pinoverlay"><div class="kz-adm-pincard" style="text-align:center">' +
+            '<div style="width:46px;height:46px;margin:0 auto;border-radius:14px;background:rgba(239,68,68,.12);color:#dc2626;display:grid;place-items:center">' + lockIconSvg + '</div>' +
+            '<h2 style="margin:0;font-size:19px">Admin Access Only</h2>' +
+            '<p style="margin:0;font-size:13px;color:#64748b">You are signed in as a Seller account. Admin Control Center is restricted to Klynzo Platform Admins.</p>' +
+          '</div></div>';
+        return;
+      }
       const cfg = loadAdm();
       if (cfg.pinGateOn && !pinUnlocked) {
         main.innerHTML =
