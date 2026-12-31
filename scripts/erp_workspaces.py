@@ -515,12 +515,22 @@ BODY_BLOCK = r"""
     { id: 'notes',      name: 'Quick Notes',         cat: 'Productivity', price: 0,    core: false, desc: 'Workspace memos & pinned reminders' },
   ];
 
+  const readLocalMods = () => {
+    try {
+      const x = JSON.parse(localStorage.getItem('klynzo-erp-installed-apps-v2') || 'null');
+      return Array.isArray(x) ? x : null;
+    } catch (e) { return null; }
+  };
+
   const getActiveInstalledSet = () => {
-    if (wsState.role === 'admin') return new Set(MARKET_CATALOG.map((m) => m.id).concat(['admin']));
-    const arr = Array.isArray(wsState.active?.installed_modules) && wsState.active.installed_modules.length
+    const isAdmin = (wsState.role === 'admin' || document.documentElement.dataset.kzRole === 'admin');
+    if (isAdmin) return new Set(MARKET_CATALOG.map((m) => m.id).concat(['admin']));
+    const wsMods = Array.isArray(wsState.active?.installed_modules) && wsState.active.installed_modules.length
       ? wsState.active.installed_modules
-      : CORE_MODS;
-    return new Set([...CORE_MODS, ...arr]);
+      : null;
+    const localMods = readLocalMods();
+    const base = wsMods || localMods || CORE_MODS;
+    return new Set([...CORE_MODS, ...base]);
   };
 
   const applyWorkspaceModules = () => {
@@ -542,11 +552,16 @@ BODY_BLOCK = r"""
   };
 
   const saveWorkspaceModules = async (nextMods) => {
-    const clean = Array.from(new Set([...CORE_MODS, ...nextMods]));
-    if (wsState.active) wsState.active.installed_modules = clean;
+    const clean = Array.from(new Set([...CORE_MODS, ...(Array.isArray(nextMods) ? nextMods : [])]));
+    if (!wsState.active) {
+      wsState.active = { id: null, name: 'My Workspace', installed_modules: clean };
+    } else {
+      wsState.active.installed_modules = clean;
+    }
     try { localStorage.setItem('klynzo-erp-installed-apps-v2', JSON.stringify(clean)); } catch (e) {}
     applyWorkspaceModules();
     window.dispatchEvent(new Event('klynzo-apps-updated'));
+    setTimeout(applyWorkspaceModules, 60);
     if (wsState.user && wsState.active?.id) {
       try {
         await sb.from('erp_workspaces')
@@ -555,7 +570,19 @@ BODY_BLOCK = r"""
           .eq('owner_id', wsState.user.id);
       } catch (e) {}
     }
+    return clean;
   };
+
+  // Keep Profile -> Installed Modules (+ Install) in sync with workspace installed_modules
+  document.addEventListener('click', (e) => {
+    const pfBtn = e.target.closest('[data-pfinst]');
+    if (!pfBtn) return;
+    const modId = String(pfBtn.dataset.pfinst || '').trim();
+    if (!modId) return;
+    const s = getActiveInstalledSet();
+    s.add(modId);
+    saveWorkspaceModules([...s]);
+  }, true);
 
   // Full-screen mandatory Workspace Creation Onboarding for brand-new accounts (0 workspaces)
   const showOnboardingOverlay = () => {
@@ -574,7 +601,7 @@ BODY_BLOCK = r"""
         </div>
         <div class="kz-ws-body">
           <div class="kz-ws-acct">
-            <div><strong>Welcome, ${esc(email)}</strong><div style="font-size:11.5px;color:#64748b">Create your private workspace to start. You can buy modules from App Market &amp; add products live to B2B!</div></div>
+            <div><strong>Welcome, ${esc(email)}</strong><div style="font-size:11.5px;color:#64748b">Create your private workspace to start. You can buy modules from App Market &amp; add your own business products (and optionally publish to B2B)!</div></div>
           </div>
           <form class="kz-ws-form" id="kzWsOnboardForm">
             <label style="font-size:12px;font-weight:750">Workspace / Business Name</label>
@@ -606,7 +633,7 @@ BODY_BLOCK = r"""
               </div>
             </div>
             <button type="submit" class="kz-ws-btn" id="kzWsOnboardBtn">${SVG.plus}<span>Create Workspace &amp; Enter ERP</span></button>
-            <div id="kzWsOnboardMsg" class="kz-ws-note">Starts with Core Modules (Dashboard, Products &amp; B2B Sync, App Market, Profile, Settings). Buy more modules anytime from App Market!</div>
+            <div id="kzWsOnboardMsg" class="kz-ws-note">Starts clean with Core Modules (Dashboard, Products, App Market, Profile, Settings) &amp; 0 products. Install more modules anytime from App Market!</div>
           </form>
         </div>
       </div>`;
@@ -656,7 +683,7 @@ BODY_BLOCK = r"""
     if (!E || typeof E.register !== 'function' || window.__kzWsModsRegistered) return;
     window.__kzWsModsRegistered = true;
 
-    // 1. Upgraded App Market (Buy & Install Modules per Workspace)
+    // 1. Upgraded App Market (Buy & Install Modules per Workspace — instant + cloud saved)
     let mkCat = 'All', mkQ = '', mkMsg = '';
     E.register('market', {
       title: 'App Market',
@@ -666,7 +693,7 @@ BODY_BLOCK = r"""
       ],
       render(sub, main) {
         const inst = getActiveInstalledSet();
-        const isAdmin = wsState.role === 'admin';
+        const isAdmin = (wsState.role === 'admin' || document.documentElement.dataset.kzRole === 'admin');
         const list = MARKET_CATALOG.filter((m) => {
           const okSub = sub === 'installed' ? inst.has(m.id) : (mkCat === 'All' || m.cat === mkCat);
           const okQ = !mkQ || m.name.toLowerCase().includes(mkQ.toLowerCase()) || m.desc.toLowerCase().includes(mkQ.toLowerCase());
@@ -710,9 +737,12 @@ BODY_BLOCK = r"""
             mkMsg = (mod?.name || id) + ' removed from ' + (wsState.active?.name || 'workspace') + '.';
           } else {
             s.add(id);
-            mkMsg = (mod?.name || id) + ' purchased & activated in ' + (wsState.active?.name || 'workspace') + '!';
+            mkMsg = (mod?.name || id) + ' installed & unlocked in ' + (wsState.active?.name || 'workspace') + '! Click Open or check Touchpad.';
           }
-          saveWorkspaceModules([...s]);
+          saveWorkspaceModules([...s]).then(() => {
+            applyWorkspaceModules();
+            E.rerender();
+          });
           E.rerender();
           return true;
         }
@@ -727,67 +757,96 @@ BODY_BLOCK = r"""
       },
     });
 
-    // 2. Upgraded Products & Live B2B Publishing Studio (Admin Catalog + Seller Add-Product -> B2B Live)
-    let prFilter = 'all', prQ = '', prCache = [], prLoaded = false, prMsg = '', prBusy = false;
+    // 2. Isolated Workspace Products Studio
+    //    - Seller sees ONLY their own workspace's products (0 Admin products, clean empty slate!)
+    //    - Seller can optionally publish any product live to Klynzo B2B Market (active = true) or keep ERP-only (active = false)
+    //    - Admin sees all global catalog products
+    let prFilter = 'all', prQ = '', prCache = [], prLoaded = false, prLoading = false, prLoadedKey = '', prMsg = '', prBusy = false;
+    window.__kzWsProducts = [];
+
     const loadLiveProducts = async (force = false) => {
-      if (prLoaded && !force) return prCache;
+      const uid = wsState.user?.id || '';
+      const wsId = wsState.active?.id || '';
+      const isAdmin = (wsState.role === 'admin' || document.documentElement.dataset.kzRole === 'admin');
+      const key = (isAdmin ? 'admin' : uid + ':' + wsId);
+      if (prLoading && !force) return prCache;
+      if (prLoaded && prLoadedKey === key && !force) return prCache;
+      prLoading = true;
       try {
-        const { data, error } = await sb
+        if (!isAdmin && !uid) {
+          prCache = [];
+          window.__kzWsProducts = [];
+          return prCache;
+        }
+        let q = sb
           .from('products')
           .select('id,name,category,price,original_price,stock,moq,image_url,description,seller_id,workspace_id,supplier_name,active,created_at')
           .order('created_at', { ascending: false })
-          .limit(120);
+          .limit(150);
+        if (!isAdmin) {
+          q = q.eq('seller_id', uid);
+        }
+        const { data, error } = await q;
         if (!error && Array.isArray(data)) {
-          prCache = data;
+          prCache = isAdmin
+            ? data
+            : data.filter((p) => !wsId || !p.workspace_id || p.workspace_id === wsId);
+          window.__kzWsProducts = prCache;
         }
       } catch (e) {
       } finally {
+        prLoading = false;
         prLoaded = true;
+        prLoadedKey = key;
       }
       return prCache;
     };
 
     E.register('products', {
-      title: 'Products & B2B Market',
+      title: 'My Products',
       items: [
-        ['catalog', 'All Products & Admin Catalog', SVG.layers],
-        ['add_b2b', '+ Add Product to B2B',         SVG.plus],
+        ['catalog', 'Workspace Products', SVG.layers],
+        ['add_b2b', '+ Add Product',      SVG.plus],
       ],
       render(sub, main) {
         const uid = wsState.user?.id || '';
-        const isAdmin = wsState.role === 'admin';
-        if (!prLoaded) {
-          main.innerHTML = '<div class="kz-e-card" style="padding:18px;font-size:13px">Loading live Admin &amp; Seller products from Supabase…</div>';
-          loadLiveProducts(true).then(() => E.rerender());
-          return;
+        const wsId = wsState.active?.id || '';
+        const isAdmin = (wsState.role === 'admin' || document.documentElement.dataset.kzRole === 'admin');
+        const expectedKey = isAdmin ? 'admin' : (uid + ':' + wsId);
+        if ((!prLoaded || prLoadedKey !== expectedKey) && !prLoading) {
+          loadLiveProducts(false).then(() => E.rerender());
         }
         if (sub === 'add_b2b') {
-          const wsName = wsState.active?.name || 'Klynzo Seller';
+          const wsName = wsState.active?.name || 'My Business';
           main.innerHTML =
-            '<div class="kz-e-hd"><div class="kz-e-title"><h2>+ Add Product Live to Klynzo B2B Market</h2>' +
-              '<span>Published under supplier: <b>' + esc(wsName) + '</b> · Immediately visible on <code>b2b.klynzo.pages.dev</code></span></div>' +
-              '<button type="button" class="kz-e-btn" data-prsub="catalog">← Back to Catalog</button></div>' +
+            '<div class="kz-e-hd"><div class="kz-e-title"><h2>+ Add Product to ' + esc(wsName) + '</h2>' +
+              '<span>Manage in your ERP inventory &amp; POS — and optionally publish live to <code>b2b.klynzo.pages.dev</code></span></div>' +
+              '<button type="button" class="kz-e-btn" data-prsub="catalog">← Back to Products</button></div>' +
             (prMsg ? '<div class="kz-e-card" style="padding:10px 14px;border-color:#10b981;color:#047857;font-size:12.5px;font-weight:750;margin-bottom:10px">' + prMsg + '</div>' : '') +
             '<form id="kzAddB2bProdForm" class="kz-e-card" style="display:grid;gap:12px;max-width:720px">' +
               '<div class="kz-ws-form-row">' +
-                '<div><label style="font-size:11.5px;font-weight:750;display:block;margin-bottom:4px">Product Name *</label><input class="kz-ws-in" name="name" required placeholder="e.g. Wireless Thermal POS Printer 80mm"></div>' +
+                '<div><label style="font-size:11.5px;font-weight:750;display:block;margin-bottom:4px">Product Name *</label><input class="kz-ws-in" name="name" required placeholder="e.g. Cotton Polo T-Shirt (Wholesale Pack)"></div>' +
                 '<div><label style="font-size:11.5px;font-weight:750;display:block;margin-bottom:4px">Category *</label>' +
                   '<select class="kz-ws-sel" name="category">' +
                     ['Electronics','Fashion','Women Fashion','Drones','Beauty','Home & Living','Bags & Travel','Accessories','Groceries','Industrial','General'].map((c) => '<option value="' + c + '">' + c + '</option>').join('') +
                   '</select></div>' +
               '</div>' +
               '<div class="kz-ws-form-row">' +
-                '<div><label style="font-size:11.5px;font-weight:750;display:block;margin-bottom:4px">Wholesale Price (BDT ৳) *</label><input class="kz-ws-in" name="price" type="number" min="1" step="1" required placeholder="1250"></div>' +
-                '<div><label style="font-size:11.5px;font-weight:750;display:block;margin-bottom:4px">Original / MRP Price (BDT ৳)</label><input class="kz-ws-in" name="original_price" type="number" min="0" step="1" placeholder="1650"></div>' +
+                '<div><label style="font-size:11.5px;font-weight:750;display:block;margin-bottom:4px">Price (BDT ৳) *</label><input class="kz-ws-in" name="price" type="number" min="1" step="1" required placeholder="850"></div>' +
+                '<div><label style="font-size:11.5px;font-weight:750;display:block;margin-bottom:4px">Original / MRP Price (BDT ৳)</label><input class="kz-ws-in" name="original_price" type="number" min="0" step="1" placeholder="1100"></div>' +
               '</div>' +
               '<div class="kz-ws-form-row">' +
                 '<div><label style="font-size:11.5px;font-weight:750;display:block;margin-bottom:4px">MOQ (Min Order Qty)</label><input class="kz-ws-in" name="moq" type="number" min="1" value="5"></div>' +
-                '<div><label style="font-size:11.5px;font-weight:750;display:block;margin-bottom:4px">Available Stock *</label><input class="kz-ws-in" name="stock" type="number" min="1" value="50" required></div>' +
+                '<div><label style="font-size:11.5px;font-weight:750;display:block;margin-bottom:4px">Stock Quantity *</label><input class="kz-ws-in" name="stock" type="number" min="0" value="50" required></div>' +
               '</div>' +
-              '<div><label style="font-size:11.5px;font-weight:750;display:block;margin-bottom:4px">Product Image URL (HTTPS)</label><input class="kz-ws-in" name="image_url" type="url" placeholder="https://images.unsplash.com/..."></div>' +
-              '<div><label style="font-size:11.5px;font-weight:750;display:block;margin-bottom:4px">Product Description</label><textarea class="kz-ws-in" name="description" style="height:74px;padding:8px 10px;resize:vertical" placeholder="Wholesale specs, packaging, warranty & delivery details…"></textarea></div>' +
+              '<div><label style="font-size:11.5px;font-weight:750;display:block;margin-bottom:4px">Product Image URL (HTTPS, optional)</label><input class="kz-ws-in" name="image_url" type="url" placeholder="https://images.unsplash.com/..."></div>' +
+              '<div><label style="font-size:11.5px;font-weight:750;display:block;margin-bottom:4px">Description</label><textarea class="kz-ws-in" name="description" style="height:72px;padding:8px 10px;resize:vertical" placeholder="Specs, packaging, warranty &amp; wholesale details…"></textarea></div>' +
+              '<label style="display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:11px;border:1px solid rgba(16,185,129,.35);background:rgba(16,185,129,.07);cursor:pointer;font-size:12.5px;font-weight:750">' +
+                '<input type="checkbox" name="publish_b2b" checked style="width:17px;height:17px;accent-color:#10b981">' +
+                '<span>Also publish this product LIVE on Klynzo B2B Market (b2b.klynzo.pages.dev)</span>' +
+              '</label>' +
               '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
-                '<button type="submit" class="kz-ws-btn" id="kzAddB2bSubmit" ' + (prBusy ? 'disabled' : '') + '>' + SVG.plus + '<span>' + (prBusy ? 'Publishing to B2B…' : 'Publish Product Live to B2B Market') + '</span></button>' +
+                '<button type="submit" class="kz-ws-btn" id="kzAddB2bSubmit" ' + (prBusy ? 'disabled' : '') + '>' + SVG.plus + '<span>' + (prBusy ? 'Saving Product…' : 'Save Product') + '</span></button>' +
                 '<a href="https://b2b.klynzo.pages.dev/#/sourcing" target="_blank" rel="noopener" style="font-size:12.5px;font-weight:750;color:#ea580c;text-decoration:none">Open Live B2B Market ↗</a>' +
               '</div>' +
             '</form>';
@@ -798,19 +857,20 @@ BODY_BLOCK = r"""
             const fd = new FormData(ev.target);
             const price = Math.max(1, Number(fd.get('price') || 0));
             const orig = Math.max(price, Number(fd.get('original_price') || 0));
+            const pubB2b = fd.get('publish_b2b') === 'on';
             const row = {
               name: String(fd.get('name') || '').trim(),
               category: String(fd.get('category') || 'General'),
               price,
               original_price: orig,
               moq: Math.max(1, parseInt(fd.get('moq') || '5', 10) || 5),
-              stock: Math.max(1, parseInt(fd.get('stock') || '50', 10) || 50),
+              stock: Math.max(0, parseInt(fd.get('stock') || '50', 10) || 0),
               image_url: String(fd.get('image_url') || '').trim() || null,
               description: String(fd.get('description') || '').trim() || null,
               seller_id: wsState.user.id,
               workspace_id: wsState.active?.id || null,
               supplier_name: wsState.active?.name || 'Klynzo Verified Seller',
-              active: true,
+              active: pubB2b,
               verified_supplier: true,
               rating: 4.8,
               lead_time: '24–48h Dispatch',
@@ -819,11 +879,14 @@ BODY_BLOCK = r"""
               const { data, error } = await sb.from('products').insert(row).select().single();
               if (error) throw error;
               prCache.unshift(data);
-              prMsg = '✓ "' + esc(data.name) + '" published LIVE to Klynzo B2B Market (b2b.klynzo.pages.dev)!';
+              window.__kzWsProducts = prCache;
+              prMsg = pubB2b
+                ? '✓ "' + esc(data.name) + '" added to your ERP workspace & published LIVE on B2B Market!'
+                : '✓ "' + esc(data.name) + '" added to your private ERP workspace (ERP Only).';
               prBusy = false;
               E.rerender();
             } catch (err) {
-              prMsg = 'Error: ' + esc(err?.message || 'Could not publish product');
+              prMsg = 'Error: ' + esc(err?.message || 'Could not save product');
               prBusy = false;
               E.rerender();
             }
@@ -831,62 +894,86 @@ BODY_BLOCK = r"""
           return;
         }
 
-        const mineCount = prCache.filter((p) => p.seller_id && p.seller_id === uid).length;
-        const adminCount = prCache.filter((p) => !p.seller_id || p.seller_id !== uid).length;
+        const b2bLiveCount = prCache.filter((p) => p.active).length;
+        const erpOnlyCount = prCache.filter((p) => !p.active).length;
         const list = prCache.filter((p) => {
-          const isMine = !!(p.seller_id && p.seller_id === uid);
-          if (prFilter === 'mine' && !isMine) return false;
-          if (prFilter === 'admin' && isMine) return false;
+          if (prFilter === 'b2b' && !p.active) return false;
+          if (prFilter === 'erp' && p.active) return false;
           if (prQ && !String(p.name || '').toLowerCase().includes(prQ.toLowerCase()) && !String(p.category || '').toLowerCase().includes(prQ.toLowerCase())) return false;
           return true;
         }).slice(0, 60);
 
+        const emptyHtml =
+          '<div class="kz-e-card" style="padding:36px 20px;text-align:center;display:grid;gap:10px;justify-items:center">' +
+            '<div style="width:48px;height:48px;border-radius:14px;background:rgba(249,115,22,.12);color:#ea580c;display:grid;place-items:center">' + SVG.layers + '</div>' +
+            '<h3 style="margin:0;font-size:16.5px;font-weight:800">No products in ' + esc(wsState.active?.name || 'this workspace') + ' yet</h3>' +
+            '<p style="margin:0;max-width:440px;font-size:13px;color:#64748b">Your ERP workspace is completely private &amp; clean. Add your own business products for POS/Inventory — and choose whether to publish them live on Klynzo B2B Market.</p>' +
+            '<button type="button" class="kz-ws-btn" data-prsub="add_b2b">' + SVG.plus + '<span>Add Your First Product</span></button>' +
+          '</div>';
+
         main.innerHTML =
-          '<div class="kz-e-hd"><div class="kz-e-title"><h2>Products &amp; B2B Catalog</h2><span>' + prCache.length + ' total · ' + mineCount + ' Your Products (Live on B2B) · ' + adminCount + ' Admin Catalog</span></div>' +
+          '<div class="kz-e-hd"><div class="kz-e-title"><h2>' + (isAdmin ? 'All Platform Products (Admin)' : esc(wsState.active?.name || 'My Workspace') + ' — Products') + '</h2>' +
+            '<span>' + prCache.length + ' products · ' + b2bLiveCount + ' Live on B2B · ' + erpOnlyCount + ' ERP Only</span></div>' +
             '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
               '<button type="button" class="kz-e-btn" id="kzPrRefresh">↻ Refresh</button>' +
-              '<button type="button" class="kz-e-btn pri" data-prsub="add_b2b">+ Add Product to B2B</button>' +
+              '<button type="button" class="kz-e-btn pri" data-prsub="add_b2b">+ Add Product</button>' +
             '</div></div>' +
           (prMsg ? '<div class="kz-e-card" style="padding:10px 14px;border-color:#10b981;color:#047857;font-size:12.5px;font-weight:750;margin-bottom:10px">' + prMsg + '</div>' : '') +
-          '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">' +
-            '<input id="kzPrSearch" type="search" value="' + esc(prQ) + '" placeholder="Search products or category…" style="height:34px;padding:0 10px;border-radius:9px;border:1px solid #cbd5e1;font-size:12.5px;min-width:200px">' +
-            '<div class="kz-e-seg">' +
-              '<button type="button" class="' + (prFilter === 'all' ? 'active' : '') + '" data-prflt="all">All (' + prCache.length + ')</button>' +
-              '<button type="button" class="' + (prFilter === 'mine' ? 'active' : '') + '" data-prflt="mine">My Products (' + mineCount + ')</button>' +
-              '<button type="button" class="' + (prFilter === 'admin' ? 'active' : '') + '" data-prflt="admin">Admin Catalog (' + adminCount + ')</button>' +
+          (prCache.length === 0 ? emptyHtml : (
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">' +
+              '<input id="kzPrSearch" type="search" value="' + esc(prQ) + '" placeholder="Search your products…" style="height:34px;padding:0 10px;border-radius:9px;border:1px solid #cbd5e1;font-size:12.5px;min-width:200px">' +
+              '<div class="kz-e-seg">' +
+                '<button type="button" class="' + (prFilter === 'all' ? 'active' : '') + '" data-prflt="all">All (' + prCache.length + ')</button>' +
+                '<button type="button" class="' + (prFilter === 'b2b' ? 'active' : '') + '" data-prflt="b2b">Live on B2B (' + b2bLiveCount + ')</button>' +
+                '<button type="button" class="' + (prFilter === 'erp' ? 'active' : '') + '" data-prflt="erp">ERP Only (' + erpOnlyCount + ')</button>' +
+              '</div>' +
             '</div>' +
-          '</div>' +
-          '<div class="kz-epos-grid">' +
-            list.map((p) => {
-              const isMine = !!(p.seller_id && p.seller_id === uid);
-              const canDel = isMine || isAdmin;
-              const badge = isMine
-                ? '<span style="background:#10b981;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px">MY B2B LIVE</span>'
-                : '<span style="background:#4f46e5;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px">ADMIN CATALOG</span>';
-              return '<div class="kz-epos-card">' +
-                '<div class="kz-epos-pic">' + (p.image_url ? '<img src="' + esc(p.image_url) + '" alt="" loading="lazy">' : '<div class="kz-epos-mono">' + esc(String(p.name || 'P').slice(0,2).toUpperCase()) + '</div>') +
-                '<span class="kz-epos-stk">' + Number(p.stock || 0) + ' pcs</span><span class="kz-epos-price">৳' + Number(p.price || 0).toLocaleString() + '</span></div>' +
-                '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px">' + badge +
-                  (canDel ? '<button type="button" class="kz-ws-iconbtn" data-prdel="' + esc(p.id) + '" title="Delete product">' + SVG.trash + '</button>' : '') +
-                '</div>' +
-                '<div class="kz-epos-name" title="' + esc(p.name) + '">' + esc(p.name) + '</div>' +
-                '<div class="kz-epos-meta"><span>' + esc(p.category || 'General') + '</span><span>MOQ ' + Number(p.moq || 1) + '</span></div>' +
-              '</div>';
-            }).join('') +
-          '</div>';
+            '<div class="kz-epos-grid">' +
+              list.map((p) => {
+                const badge = p.active
+                  ? '<button type="button" data-prb2b="' + esc(p.id) + '" title="Click to set ERP Only" style="border:none;cursor:pointer;background:#10b981;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:999px">B2B LIVE ✓</button>'
+                  : '<button type="button" data-prb2b="' + esc(p.id) + '" title="Click to publish to B2B Market" style="border:none;cursor:pointer;background:#64748b;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:999px">ERP ONLY · + B2B</button>';
+                return '<div class="kz-epos-card">' +
+                  '<div class="kz-epos-pic">' + (p.image_url ? '<img src="' + esc(p.image_url) + '" alt="" loading="lazy">' : '<div class="kz-epos-mono">' + esc(String(p.name || 'P').slice(0,2).toUpperCase()) + '</div>') +
+                  '<span class="kz-epos-stk">' + Number(p.stock || 0) + ' pcs</span><span class="kz-epos-price">৳' + Number(p.price || 0).toLocaleString() + '</span></div>' +
+                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px">' + badge +
+                    '<button type="button" class="kz-ws-iconbtn" data-prdel="' + esc(p.id) + '" title="Delete product">' + SVG.trash + '</button>' +
+                  '</div>' +
+                  '<div class="kz-epos-name" title="' + esc(p.name) + '">' + esc(p.name) + '</div>' +
+                  '<div class="kz-epos-meta"><span>' + esc(p.category || 'General') + '</span><span>MOQ ' + Number(p.moq || 1) + '</span></div>' +
+                '</div>';
+              }).join('') +
+            '</div>'
+          ));
       },
       onClick(e) {
         const subBtn = e.target.closest('[data-prsub]'); if (subBtn) { prMsg = ''; E.open('products', subBtn.dataset.prsub); return true; }
         const flt = e.target.closest('[data-prflt]'); if (flt) { prFilter = flt.dataset.prflt; E.rerender(); return true; }
         if (e.target.closest('#kzPrRefresh')) { loadLiveProducts(true).then(() => E.rerender()); return true; }
+        const tog = e.target.closest('[data-prb2b]');
+        if (tog) {
+          const pid = tog.dataset.prb2b;
+          const item = prCache.find((x) => String(x.id) === String(pid));
+          if (!item) return true;
+          const nextActive = !item.active;
+          sb.from('products').update({ active: nextActive }).eq('id', pid).then(({ error }) => {
+            if (!error) {
+              item.active = nextActive;
+              prMsg = nextActive ? '✓ Product is now LIVE on B2B Market!' : '✓ Product switched to Private ERP Only.';
+              E.rerender();
+            }
+          });
+          return true;
+        }
         const del = e.target.closest('[data-prdel]');
         if (del) {
           const pid = del.dataset.prdel;
-          if (!confirm('Delete this product from ERP & B2B Market?')) return true;
+          if (!confirm('Delete this product from your workspace?')) return true;
           sb.from('products').delete().eq('id', pid).then(({ error }) => {
             if (!error) {
               prCache = prCache.filter((x) => String(x.id) !== String(pid));
-              prMsg = '✓ Product deleted from ERP & B2B Market.';
+              window.__kzWsProducts = prCache;
+              prMsg = '✓ Product deleted.';
               E.rerender();
             }
           });
@@ -948,8 +1035,11 @@ BODY_BLOCK = r"""
       const prev = raw.getCtx();
       const needsContextSwitch = (prev.uid !== u.id || prev.wsId !== chosen.id);
       raw.setCtx(u.id, chosen.id);
+      const syncedMods = Array.from(getActiveInstalledSet());
+      try { localStorage.setItem('klynzo-erp-installed-apps-v2', JSON.stringify(syncedMods)); } catch (e) {}
       updateTopbarPill();
       applyWorkspaceModules();
+      window.dispatchEvent(new Event('klynzo-apps-updated'));
       await hydrateWorkspaceFromCloud(u.id, chosen.id);
       if (needsContextSwitch && !sessionStorage.getItem('kz-ws-reloaded-' + chosen.id)) {
         sessionStorage.setItem('kz-ws-reloaded-' + chosen.id, '1');

@@ -301,6 +301,10 @@ body.kz-os-dark .kz-ord-btn.pay{background:#334155;border-color:#475569;color:#f
   const readJSON = (k, d) => { try { const x = JSON.parse(localStorage.getItem(k) || 'null'); return x ?? d; } catch (e) { return d; } };
   const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const getProducts = () => {
+    const isAdmin = (window.__kzErpRole === 'admin' || document.documentElement.dataset.kzRole === 'admin');
+    if (!isAdmin) {
+      return Array.isArray(window.__kzWsProducts) ? window.__kzWsProducts : [];
+    }
     if (typeof products !== 'undefined' && Array.isArray(products) && products.length) return products;
     return [
       { id: 101, name: '58mm Thermal Printer', price: 2800, stock: 68, category: 'Hardware' },
