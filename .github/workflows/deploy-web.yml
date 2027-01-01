@@ -4948,6 +4948,7 @@ jobs:
               html = html.replace("</body>", ux_features + "</body>", 1)
           p.write_text(html, encoding="utf-8")
           PY
+          python3 scripts/b2b_moveon_white_ui.py "$INDEX"
       - name: Publish Portal (klynzo), B2B Market (b2b.klynzo), and ERP (erp.klynzo)
         shell: bash
         run: |
