@@ -26,16 +26,17 @@ MARKER = 'id="klynzo-b2b-public-apis-hub"'
 PAYLOAD = r"""
 <style id="klynzo-b2b-public-apis-css">
 .kz-api-dock{
-  position:fixed;right:14px;bottom:86px;z-index:8800;display:flex;align-items:center;gap:6px;
+  position:fixed;right:12px;bottom:78px;z-index:8800;display:flex;align-items:center;gap:6px;
   font-family:Inter,system-ui,-apple-system,sans-serif;
 }
 @media (min-width:900px){.kz-api-dock{bottom:20px;right:82px}}
 .kz-api-pill{
-  display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:999px;
+  display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 10px;border-radius:999px;
   border:1px solid rgba(15,23,42,.12);background:rgba(255,255,255,.94);color:#0f172a;
-  font-size:12.5px;font-weight:700;cursor:pointer;backdrop-filter:blur(12px);
+  font-size:11.5px;font-weight:700;cursor:pointer;backdrop-filter:blur(12px);
   box-shadow:0 6px 20px rgba(15,23,42,.10);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
 }
+@media (min-width:900px){.kz-api-pill{height:38px;padding:0 12px;font-size:12.5px;gap:6px}}
 .kz-api-pill:hover{transform:translateY(-1px);border-color:rgba(249,115,22,.45);box-shadow:0 10px 24px rgba(15,23,42,.14)}
 .kz-api-pill.primary{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;border-color:rgba(255,255,255,.14)}
 .kz-api-pill.primary:hover{border-color:#f97316}

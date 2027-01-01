@@ -144,6 +144,11 @@ BODY_BLOCK = r"""
 .kz-ws-pill:hover{background:rgba(15,23,42,.78);border-color:rgba(249,115,22,.65);transform:translateY(-1px)}
 .kz-ws-pill svg{width:14px;height:14px;flex:0 0 auto}
 .kz-ws-pill-name{overflow:hidden;text-overflow:ellipsis;max-width:130px}
+@media (max-width:600px){
+  .kz-ws-pill{max-width:144px;height:28px;padding:0 8px;gap:5px;font-size:11px}
+  .kz-ws-pill-name{max-width:68px}
+  .kz-ws-role{font-size:9px;padding:1px 5px}
+}
 .kz-ws-role{
   font-size:10px;font-weight:800;letter-spacing:.04em;padding:2px 6px;border-radius:999px;
   text-transform:uppercase;flex:0 0 auto;
@@ -463,6 +468,10 @@ BODY_BLOCK = r"""
   const switchWorkspace = async (wsId) => {
     if (!wsState.user || !wsId) return;
     raw.setCtx(wsState.user.id, wsId);
+    const target = wsState.workspaces.find((w) => w.id === wsId) || wsState.active;
+    if (target && Array.isArray(target.installed_modules) && target.installed_modules.length) {
+      raw.set('kzws::' + wsState.user.id + '::' + wsId + '::klynzo-erp-installed-apps-v2', JSON.stringify(target.installed_modules));
+    }
     await hydrateWorkspaceFromCloud(wsState.user.id, wsId);
     location.reload();
   };
@@ -997,6 +1006,8 @@ BODY_BLOCK = r"""
       wsState.role = 'seller';
       wsState.workspaces = [];
       wsState.active = null;
+      wsState.bootedUid = null;
+      window.__kzWsProducts = [];
       raw.setCtx('anon', 'default');
       document.getElementById('kzWsOnboardOverlay')?.remove();
       enforceRoleUI();

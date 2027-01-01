@@ -316,8 +316,18 @@ body.kz-os-dark .kz-ord-btn.pay{background:#334155;border-color:#475569;color:#f
     ];
   };
   const getOnlineOrders = () => {
-    if (Array.isArray(window.__kzLiveOrders)) return window.__kzLiveOrders;
-    return (typeof orders !== 'undefined' && Array.isArray(orders)) ? orders : [];
+    const isAdmin = (window.__kzErpRole === 'admin' || document.documentElement.dataset.kzRole === 'admin');
+    const rawList = Array.isArray(window.__kzLiveOrders)
+      ? window.__kzLiveOrders
+      : ((typeof orders !== 'undefined' && Array.isArray(orders)) ? orders : []);
+    if (isAdmin) return rawList;
+    const uid = window.__kzErpUser?.id || '';
+    const myProdIds = new Set((Array.isArray(window.__kzWsProducts) ? window.__kzWsProducts : []).map(p => String(p.id)));
+    if (!uid && myProdIds.size === 0) return [];
+    return rawList.filter(o =>
+      (o.seller_id && String(o.seller_id) === String(uid)) ||
+      (Array.isArray(o.items) && o.items.some(it => myProdIds.has(String(it.product_id || it.id || ''))))
+    );
   };
 
   const POS_KEY = 'klynzo-erp-pos-sales-v1';
