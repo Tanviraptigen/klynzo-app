@@ -63,21 +63,30 @@ body.kz-os-dark #kzOsLangSel{
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
 }
 
-/* ── MOBILE ERP WEB POLISH (<= 900px & <= 768px) ── */
-@media(max-width:900px){
-  /* Eliminate double nav bar inside v2 modules that already have their own horizontal pill nav */
-  body.kz-ent-mode #kzEntApp:has(.kz-sl-nav,.kz-pf-nav) #kzSubRail{display:none!important}
-  body.kz-ent-mode #kzEntApp{padding:8px 8px 28px!important;gap:8px!important}
-  body.kz-ent-mode #kzEntMain{padding:0!important}
-  .kz-dv-tabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-  .kz-dv-tabs::-webkit-scrollbar{display:none}
-  .kz-dv-tab{flex:none;white-space:nowrap;padding:8px 12px!important;font-size:12.5px!important}
-  .kz-dv-wrap{padding:12px!important;gap:11px!important}
-  .kz-pf-hd,.kz-sl-bar{padding:12px!important}
-  .kz-pf-hd h2{font-size:16px!important}
+/* ── TABLET & MOBILE ERP WEB POLISH (<= 1180px, <= 900px & <= 768px) ── */
+@media(max-width:1180px){
+  /* Prevent topbar overflow and Workspace pill squishing on iPad landscape / small laptops */
+  #kzOsTopbar{padding:0 12px!important;gap:8px!important}
+  #kzOsTopbar .kz-os-tl{flex:1 1 auto;min-width:0;gap:6px!important}
+  #kzOsTopbar .kz-os-tr{flex:0 0 auto;gap:5px!important;margin-left:auto}
+  #kzOsTopbar #kzOsBiz,#kzOsTopbar .kz-os-pbtn.hide-sm,#kzOsTopbar #kzOsLangSel{display:none!important}
+  #kzOsTopTitle{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.kz-os-inapp #kzOsHomeBtn{display:none!important}
 }
-@media(max-width:768px){
-  /* Clean single-row mobile topbar: zero collisions, zero clipped icons */
+@media(max-width:900px){
+  /* Eliminate double nav bar inside v2 modules that already have their own horizontal pill nav,
+     AND collapse #kzEntApp to 1 full-width column so #kzEntMain is never trapped in the 62px rail track */
+  body.kz-ent-mode #kzEntApp:has(.kz-sl-nav,.kz-pf-nav),
+  body.kz-ent-mode #kzEntApp.rail-wide:has(.kz-sl-nav,.kz-pf-nav){grid-template-columns:minmax(0,1fr)!important}
+  body.kz-ent-mode #kzEntApp:has(.kz-sl-nav,.kz-pf-nav) #kzSubRail{display:none!important}
+  body.kz-ent-mode #kzEntApp:has(.kz-sl-nav,.kz-pf-nav) #kzEntMain{
+    grid-column:1 / -1!important;padding:0!important;
+    background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+  }
+  body.kz-ent-mode:has(#kzEntApp .kz-sl-nav,#kzEntApp .kz-pf-nav) #kzEntMenuBtn{display:none!important}
+  body.kz-ent-mode #kzEntApp{padding:8px 8px 28px!important;gap:8px!important}
+  body.kz-ent-mode #kzEntApp:not(:has(.kz-sl-nav,.kz-pf-nav)) #kzEntMain{padding:14px!important}
+  /* Clean single-row portrait tablet & mobile topbar: zero collisions, zero clipped icons */
   #kzOsTopbar{padding:0 10px!important;gap:6px!important}
   #kzOsTopbar .kz-os-tl{flex:1;min-width:0;gap:6px!important}
   #kzOsTopbar .kz-os-tr{flex:none;gap:4px!important;margin-left:auto}
@@ -87,10 +96,19 @@ body.kz-os-dark #kzOsLangSel{
   #kzOsTopbar #kzOsAvatar{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:32px!important;height:32px!important;border-radius:999px!important;padding:0!important;line-height:1!important}
   #kzOsTopbar .kz-os-ibtn{width:34px!important;height:34px!important;border-radius:10px!important}
   #kzOsTopbar .kz-os-ibtn svg{width:19px;height:19px}
-  #kzOsTopTitle{max-width:190px!important;font-size:14.5px!important}
+  #kzOsTopTitle{max-width:210px!important;font-size:14.5px!important}
   body.kz-os-inapp #kzOsHomeBtn{display:none!important}
-  /* Hide duplicate floating Business AI pill on mobile (AI Sparkle is in the topbar -> never covers bottom dock!) */
+  /* Hide duplicate floating Business AI pill on portrait tablets/phones (AI Sparkle is in the topbar) */
   #klynzo-business-ai-launch{display:none!important}
+  .kz-dv-tabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .kz-dv-tabs::-webkit-scrollbar{display:none}
+  .kz-dv-tab{flex:none;white-space:nowrap;padding:8px 12px!important;font-size:12.5px!important}
+  .kz-dv-wrap{padding:12px!important;gap:11px!important}
+  .kz-pf-hd,.kz-sl-bar{padding:12px!important}
+  .kz-pf-hd h2{font-size:16px!important}
+}
+@media(max-width:768px){
+  #kzOsTopTitle{max-width:170px!important;font-size:14.5px!important}
   /* Give Home widgets breathing room above floating bottom dock */
   #kzOsHome{padding:12px 12px 104px!important}
   #kzOsDock{bottom:10px!important;padding:6px 10px!important;gap:8px!important}
@@ -106,6 +124,9 @@ body.kz-os-dark #kzOsLangSel{
   .kz-hr-k b{font-size:16px!important;white-space:nowrap}
   .kz-dv-grid{grid-template-columns:1fr!important}
   .kz-dv-pbtn{padding:10px 12px!important}
+}
+@media(max-width:560px){
+  body.kz-ent-mode #kzEntApp:not(:has(.kz-sl-nav,.kz-pf-nav)) #kzEntMain{padding:12px!important}
 }
 </style>
 <script id="klynzo-svg-icons">

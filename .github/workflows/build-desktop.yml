@@ -98,6 +98,7 @@ jobs:
           cp -R web/. desktop/renderer/
           python3 scripts/klynzo_svg_icons.py desktop/renderer/index.html desktop/renderer/seller.html
           python3 scripts/klynzo_ui_motion_pro.py desktop/renderer/index.html desktop/renderer/seller.html
+          python3 scripts/klynzo_otp_auth.py desktop/renderer/index.html desktop/renderer/seller.html
           python3 scripts/online_only_guard.py desktop/renderer/index.html desktop/renderer/seller.html --sw desktop/renderer/sw.js
           grep -q 'id="klynzo-ai-widget"' desktop/renderer/index.html
           grep -q 'id="klynzo-sf-ai-pro"' desktop/renderer/index.html
@@ -107,6 +108,8 @@ jobs:
           grep -q 'id="klynzo-svg-icons"' desktop/renderer/index.html
           grep -q 'id="klynzo-ui-motion-pro"' desktop/renderer/index.html
           grep -q 'id="klynzo-ui-motion-pro"' desktop/renderer/seller.html
+          grep -q 'id="klynzo-otp-auth-system"' desktop/renderer/index.html
+          grep -q 'id="klynzo-otp-auth-system"' desktop/renderer/seller.html
           grep -q 'id="klynzo-online-only-guard"' desktop/renderer/index.html
           grep -q 'id="klynzo-online-only-guard"' desktop/renderer/seller.html
           ! grep -q 'caches.match' desktop/renderer/sw.js

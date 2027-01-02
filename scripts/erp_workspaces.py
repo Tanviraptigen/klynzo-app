@@ -138,7 +138,7 @@ BODY_BLOCK = r"""
   display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 11px;border-radius:999px;
   border:1px solid rgba(255,255,255,.22);background:rgba(15,23,42,.55);color:#fff;
   font-size:12px;font-weight:750;cursor:pointer;backdrop-filter:blur(10px);
-  max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  flex:0 0 auto;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   transition:transform .15s ease,background .15s ease,border-color .15s ease;
 }
 .kz-ws-pill:hover{background:rgba(15,23,42,.78);border-color:rgba(249,115,22,.65);transform:translateY(-1px)}
@@ -217,8 +217,10 @@ BODY_BLOCK = r"""
 }
 .kz-ws-btn{
   height:37px;padding:0 14px;border-radius:10px;border:none;background:#f97316;color:#fff;
-  font-size:13px;font-weight:750;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-size:13px;font-weight:750;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
 }
+.kz-ws-btn svg{width:15px;height:15px;flex:0 0 auto}
+.kz-ws-iconbtn svg,.kz-ws-close svg{width:16px;height:16px;flex:0 0 auto}
 .kz-ws-btn:disabled{opacity:.6;cursor:wait}
 .kz-ws-note{font-size:11.5px;color:#64748b;line-height:1.45}
 </style>
@@ -711,8 +713,8 @@ BODY_BLOCK = r"""
         main.innerHTML =
           '<div class="kz-e-hd"><div class="kz-e-title"><h2>' + (sub === 'installed' ? 'Installed Workspace Modules' : 'Klynzo ERP Module Market') + '</h2>' +
             '<span>Workspace: <b>' + esc(wsState.active?.name || 'My Workspace') + '</b> · ' + inst.size + ' of ' + MARKET_CATALOG.length + ' active</span></div>' +
-            '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-              '<input id="kzMkSearch" type="search" value="' + esc(mkQ) + '" placeholder="Search modules…" style="height:34px;padding:0 10px;border-radius:9px;border:1px solid #cbd5e1;font-size:12.5px">' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;min-width:0;max-width:100%">' +
+              '<input id="kzMkSearch" type="search" value="' + esc(mkQ) + '" placeholder="Search modules…" style="height:34px;padding:0 10px;border-radius:9px;border:1px solid #cbd5e1;font-size:12.5px;max-width:100%">' +
               (sub === 'browse' ? '<div class="kz-e-seg">' + ['All','Core','Operations','Finance','Productivity','Platform'].map((c) => '<button type="button" class="' + (mkCat === c ? 'active' : '') + '" data-mkcat="' + c + '">' + c + '</button>').join('') + '</div>' : '') +
             '</div></div>' +
           (mkMsg ? '<div class="kz-e-card" style="padding:10px 14px;border-color:#10b981;color:#047857;font-size:12.5px;font-weight:750;margin-bottom:10px">✓ ' + esc(mkMsg) + '</div>' : '') +

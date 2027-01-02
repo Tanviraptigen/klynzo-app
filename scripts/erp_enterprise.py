@@ -69,6 +69,7 @@ body.kz-os-dark .kz-sr-btn.active{background:rgba(37,99,235,.22);color:#60a5fa;b
   border:1px solid rgba(255,255,255,.88);box-shadow:0 16px 40px -28px rgba(15,23,42,.26);
   color:#0f172a;display:grid;gap:16px;align-content:start;
 }
+#kzEntMain>*{min-width:0;max-width:100%}
 body.kz-os-dark #kzEntMain{background:rgba(15,23,42,.82);border-color:rgba(148,163,184,.2);color:#e2e8f0}
 
 /* Shared Enterprise Surface Components */
@@ -79,16 +80,17 @@ body.kz-os-dark #kzEntMain{background:rgba(15,23,42,.82);border-color:rgba(148,1
 body.kz-os-dark .kz-e-title h2{color:#f8fafc}
 body.kz-os-dark .kz-e-title span{color:#94a3b8}
 
-.kz-e-seg{display:inline-flex;align-items:center;padding:3px;border-radius:11px;background:rgba(255,255,255,.7);border:1px solid #dbe2ea;gap:2px}
+.kz-e-seg{display:inline-flex;align-items:center;padding:3px;border-radius:11px;background:rgba(255,255,255,.7);border:1px solid #dbe2ea;gap:2px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.kz-e-seg::-webkit-scrollbar{display:none}
 body.kz-os-dark .kz-e-seg{background:#0f172a;border-color:#334155}
-.kz-e-seg button{height:29px;padding:0 11px;border:0;border-radius:8px;background:transparent;color:#334155;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.kz-e-seg button{height:29px;padding:0 11px;border:0;border-radius:8px;background:transparent;color:#334155;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;flex:0 0 auto;white-space:nowrap}
 .kz-e-seg button.active{background:#dbeafe;color:#1d4ed8}
 body.kz-os-dark .kz-e-seg button{color:#94a3b8}
 body.kz-os-dark .kz-e-seg button.active{background:#1e3a8a;color:#93c5fd}
 
 .kz-e-card{
   background:rgba(255,255,255,.72);border:1px solid rgba(203,213,225,.75);
-  border-radius:16px;padding:15px 16px;display:grid;gap:12px;
+  border-radius:16px;padding:15px 16px;display:grid;gap:12px;min-width:0;
 }
 body.kz-os-dark .kz-e-card{background:rgba(15,23,42,.68);border-color:#334155}
 
@@ -205,7 +207,7 @@ body.kz-os-dark .kz-epos-paybtn{background:#10b981}
 
 /* Purchase Master-Detail (IMG_4013) */
 .kz-epo-split{display:grid;grid-template-columns:360px minmax(0,1fr);gap:14px;align-items:start}
-.kz-epo-left,.kz-epo-right{background:rgba(255,255,255,.72);border:1px solid rgba(203,213,225,.8);border-radius:16px;padding:14px;display:grid;gap:12px}
+.kz-epo-left,.kz-epo-right{background:rgba(255,255,255,.72);border:1px solid rgba(203,213,225,.8);border-radius:16px;padding:14px;display:grid;gap:12px;min-width:0;overflow-x:auto}
 body.kz-os-dark .kz-epo-left,body.kz-os-dark .kz-epo-right{background:rgba(15,23,42,.7);border-color:#334155}
 .kz-epo-row{
   display:grid;grid-template-columns:1fr 1fr auto 74px;gap:8px;align-items:center;
@@ -275,15 +277,15 @@ body.kz-os-dark .kz-ord-btn.pay{background:#334155;border-color:#475569;color:#f
 
 @media(max-width:1080px){
   .kz-kpi-matrix{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .kz-e-2col,.kz-epos-layout,.kz-epo-split{grid-template-columns:1fr}
+  .kz-e-2col,.kz-epos-layout,.kz-epo-split{grid-template-columns:minmax(0,1fr)}
   .kz-ord-split .kz-epo-right{order:-1}
   .kz-epo-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:720px){
-  #kzEntApp,#kzEntApp.rail-wide{grid-template-columns:1fr}
+  #kzEntApp,#kzEntApp.rail-wide{grid-template-columns:minmax(0,1fr)}
   #kzSubRail{position:static;flex-direction:row;overflow-x:auto;padding:6px}
   #kzEntApp:not(.rail-wide) .kz-sr-btn{width:42px;flex-shrink:0}
-  .kz-rev-strip{grid-template-columns:1fr}
+  .kz-rev-strip{grid-template-columns:minmax(0,1fr)}
   body.kz-ent-mode #kzOsTopbar .kz-os-brand span{display:none}
   body.kz-ent-mode #kzOsTopTitle{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   body.kz-ent-mode #kzOsCmdBtn,body.kz-ent-mode #kzOsAiBtn,body.kz-ent-mode #kzOsHomeBtn,body.kz-ent-mode #kzOsLogout{display:none!important}

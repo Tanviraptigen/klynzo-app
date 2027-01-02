@@ -81,7 +81,7 @@
               <h4>${t('যোগাযোগ', 'Contact')}</h4>
               <span style="font-size:13.5px;color:var(--muted)">📍 ${t('গুলশান, ঢাকা ১২১২, বাংলাদেশ', 'Gulshan, Dhaka 1212, Bangladesh')}</span>
               <a href="tel:+8801700000000">📞 +880 1700-000000</a>
-              <a href="mailto:support@klynzo.com">✉ support@klynzo.com</a>
+              <a href="mailto:t.Klynzo@gmail.com">✉ t.Klynzo@gmail.com</a>
             </div>
           </div>
           <div style="margin-top:30px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--subtle)">

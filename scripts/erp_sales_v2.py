@@ -882,7 +882,7 @@ body.kz-os-dark .kz-ol-err{color:#fca5a5}
             (isCreator ? sales.slice(0,5).map(o => '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9"><div><b>' + esc(o.customer) + '</b><div style="font-size:11.5px;color:#64748b">' + esc(o.status) + '</div></div><b>' + taka(o.total) + '</b></div>').join('')
               : prods.slice(0,5).map(pr => '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9"><div><b>' + esc(pr.name||pr.title) + '</b><div style="font-size:11.5px;color:#64748b">' + esc(pr.category||'General') + '</div></div><div style="text-align:right"><b>' + taka(pr.sale_price??pr.price??0) + '</b><div style="font-size:11px;color:#16a34a">Active</div></div></div>').join('')) +
           '</div>' +
-          '<div class="kz-e-card"><b>Profile details</b><div style="font-size:12.5px;display:grid;gap:7px;color:#64748b"><span><b>Domain:</b> b2b.klynzo.pages.dev</span><span><b>Currency:</b> BDT (৳)</span><span><b>Email:</b> support@klynzo.com</span><span><b>Location:</b> Dhaka, Bangladesh</span><span><b>Creator since:</b> 2026</span></div></div>' +
+          '<div class="kz-e-card"><b>Profile details</b><div style="font-size:12.5px;display:grid;gap:7px;color:#64748b"><span><b>Domain:</b> b2b.klynzo.pages.dev</span><span><b>Currency:</b> BDT (৳)</span><span><b>Email:</b> t.Klynzo@gmail.com</span><span><b>Location:</b> Dhaka, Bangladesh</span><span><b>Creator since:</b> 2026</span></div></div>' +
         '</div></div>';
     }
 

@@ -510,6 +510,20 @@ if app_js.exists():
         'window.__kzB2bClient=sb;',
     )
 
+    # 1b. Set official Klynzo About/Contact email (t.Klynzo@gmail.com) as a clickable mailto link
+    must_replace(
+        'phone:"",email:"",address:""}',
+        'phone:"",email:"t.Klynzo@gmail.com",address:""}',
+        'BRAND.email',
+        'email:"t.Klynzo@gmail.com"',
+    )
+    must_replace(
+        'if(BRAND.email)c.push(`<div class="kv"><span>ইমেইল</span><b>${esc(BRAND.email)}</b></div>`);',
+        'if(BRAND.email)c.push(`<div class="kv"><span>ইমেইল</span><b><a href="mailto:${esc(BRAND.email)}" style="color:var(--acc,#00a859);text-decoration:none">${esc(BRAND.email)}</a></b></div>`);',
+        'pAbout email link',
+        'href="mailto:${esc(BRAND.email)}"',
+    )
+
     # 2. Never show login form to an already-logged-in user
     must_replace(
         'case"login":html=pLogin();break;',

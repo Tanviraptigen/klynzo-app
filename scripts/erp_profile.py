@@ -17,7 +17,7 @@ profile_block = r"""<style id="klynzo-erp-profile-style">
 .kz-pf-shell{
   display:grid;grid-template-columns:236px minmax(0,1fr);gap:16px;align-items:start;
 }
-@media(max-width:860px){.kz-pf-shell{grid-template-columns:1fr}}
+@media(max-width:900px){.kz-pf-shell{grid-template-columns:1fr}}
 .kz-pf-nav{
   background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 10px;
   display:grid;gap:4px;position:sticky;top:12px;
@@ -45,7 +45,7 @@ body.kz-os-dark .kz-pf-nitem.active{
   background:rgba(37,99,235,.22);border-color:rgba(59,130,246,.35);color:#fff;
   box-shadow:inset 3px 0 0 #3b82f6;
 }
-@media(max-width:860px){
+@media(max-width:900px){
   .kz-pf-shell{grid-template-columns:1fr;gap:10px}
   .kz-pf-nav{position:static;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:8px;scrollbar-width:none}
   .kz-pf-nav::-webkit-scrollbar{display:none}

@@ -5024,6 +5024,9 @@ jobs:
           # Inject UI/UX Pro Max & UI Animation upgrade across Portal, Downloads, B2B Market, and ERP
           python3 scripts/klynzo_ui_motion_pro.py "$WEB_DIR/index.html" "$WEB_DIR/downloads.html" web-b2b/index.html web-b2b/downloads.html web-erp/index.html
 
+          # Inject OTP Verification (Email Live + Phone SMS Ready), Forgot Password & 18+ Age Verification across B2B Market & ERP
+          python3 scripts/klynzo_otp_auth.py web-b2b/index.html web-erp/index.html
+
           # Enforce strict Online-Only Guard & network-only Service Workers across Portal, B2B Market, and ERP
           python3 scripts/online_only_guard.py \
             "$WEB_DIR/index.html" "$WEB_DIR/downloads.html" \
@@ -5054,6 +5057,7 @@ jobs:
           grep -q 'id="klynzo-sf-b2b-bridge"' web-b2b/index.html
           grep -q 'id="klynzo-svg-icons"' web-b2b/index.html
           grep -q 'id="klynzo-ui-motion-pro"' web-b2b/index.html
+          grep -q 'id="klynzo-otp-auth-system"' web-b2b/index.html
           grep -q 'id="klynzo-online-only-guard"' web-b2b/index.html
           ! grep -q 'caches.match' web-b2b/sw.js
           ! grep -q 'id="klynzo-business-ai-widget"' web-b2b/index.html
@@ -5069,6 +5073,7 @@ jobs:
           grep -q 'id="klynzo-erp-settings-v2"' web-erp/index.html
           grep -q 'id="klynzo-svg-icons"' web-erp/index.html
           grep -q 'id="klynzo-ui-motion-pro"' web-erp/index.html
+          grep -q 'id="klynzo-otp-auth-system"' web-erp/index.html
           grep -q 'id="klynzo-online-only-guard"' web-erp/index.html
           ! grep -q 'caches.match' web-erp/sw.js
           test -s "$WEB_DIR/_headers" && test -s web-b2b/_headers && test -s web-erp/_headers
